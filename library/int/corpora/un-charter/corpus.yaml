@@ -1,0 +1,18 @@
+id: un-charter
+title: Charter of the United Nations
+jurisdiction: int
+type: charter
+authority: United Nations Conference on International Organization (San Francisco, 1945)
+description: Founding treaty of the United Nations, including the Statute of the International Court of Justice by reference (Art. 92). English authentic text.
+source_urls:
+- https://www.un.org/en/about-us/un-charter/full-text
+license:
+  status: permitted-with-attribution
+  notes: Official UN treaty text. UN materials may be reproduced for non-commercial purposes with attribution to the United Nations; treaty texts are public international instruments.
+as_of: Text as amended (Articles 23, 27, 61, 109)
+retrieved: '2026-12-19'
+puller: pullers/int/un_charter.py
+status: complete
+coverage_notes: Full Charter (Preamble, Chapters I-XIX, Articles 1-111) plus the UN's note on amendments. The ICJ Statute (annexed) is not yet included.
+documents:
+- charter.md

@@ -1,0 +1,117 @@
+{
+  "index_version": 1,
+  "jurisdictions": [
+    {
+      "id": "int",
+      "name": "International",
+      "level": "international",
+      "parent": null,
+      "ancestors": [],
+      "children": [
+        "us"
+      ],
+      "children_planned": [
+        "int/eu",
+        "int/coe"
+      ],
+      "iso_code": null,
+      "ocd_id": null,
+      "legal_system": "international-law",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "ru",
+        "zh",
+        "ar"
+      ],
+      "path": "library/int",
+      "corpora": [
+        "int/un-charter"
+      ]
+    },
+    {
+      "id": "us",
+      "name": "United States",
+      "level": "country",
+      "parent": "int",
+      "ancestors": [
+        "int"
+      ],
+      "children": [
+        "us/wa"
+      ],
+      "children_planned": [
+        "us/or",
+        "us/ca",
+        "us/ny",
+        "us/tx"
+      ],
+      "iso_code": "US",
+      "ocd_id": "ocd-division/country:us",
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "path": "library/us",
+      "corpora": [
+        "us/us-constitution"
+      ]
+    },
+    {
+      "id": "us/wa",
+      "name": "Washington",
+      "level": "state",
+      "parent": "us",
+      "ancestors": [
+        "us",
+        "int"
+      ],
+      "children": [
+        "us/wa/king"
+      ],
+      "children_planned": [
+        "us/wa/pierce",
+        "us/wa/snohomish",
+        "us/wa/spokane"
+      ],
+      "iso_code": "US-WA",
+      "ocd_id": "ocd-division/country:us/state:wa",
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "path": "library/us/wa",
+      "corpora": [
+        "us/wa/wa-constitution"
+      ]
+    },
+    {
+      "id": "us/wa/king",
+      "name": "King County",
+      "level": "county",
+      "parent": "us/wa",
+      "ancestors": [
+        "us/wa",
+        "us",
+        "int"
+      ],
+      "children": [],
+      "children_planned": [
+        "us/wa/king/seattle",
+        "us/wa/king/bellevue",
+        "us/wa/king/kent"
+      ],
+      "iso_code": null,
+      "ocd_id": "ocd-division/country:us/state:wa/county:king",
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "path": "library/us/wa/king",
+      "corpora": [
+        "us/wa/king/king-county-charter"
+      ]
+    }
+  ]
+}

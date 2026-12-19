@@ -1,0 +1,21 @@
+id: us-constitution
+title: Constitution of the United States
+jurisdiction: us
+type: constitution
+authority: Constitutional Convention (1787); amendments proposed by Congress and ratified by the states
+description: The U.S. Constitution (Preamble, Articles I-VII) and all 27 ratified amendments, from the National Archives transcriptions.
+source_urls:
+- https://www.archives.gov/founding-docs/constitution-transcript
+- https://www.archives.gov/founding-docs/bill-of-rights-transcript
+- https://www.archives.gov/founding-docs/amendments-11-27
+license:
+  status: public-domain
+  notes: U.S. government work and pre-1929 text.
+as_of: Amendments I-XXVII
+retrieved: '2026-12-19'
+puller: pullers/us/us_constitution.py
+status: complete
+coverage_notes: Original text as engrossed; superseded clauses are not marked inline (the National Archives notes on amendments that modify earlier text are kept in amendments.md). Signatures are not reproduced.
+documents:
+- constitution.md
+- amendments.md

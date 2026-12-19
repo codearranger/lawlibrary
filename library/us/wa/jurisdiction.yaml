@@ -1,0 +1,61 @@
+id: us/wa
+name: Washington
+official_name: State of Washington
+level: state
+parent: us
+iso_code: US-WA
+ocd_id: ocd-division/country:us/state:wa
+fips_code: "53"
+legal_system: common-law
+languages: [en]
+summary: >-
+  U.S. state. Law is made by the Legislature (Revised Code of Washington), state agencies
+  (Washington Administrative Code), the people by initiative and referendum, and the
+  Washington Supreme Court (court rules under its rule-making authority; case law).
+  Counties, cities, and special districts are children of this layer.
+hierarchy_notes: >-
+  Subordinate to federal law (Wash. Const. art. I, sec. 2: "The Constitution of the United
+  States is the supreme law of the land."). Counties and cities exercise only powers granted
+  by the state constitution and statutes; a county may adopt a home rule charter (Wash.
+  Const. art. XI, sec. 4), and local police, sanitary, and other regulations may not
+  conflict with general laws (art. XI, sec. 11). State courts follow Washington Supreme
+  Court rules (CR, ER, GR, RAP, local rules under GR 7 / CR 83).
+official_sources:
+  - name: Washington State Constitution (Legislature)
+    url: https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/
+    kind: constitution
+  - name: Revised Code of Washington
+    url: https://app.leg.wa.gov/rcw/
+    kind: legislation
+  - name: Washington Administrative Code
+    url: https://app.leg.wa.gov/wac/
+    kind: regulations
+  - name: Washington State Register
+    url: https://app.leg.wa.gov/wsr/
+    kind: gazette
+  - name: Washington Courts court rules
+    url: https://www.courts.wa.gov/court_rules/
+    kind: court-rules
+case_law_sources:
+  - name: Washington Courts opinions
+    url: https://www.courts.wa.gov/opinions/
+  - name: CourtListener (courts wash, washctapp)
+    mcp: courtlistener
+children_planned:
+  - id: us/wa/pierce
+    name: Pierce County
+    level: county
+  - id: us/wa/snohomish
+    name: Snohomish County
+    level: county
+  - id: us/wa/spokane
+    name: Spokane County
+    level: county
+    notes: And the remaining 35 Washington counties.
+external_corpora:
+  - name: Washington court rules (1,233 rules, 35 sets)
+    location: codearranger/claude-legal plugins/wa-court-docs/skills/wa-law-references/references/court-rules/
+    status: migration-planned
+  - name: Revised Code of Washington, civil-practice and consumer-debt chapters (93 chapters)
+    location: codearranger/claude-legal plugins/wa-court-docs/skills/wa-law-references/references/wa-rcw-debt/
+    status: migration-planned

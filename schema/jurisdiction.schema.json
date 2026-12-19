@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codearranger/lawlibrary/schema/jurisdiction.schema.json",
+  "title": "Jurisdiction",
+  "description": "Metadata for one jurisdiction directory (library/<path>/jurisdiction.yaml). The id is the directory path under library/.",
+  "type": "object",
+  "required": ["id", "name", "level", "parent", "legal_system", "languages", "official_sources"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$"},
+    "name": {"type": "string", "minLength": 1},
+    "official_name": {"type": "string"},
+    "level": {
+      "enum": ["international", "supranational", "country", "state", "province", "territory", "region",
+               "county", "municipality", "special-district", "tribal"]
+    },
+    "parent": {"type": ["string", "null"], "description": "ID of the jurisdiction whose law this one sits beneath. null only for int."},
+    "iso_code": {"type": "string", "description": "ISO 3166-1 alpha-2 or ISO 3166-2 code, uppercase (US, US-WA)."},
+    "ocd_id": {"type": "string", "pattern": "^ocd-division/"},
+    "fips_code": {"type": "string"},
+    "legal_system": {"enum": ["common-law", "civil-law", "mixed", "religious", "customary", "international-law"]},
+    "languages": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "BCP 47 language tags of official law text."},
+    "summary": {"type": "string"},
+    "hierarchy_notes": {"type": "string", "description": "How this layer's law relates to its parent and children (supremacy, preemption, home rule)."},
+    "official_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "url", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "url": {"type": "string", "pattern": "^https?://"},
+          "kind": {"enum": ["constitution", "legislation", "regulations", "courts", "court-rules", "gazette",
+                             "treaties", "charter", "code", "portal", "other"]},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "case_law_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "url": {"type": "string"},
+          "mcp": {"type": "string", "description": "MCP server that serves it, if any (courtlistener, legal-data-hunter)."},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "children_planned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "level"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "level": {"type": "string"},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "external_corpora": {
+      "type": "array",
+      "description": "Corpora for this jurisdiction that live outside lawlibrary today (for example in claude-legal), with migration status.",
+      "items": {
+        "type": "object",
+        "required": ["name", "location"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "location": {"type": "string"},
+          "status": {"enum": ["external", "migration-planned", "migrated"]},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}

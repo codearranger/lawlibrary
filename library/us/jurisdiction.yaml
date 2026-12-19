@@ -1,0 +1,79 @@
+id: us
+name: United States
+official_name: United States of America
+level: country
+parent: int
+iso_code: US
+ocd_id: ocd-division/country:us
+legal_system: common-law
+languages: [en]
+summary: >-
+  Federal republic. Federal law is made by Congress (United States Code), executive
+  agencies (Code of Federal Regulations), and federal courts (Federal Rules of Civil,
+  Criminal, Appellate Procedure and Evidence; case law). States, territories, and tribes
+  are children of this layer.
+hierarchy_notes: >-
+  The U.S. Constitution, federal statutes made under it, and treaties are "the supreme
+  Law of the Land" (U.S. Const. art. VI, cl. 2), so valid federal law preempts conflicting
+  state and local law. Federal power is limited to enumerated powers; powers not delegated
+  are reserved to the states (Tenth Amendment), so most private law (contracts, torts,
+  property, family) is state law. Self-executing treaties apply directly; non-self-executing
+  treaties need implementing legislation (Medellin v. Texas, 552 U.S. 491 (2008)).
+official_sources:
+  - name: Constitution of the United States (National Archives)
+    url: https://www.archives.gov/founding-docs/constitution
+    kind: constitution
+  - name: United States Code (Office of the Law Revision Counsel)
+    url: https://uscode.house.gov/
+    kind: legislation
+    notes: USLM XML bulk downloads by release point.
+  - name: Electronic Code of Federal Regulations
+    url: https://www.ecfr.gov/
+    kind: regulations
+  - name: Federal Register
+    url: https://www.federalregister.gov/
+    kind: gazette
+  - name: GovInfo (GPO)
+    url: https://www.govinfo.gov/
+    kind: portal
+  - name: U.S. Courts rules and policies
+    url: https://www.uscourts.gov/rules-policies/current-rules-practice-procedure
+    kind: court-rules
+case_law_sources:
+  - name: CourtListener
+    url: https://www.courtlistener.com/
+    mcp: courtlistener
+    notes: Opinions, RECAP dockets, judges. Never cite a case from memory; retrieve it.
+  - name: Legal Data Hunter (country US)
+    mcp: legal-data-hunter
+children_planned:
+  - id: us/or
+    name: Oregon
+    level: state
+  - id: us/ca
+    name: California
+    level: state
+  - id: us/ny
+    name: New York
+    level: state
+  - id: us/tx
+    name: Texas
+    level: state
+    notes: And the remaining states, DC, territories, and tribal nations.
+external_corpora:
+  - name: Federal consumer-finance statutes and regulations (FDCPA, FCRA, TILA, ECOA, Reg B-Z, RESPA, SCRA, FHA, TSR)
+    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/federal-debt-laws/
+    status: migration-planned
+  - name: Bankruptcy Code (11 U.S.C. chapters 1, 3, 5, 7, 11, 12, 13, 15)
+    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/federal-bankruptcy/
+    status: migration-planned
+  - name: Americans with Disabilities Act + 29 CFR 1630 + 28 CFR 35/36
+    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/ada-laws/
+    status: migration-planned
+  - name: Immigration and Nationality Act, 8 CFR, 22 CFR, Foreign Affairs Manual
+    location: codearranger/claude-legal plugins/claude-legal-immigration-laws/references/
+    status: migration-planned
+  - name: Model Uniform Commercial Code (Articles 1, 2, 3, 9)
+    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/ucc-model/
+    status: migration-planned
+    notes: Model text, not enacted federal law; belongs under a model-acts corpus, with each state's enacted version under the state.

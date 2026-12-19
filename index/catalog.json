@@ -1,0 +1,130 @@
+{
+  "index_version": 1,
+  "corpora": [
+    {
+      "id": "int/un-charter",
+      "jurisdiction": "int",
+      "title": "Charter of the United Nations",
+      "type": "charter",
+      "authority": "United Nations Conference on International Organization (San Francisco, 1945)",
+      "status": "complete",
+      "license": "permitted-with-attribution",
+      "as_of": "Text as amended (Articles 23, 27, 61, 109)",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://www.un.org/en/about-us/un-charter/full-text"
+      ],
+      "path": "library/int/corpora/un-charter",
+      "documents": [
+        {
+          "id": "int/un-charter/charter",
+          "title": "Charter of the United Nations",
+          "citation": "U.N. Charter",
+          "path": "library/int/corpora/un-charter/charter.md",
+          "source_url": "https://www.un.org/en/about-us/un-charter/full-text",
+          "as_of": "Text as amended (Articles 23, 27, 61, 109); see Note on Amendments",
+          "retrieved": "2026-12-19",
+          "sections": 111,
+          "bytes": 59515
+        }
+      ]
+    },
+    {
+      "id": "us/us-constitution",
+      "jurisdiction": "us",
+      "title": "Constitution of the United States",
+      "type": "constitution",
+      "authority": "Constitutional Convention (1787); amendments proposed by Congress and ratified by the states",
+      "status": "complete",
+      "license": "public-domain",
+      "as_of": "Amendments I-XXVII",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://www.archives.gov/founding-docs/constitution-transcript",
+        "https://www.archives.gov/founding-docs/bill-of-rights-transcript",
+        "https://www.archives.gov/founding-docs/amendments-11-27"
+      ],
+      "path": "library/us/corpora/us-constitution",
+      "documents": [
+        {
+          "id": "us/us-constitution/constitution",
+          "title": "Constitution of the United States",
+          "citation": "U.S. Const.",
+          "path": "library/us/corpora/us-constitution/constitution.md",
+          "source_url": "https://www.archives.gov/founding-docs/constitution-transcript",
+          "as_of": "Original 1787 text; see amendments.md for changes",
+          "retrieved": "2026-12-19",
+          "sections": 7,
+          "bytes": 27559
+        },
+        {
+          "id": "us/us-constitution/amendments",
+          "title": "Amendments to the Constitution of the United States",
+          "citation": "U.S. Const. amend.",
+          "path": "library/us/corpora/us-constitution/amendments.md",
+          "source_url": "https://www.archives.gov/founding-docs/amendments-11-27",
+          "as_of": "Amendments I-XXVII (XXVII ratified May 7, 1992)",
+          "retrieved": "2026-12-19",
+          "sections": 27,
+          "bytes": 22182
+        }
+      ]
+    },
+    {
+      "id": "us/wa/wa-constitution",
+      "jurisdiction": "us/wa",
+      "title": "Constitution of the State of Washington",
+      "type": "constitution",
+      "authority": "Washington constitutional convention (1889), as amended by the people",
+      "status": "complete",
+      "license": "government-open",
+      "as_of": "As published by the Legislature on 2026-12-19",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/"
+      ],
+      "path": "library/us/wa/corpora/wa-constitution",
+      "documents": [
+        {
+          "id": "us/wa/wa-constitution/constitution",
+          "title": "Constitution of the State of Washington",
+          "citation": "Wash. Const.",
+          "path": "library/us/wa/corpora/wa-constitution/constitution.md",
+          "source_url": "https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/?showall=true",
+          "as_of": "As published by the Legislature on 2026-12-19",
+          "retrieved": "2026-12-19",
+          "sections": 277,
+          "bytes": 364491
+        }
+      ]
+    },
+    {
+      "id": "us/wa/king/king-county-charter",
+      "jurisdiction": "us/wa/king",
+      "title": "King County Charter",
+      "type": "charter",
+      "authority": "Voters of King County (adopted 1968), as amended by charter amendments",
+      "status": "complete",
+      "license": "government-open",
+      "as_of": "Updated January 10, 2023 (per source)",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm"
+      ],
+      "path": "library/us/wa/king/corpora/king-county-charter",
+      "documents": [
+        {
+          "id": "us/wa/king/king-county-charter/charter",
+          "title": "King County Charter",
+          "citation": "King County Charter",
+          "path": "library/us/wa/king/corpora/king-county-charter/charter.md",
+          "source_url": "https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm",
+          "as_of": "Updated January 10, 2023 (per source)",
+          "retrieved": "2026-12-19",
+          "sections": 118,
+          "bytes": 91061
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+id: king-county-charter
+title: King County Charter
+jurisdiction: us/wa/king
+type: charter
+authority: Voters of King County (adopted 1968), as amended by charter amendments
+description: Home rule charter establishing King County's legislative (Metropolitan King County Council) and executive branches, budget, personnel, elections, and general provisions.
+source_urls:
+- https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm
+license:
+  status: government-open
+  notes: Official county charter published by the King County Council clerk; enacted law is not subject to copyright.
+as_of: Updated January 10, 2023 (per source)
+retrieved: '2026-12-19'
+puller: pullers/us/wa/king/king_county_charter.py
+status: complete
+coverage_notes: Preamble and Articles 1-9. The 1968 adoption resolution, the disposition table of former sections, the subject index, and the amendment table are not reproduced.
+documents:
+- charter.md
