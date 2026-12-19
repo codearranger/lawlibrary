@@ -36,12 +36,27 @@ python3 tools/validate.py                 # must pass
 python3 tools/build_index.py              # regenerate index/ after any library change
 python3 tools/build_index.py --check      # what CI runs
 python3 -m pytest -q
+python3 tools/coverage_report.py          # what is missing: stubs, planned jurisdictions, unmigrated, stale, TODOs
 python3 tools/new_jurisdiction.py <id> --name <Name> --level <level> [--iso-code X] [--ocd-id ...]
+python3 tools/new_corpus.py <jurisdiction> <corpus-id> --title ... --type ... --authority ... --source-url ... --license-status ...
 python3 pullers/int/un_charter.py
 python3 pullers/us/us_constitution.py
 python3 pullers/us/wa/wa_constitution.py
 python3 pullers/us/wa/king/king_county_charter.py
 ```
+
+## Maintainer skills
+
+Project-scoped skills in `.claude/skills/` drive library growth. They are tooling for agents
+working on this repo and do not ship in the plugin (the plugin's skills live in `skills/`).
+
+| Skill | Use it to |
+|---|---|
+| `expand-library` | Start here: read the coverage report, pick the next target, route to the others |
+| `add-jurisdiction` | Add a country, state, county, city, tribal nation, or supranational body |
+| `add-corpus` | Add a body of law with a puller (scaffold, probe, parse, guard, verify) |
+| `refresh-corpus` | Re-pull stale corpora and separate real amendments from parser drift |
+| `migrate-claude-legal-corpus` | Port a claude-legal corpus and its puller here (roadmap Phase 2) |
 
 ## When changing things
 
@@ -50,6 +65,8 @@ python3 pullers/us/wa/king/king_county_charter.py
 - New jurisdiction: use `tools/new_jurisdiction.py`, fill `official_sources` and
   `hierarchy_notes`, remove it from the parent's `children_planned`.
 - New corpus: follow CONTRIBUTING.md; record license and `coverage_notes` honestly.
+- Maintainer skill changes (`.claude/skills/*/SKILL.md`): same frontmatter rules; bump the
+  skill's `version:`; no plugin version bump.
 - Skill changes: `skills/law-library/SKILL.md` frontmatter `name` must equal the directory;
   description at most 1024 characters; bump its `version:`. Bump `.claude-plugin/plugin.json`
   `version` when corpora or skills are added.

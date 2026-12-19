@@ -149,8 +149,8 @@ def test_ancestors_and_children(tmp_path):
 
 def test_skills_frontmatter():
     root = Path(__file__).resolve().parents[1]
-    skills = sorted((root / "skills").glob("*/SKILL.md"))
-    assert skills
+    skills = sorted((root / "skills").glob("*/SKILL.md")) + sorted((root / ".claude" / "skills").glob("*/SKILL.md"))
+    assert len(skills) >= 6
     for s in skills:
         text = s.read_text(encoding="utf-8")
         assert text.startswith("---\n")

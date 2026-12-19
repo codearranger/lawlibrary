@@ -1,5 +1,9 @@
 # Contributing
 
+Agents: use the maintainer skills in `.claude/skills/` (`expand-library` is the entry point;
+`add-jurisdiction`, `add-corpus`, `refresh-corpus`, `migrate-claude-legal-corpus`). They expand
+the checklists below. `python3 tools/coverage_report.py` lists what is missing.
+
 Read [docs/conventions.md](docs/conventions.md) first. The short version: path is identity,
 text is verbatim, headings are grep-friendly, and every file is described by metadata the
 validator checks.
@@ -18,18 +22,20 @@ validator checks.
 
 ## Add a corpus
 
-1. Create `library/<jurisdiction>/corpora/<corpus-id>/corpus.yaml` with `status: stub`,
-   `documents: []`, the `source_urls`, and the `license`. Confirm the license allows storing the
-   text; if not, use `restricted-pointer-only` and stop here.
-2. Write `pullers/<jurisdiction>/<corpus_id>.py` using `tools/lib/pull.py`. Model it on an existing
-   puller. It must:
+1. Scaffold the stub `corpus.yaml` and a puller skeleton:
+   ```bash
+   python3 tools/new_corpus.py us/wa rcw --title "Revised Code of Washington" --type statute --authority "Washington State Legislature" --source-url https://app.leg.wa.gov/rcw/ --license-status government-open --citation RCW
+   ```
+   Confirm the license allows storing the text; if not, use `restricted-pointer-only` (no puller
+   is generated) and stop here.
+2. Fill in the TODOs in `pullers/<jurisdiction>/<corpus_id>.py`, modeled on an existing puller.
+   It must:
    - fetch only from the official source (or a documented mirror when the official site blocks
      automated access);
    - check a structural count and exit non-zero without writing if the layout changed;
    - write documents with frontmatter via `write_document`, and update `corpus.yaml` via
      `update_corpus` (`retrieved`, `as_of`, `status`, `documents`).
-3. Set `puller:` in `corpus.yaml` to the script path, run it, and read a sample of the output
-   against the source.
+3. Run it and read a sample of the output against the source.
 4. Run `python3 tools/validate.py`, `python3 tools/build_index.py`, and `python3 -m pytest -q`.
 
 ## Refresh a corpus

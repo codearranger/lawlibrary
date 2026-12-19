@@ -13,7 +13,10 @@
 ## Phase 2: migrate claude-legal corpora
 
 `codearranger/claude-legal` keeps about 70 MB of verbatim law inside its plugins. Move it here so
-there is one canonical copy, then have claude-legal consume lawlibrary.
+there is one canonical copy, then have claude-legal consume lawlibrary. The
+`migrate-claude-legal-corpus` maintainer skill does this one corpus at a time; its detailed map
+(including the per-state table) is
+[.claude/skills/migrate-claude-legal-corpus/references/migration-map.md](../.claude/skills/migrate-claude-legal-corpus/references/migration-map.md).
 
 | claude-legal path | lawlibrary destination |
 |---|---|

@@ -38,8 +38,10 @@ index/
   catalog.json                 every corpus and document with paths and sources (generated)
 schema/                        JSON Schemas for jurisdiction.yaml, corpus.yaml, document frontmatter
 pullers/                       one script per corpus, mirroring the tree
-tools/                         validate.py, build_index.py, new_jurisdiction.py, shared lib/
+tools/                         validate.py, build_index.py, coverage_report.py, new_jurisdiction.py,
+                               new_corpus.py, templates/, shared lib/
 skills/law-library/SKILL.md    the agent skill (plugin)
+.claude/skills/                maintainer skills for agents that expand the library
 docs/                          conventions.md, roadmap.md
 ```
 
@@ -90,6 +92,12 @@ python3 tools/build_index.py         # regenerate index/ (CI runs --check)
 python3 -m pytest -q
 ```
 
+See what is missing:
+
+```bash
+python3 tools/coverage_report.py
+```
+
 Refresh a corpus by running its puller, for example:
 
 ```bash
@@ -102,7 +110,27 @@ Add a jurisdiction:
 python3 tools/new_jurisdiction.py us/wa/king/seattle --name Seattle --level municipality --ocd-id ocd-division/country:us/state:wa/place:seattle
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full checklist.
+Add a corpus (stub `corpus.yaml` plus a puller skeleton):
+
+```bash
+python3 tools/new_corpus.py us/wa rcw --title "Revised Code of Washington" --type statute --authority "Washington State Legislature" --source-url https://app.leg.wa.gov/rcw/ --license-status government-open --citation RCW
+```
+
+### Maintainer skills
+
+Agents working in this repo (Claude Code picks these up from `.claude/skills/`) can grow the
+library with:
+
+| Skill | What it does |
+|---|---|
+| `expand-library` | Entry point: reads the coverage report, picks the next target, routes to the others |
+| `add-jurisdiction` | Researches and scaffolds a new jurisdiction at any level, with verified sources |
+| `add-corpus` | Scaffolds, writes, and verifies a puller for a body of law |
+| `refresh-corpus` | Re-pulls stale corpora and reviews the diff for real amendments |
+| `migrate-claude-legal-corpus` | Ports a claude-legal corpus and its puller here |
+
+Try: "expand the library", "add Seattle", "add the Revised Code of Washington", "refresh stale
+corpora". See [CONTRIBUTING.md](CONTRIBUTING.md) for the full checklist.
 
 ## License
 
