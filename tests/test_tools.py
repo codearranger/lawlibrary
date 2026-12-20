@@ -1355,12 +1355,40 @@ def test_the_probe_shows_which_lines_of_a_pdf_carry_marks(web, tmp_path, monkeyp
     assert probe.main(["--marks", URL + ".pdf"]) == 0
     out = capsys.readouterr().out
     assert "marks     1 of 4 lines hold struck, underlined, coloured, italic or raised type" in out
-    assert "p1  45 glyphs s45  u0   c0   i0   r0   | ~~(b) An appeal lies to the district court in every case.~~" in out
+    assert "p1  45 glyphs s45  u0   c0   i0   r0   y0   | ~~(b) An appeal lies to the district court in every case.~~" in out
     # A file without such marks says so in one line.
     web[URL + "-plain.pdf"] = make_pdf(RULE_PDF[:3])
     assert probe.main(["--marks", URL + "-plain.pdf"]) == 0
     out = capsys.readouterr().out
     assert "marks     0 of 3 lines hold struck, underlined, coloured, italic or raised type" in out and " glyphs s" not in out
+
+
+def test_the_probe_names_each_face_of_symbols_and_writes_the_file_out_for_a_look(web, tmp_path, monkeypatch, capsys):
+    """Both libraries read what the file calls a glyph. Whether the page shows that character
+    is seen only on the page, so the probe says which glyphs to look at and where the file is."""
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    data = make_pdf([
+        ("text", 72, 700, "prescribed by 28 U.S.C."),
+        ("text", 200, 700, "'", {"face": "F4"}),
+        ("text", 214, 700, "636(a)."),
+        ("text", 72, 686, "The next line."),
+    ])
+    web[URL + "-wp.pdf"] = data
+    assert probe.main(["--marks", "--save", str(tmp_path / "view"), URL + "-wp.pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "marks a puller must account for (HANDLED): symbol x1" in out
+    assert "symbol: glyphs in a face of symbols." in out and "compare each with the page" in out
+    assert "face of symbols WPTypographicSymbols: the file gives ' (U+0027) x1" in out
+    assert "marks     1 of 2 lines hold struck, underlined, coloured, italic or raised type, or a glyph in a face of symbols" in out
+    assert "y1   | prescribed by 28 U.S.C. ' 636(a)." in out
+    (saved,) = (tmp_path / "view").iterdir()
+    assert saved.suffix == ".pdf" and saved.read_bytes() == data
+    assert f"saved     {saved} (the file as fetched: open it to see a page as a person sees it)" in out
+    # Nothing is written into the repository.
+    with pytest.raises(SystemExit):
+        probe.main(["--save", str(REPO_ROOT / "view-of-a-file"), URL + "-wp.pdf"])
+    assert "name a directory outside the repository" in capsys.readouterr().err
+    assert not (REPO_ROOT / "view-of-a-file").exists()
 
 
 def test_the_probe_counts_what_decides_whether_a_pdf_can_be_pulled(web, tmp_path, monkeypatch, capsys):

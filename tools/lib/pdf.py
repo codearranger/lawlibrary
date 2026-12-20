@@ -1,7 +1,7 @@
 """Reading the text of a PDF, with the rails a page of HTML gets.
 
 A PDF holds glyphs at positions on a page. It has no paragraphs, and what looks like markup
-is a drawing. Three things follow.
+is a drawing. Four things follow.
 
   Two readings.   ``read_pdf`` reads the file with pdfminer.six, which says where every glyph
                   and every drawn rule is, and builds the lines of each page from that. It
@@ -18,6 +18,12 @@ is a drawing. Three things follow.
                   type size and whether it is bold. The puller says which lines start a
                   paragraph, since that differs from one family of documents to the next. No
                   check can see a wrong paragraph break: white space is not compared.
+  A glyph has a name.  The file says in a table of its own which character each glyph is, and
+                  both libraries read that table. For a face of symbols the table is sometimes
+                  wrong: the page shows a section sign and the file calls it an apostrophe.
+                  No reading can see that, since both take the same wrong character. The
+                  census counts the glyphs of such faces (``symbol_faces``), and whoever
+                  writes or reviews a puller looks at the page.
 
 What is refused outright: a file that does not end the way a PDF ends (a download cut short),
 an encrypted file (its publisher restricts what a reader may do with it), a page that is a
@@ -39,7 +45,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Iterable, Sequence
 
 # What the census counts. Each kind that occurs must be accounted for by the puller.
-CENSUS = ("struck", "underlined", "coloured", "italic", "raised", "image", "link", "note", "form", "rule")
+CENSUS = ("struck", "underlined", "coloured", "italic", "raised", "symbol", "image", "link", "note", "form", "rule")
 
 WHAT = {
     "struck": "glyphs with a rule drawn through them: in a redline, text that is deleted",
@@ -47,6 +53,8 @@ WHAT = {
     "coloured": "glyphs drawn in a colour other than black or a tone near it",
     "italic": "letters set in an italic face",
     "raised": "small glyphs set above the line, such as footnote marks",
+    "symbol": "glyphs in a face of symbols. The file says which character each is, and there it is sometimes wrong: "
+    "compare each with the page",
     "image": "pictures on a page (a seal, a signature, a scanned exhibit)",
     "link": "links laid over a page. The words under a link to an address are written [like this](address)",
     "note": "notes, highlights or stamps attached to a page; they are not in the text",
@@ -77,6 +85,13 @@ _LAYOUT = {0x00A0: " ", 0x00AD: None, 0x200B: None, 0xFEFF: None, **{ord(k): v f
 
 _BOLD = re.compile(r"(?i)bold|black|heavy")
 _ITALIC = re.compile(r"(?i)italic|oblique")
+# A face whose name says that it holds symbols and not letters.
+_SYMBOL = re.compile(r"(?i)symbol|dingbat|wingding|webding|wpmath|wpiconic|wpbox|mtextra|marlett")
+# A file that takes fewer different letters and digits than this from a face sets no words in it.
+_LETTERS = 3
+# The six letters and the plus sign a file puts before the name of a face it holds only part of.
+_SUBSET = re.compile(r"^[A-Z]{6}\+")
+_STYLE = re.compile(r"(?i)bold|italic|oblique|regular|roman|light|medium|black|heavy|semi|demi|narrow|condensed")
 
 
 class PdfError(RuntimeError):
@@ -101,8 +116,10 @@ class Line:
     coloured: int = 0  # glyphs in a colour other than black or a tone near it
     slanted: int = 0  # letters in an italic face
     raised: int = 0  # glyphs set smaller than the line's type and above its base line
+    symbol: int = 0  # glyphs in a face of symbols: see ``symbol_faces``
     words: str | None = None  # the glyphs alone, as the reader found them; None on a line made by hand
     first: float = 0.0  # how wide the first word is, in points
+    faces: dict[str, str] = field(default_factory=dict)  # each face on the line, with the glyphs set in it
 
     @property
     def plain(self) -> str:
@@ -130,6 +147,8 @@ class PdfRead:
     disagreements: list[str] = field(default_factory=list)  # pages the two libraries read differently
     empty_pages: list[int] = field(default_factory=list)
     links: list[Link] = field(default_factory=list)
+    # Each face of symbols, with the characters the file gives for its glyphs and how often.
+    symbols: dict[str, dict[str, int]] = field(default_factory=dict)
 
     @property
     def text(self) -> str:
@@ -159,6 +178,43 @@ def _squeeze(text: str) -> str:
 
 def _dense(text: str) -> str:
     return re.sub(r"\s+", "", text)
+
+
+def face_name(fontname: str | None) -> str:
+    """The name of a face as a person knows it: without the prefix of a face held in part."""
+    return _SUBSET.sub("", fontname or "") or "(no name)"
+
+
+def _family(face: str) -> str:
+    """What the name of a face has in common with the names of its bold and italic forms."""
+    name = _STYLE.sub("", re.sub(r"[^A-Za-z]", "", face)).lower()
+    return re.sub(r"(?:ps)?mt$|ps$", "", name)
+
+
+def symbol_faces(seen: dict[str, collections.Counter]) -> set[str]:
+    """Which faces of a file hold symbols and not the letters of its words.
+
+    ``seen`` maps each face to the characters the file gives for the glyphs set in it, white
+    space aside. A face is one of symbols when its name says so. It is also one when the file
+    takes hardly a letter from it (fewer than three different letters and digits), unless it
+    is the bold or italic form of a face the file sets words in: a full stop in italic type
+    is no symbol.
+
+    This finds the faces where a wrong character has been seen. It cannot find every one. A
+    file can call a glyph of any face by a wrong character, and only a look at the page shows
+    that.
+    """
+
+    def worded(face: str) -> bool:
+        return len({ch for ch in seen[face] if ch.isalnum()}) >= _LETTERS
+
+    families = {_family(face) for face in seen if worded(face) and not _SYMBOL.search(face)}
+    return {face for face in seen if _SYMBOL.search(face) or (not worded(face) and _family(face) not in families)}
+
+
+def given(counts: dict[str, int]) -> str:
+    """The characters a file gives for the glyphs of a face, each with its code and how often."""
+    return ", ".join(f"{ch} (U+{ord(ch):04X}) x{n}" if len(ch) == 1 else f"{ch} x{n}" for ch, n in counts.items())
 
 
 def _black(colour) -> bool:
@@ -338,6 +394,9 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
         letters = [c for c, text, *_ in chars if text.isalnum()]
         alpha = [c for c, text, *_ in chars if text.isalpha()]
         italic = sum(1 for c in alpha if _ITALIC.search(c.fontname or ""))
+        faces: dict[str, str] = {}
+        for c, text, *_ in chars:
+            faces[face_name(c.fontname)] = faces.get(face_name(c.fontname), "") + text
         line = Line(
             page=number,
             text=marked,
@@ -355,6 +414,7 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
             coloured=sum(1 for c, *_ in chars if not _black(getattr(getattr(c, "graphicstate", None), "ncolor", None))),
             slanted=italic,
             raised=sum(1 for c, *_ in chars if c.size < 0.85 * size and c.y0 > base + 0.15 * size),
+            faces=faces,
         )
         bottom = min(c.y0 for c, *_ in chars)
         if above is not None:
@@ -437,6 +497,16 @@ def read_pdf(data: bytes) -> PdfRead:
     if count != len(check_pages):
         raise PdfError(f"one library counts {count} pages in the file and the other {len(check_pages)}")
 
+    # Which faces hold symbols is known only once the whole file is read.
+    seen: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    for line in lines:
+        for face, glyphs in line.faces.items():
+            seen[face].update(glyphs)
+    odd = symbol_faces(seen)
+    for line in lines:
+        line.symbol = sum(len(glyphs) for face, glyphs in line.faces.items() if face in odd)
+        census["symbol"] += line.symbol
+
     disagreements: list[str] = []
     for number, second in enumerate(check_pages, 1):
         first = " ".join(line.plain for line in lines if line.page == number)
@@ -458,6 +528,7 @@ def read_pdf(data: bytes) -> PdfRead:
         disagreements=disagreements,
         empty_pages=empty,
         links=[Link(page=number, target=address, words=" ".join(found)) for number, _, address, found in laid],
+        symbols={face: dict(seen[face].most_common()) for face in sorted(odd)},
     )
 
 

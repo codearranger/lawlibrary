@@ -64,9 +64,10 @@ whole publisher.
   King County Superior Court. Still to come, in this order: bounding the text inside a file
   that also holds a cover, a table of contents or an index, and taking page furniture out
   before the two readings are compared, since two libraries can order the parts of a
-  running head differently; a rule for words broken at the ends of lines; tables and pages
-  set in columns; and scans, which need character recognition and a second reading to check
-  it against. The pamphlet of the Federal Rules of Evidence, looked at on 2026-12-20,
+  running head differently; a rule for words broken at the ends of lines; a way for a puller
+  to say what the page shows for a glyph the file calls by a wrong character; tables and
+  pages set in columns; and scans, which need character recognition and a second reading to
+  check it against. The pamphlet of the Federal Rules of Evidence, looked at on 2026-12-20,
   needs the first three: its two readings differ on 37 of its 44 pages, and about one
   line in six ends in a letter and a hyphen.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
@@ -99,12 +100,13 @@ whole publisher.
 |---|---|
 | The UN Charter is held under an unconfirmed licence (`needs_review`) | A person confirms the position, or the text is pulled again from a publisher whose terms allow redistribution |
 | Where a paragraph begins in a document pulled from a PDF is the puller's reading | A PDF holds lines, not paragraphs, so no check compares a paragraph break with the file. Each such document is compared with its file by eye when it lands and whenever the file changes (`docs/conventions.md`, section 7). A second, independent reading of paragraphs would close the gap. |
+| A PDF can call a glyph by a wrong character, and no check sees it | Both libraries read the file's own table of characters. The reader counts the glyphs in faces of symbols, where this has been seen (section signs that a file of the W.D. Wash. local rules calls apostrophes), and a page of each new document is compared with the file as a person sees it (`docs/conventions.md`, section 7). A reading taken from the picture of the page would close the gap. |
 | Text that a redline puts in carries no mark | Struck text is written `~~like this~~`. Underlined text is kept without a mark, and the document and its corpus's `markup` say so. Whether added text gets a mark of its own is a convention still to decide. The emergency changes to three King County Superior Court rules are the first case. |
 | Court records carry no IDs from other systems | `identifiers` is left out until each value is checked against the system it comes from |
 | The seat of each court division is not recorded | Read it from the provision or order that fixes it |
 | Three courts serve places the library does not hold | Each `territory_note` names them. Adding those jurisdictions closes the gap. |
 | The library holds no case law | Each jurisdiction's `case_law_sources` points to where decisions are published. Whether to hold decisions is an open question. |
-| The Washington State Court Rules are a stub | The publisher's list pages answered the generic client with a redirect to an error page (2026-12-19 and 2026-12-20), and each rule is a PDF, which the helpers now read. A person decides whether to identify the client to the publisher. |
+| The Washington State Court Rules are a stub | The publisher's list page answered the generic client with a redirect to an error page (2026-12-19 and 2026-12-20). No page of the rules has been read, so how the site publishes them is not recorded. A person decides whether to identify the client to the publisher. |
 | A statement's quote is checked when its unit lands, and is not kept | The evidence file lives outside the repository. Keeping each quote in the record would let a refresh check every statement again without an agent. That is a schema change. |
 | A charter that only a reserved site publishes is described from the place's own page | Where a charter or code cannot be read, a note may quote the place's own official page about its own institutions, names the speaker, and says the instrument was not read (`docs/conventions.md`, section 8). Pierce County's lawmaking note is the first. Reading the instrument itself closes the gap. |
 | Pierce County's record has no `kind`, OCD ID or FIPS code | No source this client could read gave them on 2026-12-20. A readable official listing, or a person, supplies them. |

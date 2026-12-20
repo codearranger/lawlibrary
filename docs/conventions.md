@@ -344,6 +344,18 @@ hold them:
   hyphen stays, since the file does not say whether it belongs to the word.
 - Typesetting. A ligature glyph is written as its letters, and a no-break space as a space.
 
+One thing lies beyond both readings: what the page shows. The file says in a table of its own
+which character each glyph is, and both libraries read that table. Where it is wrong, both
+hold the same wrong character and the check passes. It has been seen in a face of symbols: a
+court's file shows a section sign on the page and calls it an apostrophe. The reader counts
+the glyphs set in a face of symbols as the mark `symbol`. Such a face is one whose name says
+so, or one the file takes hardly a letter from and that is no bold or italic form of a face
+it sets words in. The puller accounts for the mark from a look at the page, and a file that
+calls a glyph by another character than the page shows is not pulled, since a puller may not
+correct the text. The count cannot find every such glyph. So a page of each new document is
+compared with the file as a person sees it, when the document is written and again when it
+is reviewed.
+
 Struck text in a PDF is text with a rule drawn through it. The reader finds the rule by where
 it lies and writes the run `~~like this~~`, as for a page. A link in a PDF is a rectangle laid
 over the page with an address behind it: the words under it are written as a Markdown link. A
@@ -499,8 +511,9 @@ margin, a larger gap, a change of size, or room left at the end of the line abov
 (`pdf_room_left()`) can each begin one. It joins each with `pdf_join()`, passes the file's bytes
 as `fragments` and the second reading as `verify_text`, and says with `expect_edges()` how
 the text begins and ends. `python3 tools/probe.py --lines <url>` shows the lines before a
-puller is written, and `--marks` shows which of them carry struck, underlined, coloured,
-italic or raised type. One puller can read pages and PDFs: it then declares the tags of its
+puller is written, `--marks` shows which of them carry struck, underlined, coloured,
+italic or raised type or a glyph in a face of symbols, and `--save` writes the file out so
+that a page can be looked at. One puller can read pages and PDFs: it then declares the tags of its
 pages in `HANDLED` and the marks of its files in `PDF_HANDLED`, as
 `pullers/us/wa/king-county/courts/superior-court/local_rules.py` does.
 
@@ -509,8 +522,9 @@ What cannot be pulled yet is recorded as a stub, or as a `partial` corpus whose
 PDF set in columns or read differently by the two libraries on any page, a PDF that holds
 more than the text (a cover, a table of contents, an index), since the helpers cannot yet
 bound the text inside a file, a PDF that breaks words at the ends of its lines throughout,
-since the reader cannot tell such a hyphen from one that belongs to the word, and a page
-whose text is built by a script.
+since the reader cannot tell such a hyphen from one that belongs to the word, a PDF that
+calls a glyph by another character than its page shows, and a page whose text is built by a
+script.
 
 ## 10. The index
 

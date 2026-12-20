@@ -544,6 +544,8 @@ def pdf_text(source: Source, handled: dict[str, str], *, furniture: Sequence[str
     the words under a link to an address ``[like this](address)``; every other kind is
     counted and the text is left as it is. A link that lies on no text, or leads to a place
     in the file itself, cannot be written that way: it is printed, and ``links`` lists it.
+    Each face of symbols is printed with the characters the file gives for its glyphs: the
+    sentence for ``symbol`` says, from a look at the page, that the page shows the same.
 
     ``furniture`` holds patterns for running heads, running feet and page numbers: whole
     lines at the top or bottom of a page that are no part of the text. They are taken out of
@@ -572,6 +574,8 @@ def pdf_text(source: Source, handled: dict[str, str], *, furniture: Sequence[str
         print(f"  left out as page furniture: {line}")
     for number in read.empty_pages:
         print(f"  page {number} of {source.url} holds no text")
+    for face, counts in read.symbols.items():
+        print(f"  face of symbols {face} in {source.url}: the file gives {pdf.given(counts)}. Each must be what the page shows")
     for link in read.links:
         if link.target is None:
             print(f"  not written: a link on page {link.page} of {source.url} that leads to a place in the file itself")

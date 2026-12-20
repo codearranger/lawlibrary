@@ -47,9 +47,11 @@ LANGUAGE = @@LANGUAGE@@
 PUBLISHER = "TODO"  # the publisher's name, as it should read in the notice at the top of the document
 
 # How this puller treats each kind of mark the file uses: struck, underlined, coloured, italic,
-# raised, image, link, note, form, rule. One sentence per kind, written from what
+# raised, symbol, image, link, note, form, rule. One sentence per kind, written from what
 # tools/probe.py --marks shows. The puller refuses to run while the file uses a kind that is
-# not listed here, because such marks often show amended, repealed or annotated text.
+# not listed here, because such marks often show amended, repealed or annotated text. The
+# sentence for symbol says what you saw on the page itself (tools/probe.py --save writes the
+# file out): that each glyph of a face of symbols is the character the file gives for it.
 HANDLED: dict[str, str] = {}
 
 # Whole lines at the top or the bottom of a page that are no part of the text: running heads,

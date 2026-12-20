@@ -35,15 +35,15 @@ class FakeResponse:
         return False
 
 
-_FACES = {"F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique"}
+_FACES = {"F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique", "F4": "ABCDEF+WPTypographicSymbols", "F5": "Courier"}
 
 
 def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
     """A small PDF, one list of marks per page. Positions are in points from the bottom left
     corner of a 612 by 792 page, as a PDF counts them.
 
-      ("text", x, y, "words")            Helvetica 11; add size=, face= ("F2" bold, "F3" italic)
-                                         and colour=(r, g, b)
+      ("text", x, y, "words")            Helvetica 11; add size=, face= ("F2" bold, "F3" italic,
+                                         "F4" a face of symbols, "F5" Courier) and colour=(r, g, b)
       ("rule", x0, y, x1)                a filled rectangle 0.6 points thick from x0 to x1
       ("image", x, y, width, height)     a one-pixel picture drawn that large
       ("link", x0, y0, x1, y1, "https://www.example.gov/")
@@ -59,7 +59,17 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
         return f"<< /Length {len(data)}{extra} >>\nstream\n".encode() + data + b"\nendstream"
 
     catalog, tree = add(b""), add(b"")
-    fonts = {name: add(f"<< /Type /Font /Subtype /Type1 /BaseFont /{face} /Encoding /WinAnsiEncoding >>".encode()) for name, face in _FACES.items()}
+    def face_object(face: str) -> bytes:
+        body = f"/Type /Font /Subtype /Type1 /BaseFont /{face} /Encoding /WinAnsiEncoding"
+        if "+" in face:  # a face the file brings along: it says what the face is called and how wide its glyphs are
+            body += (
+                f" /FirstChar 32 /LastChar 126 /Widths [{' '.join(['600'] * 95)}] /FontDescriptor << /Type /FontDescriptor "
+                f"/FontName /{face} /Flags 32 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 900 /Descent -200 "
+                "/CapHeight 700 /StemV 80 >>"
+            )
+        return f"<< {body} >>".encode()
+
+    fonts = {name: add(face_object(face)) for name, face in _FACES.items()}
     picture = add(stream(b"\x80", " /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8"))
     kids = []
     for marks in pages:

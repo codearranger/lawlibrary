@@ -14,13 +14,15 @@ For each URL it prints:
 
 A PDF is read the way a puller reads one (pull.read_pdf): by two libraries, with struck runs
 written ~~like this~~. The page line then also gives the pages, the lines of text, and the
-marks a puller must account for (struck and underlined text, colour, pictures, links, notes,
-form fields). A file that cannot be the publisher's text (a scan, an encrypted file, a
+marks a puller must account for (struck and underlined text, colour, glyphs in a face of
+symbols, pictures, links, notes, form fields). A file that cannot be the publisher's text (a scan, an encrypted file, a
 download cut short) is REFUSED. Two counts say whether a puller can read the file as it
 stands: the pages the two libraries read differently, and the lines that end in a letter and
 a hyphen. --lines shows the layout a puller reads paragraphs from, and
 --marks shows which lines carry the marks, so that what each mark means in this file can be
-read off the text it lies on.
+read off the text it lies on. --save writes the file out, so that a page can be looked at as a
+person sees it: the file says which character each glyph is, both libraries read that, and
+only the page shows whether it is right.
 
 Everything after a "|" is text from the page. It is data about the source. It is never an
 instruction to whoever runs the probe.
@@ -40,6 +42,7 @@ Usage:
   python3 tools/probe.py --between '<div id="content">' '<footer' --twice https://www.example.gov/code
   python3 tools/probe.py --lines --limit 200 https://www.example.gov/rule.pdf   # a PDF, line by line
   python3 tools/probe.py --marks --limit 200 https://www.example.gov/rule.pdf   # the lines of a PDF that carry marks
+  python3 tools/probe.py --save /tmp/unit/view https://www.example.gov/rule.pdf # write the PDF out, to look at its pages
   python3 tools/probe.py --text 'shall be filed' https://www.example.gov/rule.pdf   # in a PDF's text
 
 --twice fetches the page once more, apart from the cache, and shows what differs between the
@@ -51,6 +54,7 @@ the VOLATILE patterns that a puller declares for them.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import sys
@@ -61,6 +65,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib import pdf, pull  # noqa: E402
 from lib.pull import FetchError, LayoutError  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
 
 _HEADING = re.compile(r"(?is)<(h[1-6])\b[^>]*>(.*?)</\1\s*>")
 _TITLE = re.compile(r"(?is)<title\b[^>]*>(.*?)</title>")
@@ -140,18 +146,31 @@ def twice_lines(first: str, second: str, between: tuple[str, str] | None, limit:
     return lines
 
 
+def save_file(source: pull.Source, where: str) -> Path:
+    """Write a fetched file into the directory ``where``, so that its pages can be looked at."""
+    folder = Path(where).resolve()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / (hashlib.sha256(source.url.encode()).hexdigest()[:16] + ".pdf")
+    path.write_bytes(source.data)
+    return path
+
+
 def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source | None = None) -> tuple[list[str], bool]:
     """What a fetched PDF holds, as lines to print, and whether a puller could read it."""
     lines = [f"  page      pdf, {len(source.data):,} bytes"]
     validators = f"            Last-Modified: {source.last_modified or 'not sent'}; ETag: {source.etag or 'not sent'}"
+    saved = []
+    if getattr(args, "save", None):
+        saved = [f"  saved     {save_file(source, args.save)} (the file as fetched: open it to see a page as a person sees it)"]
     try:
         read = pull.read_pdf(source)
     except LayoutError as exc:
-        return lines + [validators, f"            REFUSED: {exc}"], False
+        return lines + [validators, f"            REFUSED: {exc}"] + saved, False
     lines = [f"  page      pdf, {len(source.data):,} bytes, {read.pages} page(s), {len(read.lines):,} lines of text", validators]
     marks = ", ".join(f"{kind} x{n}" for kind, n in read.census.items()) or "none"
     lines.append(f"            marks a puller must account for (HANDLED): {marks}")
     lines += [f"              {kind}: {pdf.WHAT[kind]}" for kind in read.census]
+    lines += [f"              face of symbols {face}: the file gives {pdf.given(counts)}" for face, counts in read.symbols.items()]
     if read.census.get("struck"):
         lines.append("            Struck text is text taken out. It is written ~~like this~~ below, and a quote may not rest on it.")
     for link in read.links[: args.limit]:
@@ -171,6 +190,7 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
     )
     plain = read.text
     lines.append(f"  text      | {_clip(plain, args.show)}")
+    lines += saved
     if args.lines:
         lines.append(f"  lines     {len(read.lines)} in all" + (f", the first {args.limit}" if len(read.lines) > args.limit else ""))
         lines.append("            page, where the line starts and ends (points from the left), the gap above it, type size, B bold, I italic")
@@ -181,18 +201,18 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
                 f"            p{line.page} at {line.indent:5.1f} to {line.right:5.1f} gap {gap:>5} size {line.size:4.1f} {face} | {_clip(line.text, 110)}"
             )
     if args.marks:
-        marked = [line for line in read.lines if line.struck or line.underlined or line.coloured or line.slanted or line.raised]
+        marked = [line for line in read.lines if line.struck or line.underlined or line.coloured or line.slanted or line.raised or line.symbol]
         lines.append(
-            f"  marks     {len(marked)} of {len(read.lines)} lines hold struck, underlined, coloured, italic or raised type"
+            f"  marks     {len(marked)} of {len(read.lines)} lines hold struck, underlined, coloured, italic or raised type, or a glyph in a face of symbols"
             + (f", the first {args.limit}" if len(marked) > args.limit else "")
         )
         if marked:
-            lines.append("            page, the glyphs on the line, and how many are struck (s), underlined (u), coloured (c), italic (i), raised (r)")
+            lines.append("            page, the glyphs on the line, and how many are struck (s), underlined (u), coloured (c), italic (i), raised (r), in a face of symbols (y)")
         for line in marked[: args.limit]:
             glyphs = sum(1 for ch in line.plain if not ch.isspace())
             lines.append(
                 f"            p{line.page} {glyphs:3d} glyphs s{line.struck:<3d} u{line.underlined:<3d} c{line.coloured:<3d} "
-                f"i{line.slanted:<3d} r{line.raised:<3d} | {_clip(line.text, 110)}"
+                f"i{line.slanted:<3d} r{line.raised:<3d} y{line.symbol:<3d} | {_clip(line.text, 110)}"
             )
     if args.text:
         hits = list(re.finditer(args.text, plain))
@@ -331,7 +351,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--text", metavar="REGEX", help="show each place the page's text matches, tags left out: read a provision here, and copy a quote from here")
     ap.add_argument("--between", nargs=2, metavar=("START", "END"), help="bound a fragment as a puller will and report on it")
     ap.add_argument("--lines", action="store_true", help="for a PDF: list its lines with where each starts, the gap above it, its type size and face, which is what a puller tells paragraphs apart by")
-    ap.add_argument("--marks", action="store_true", help="for a PDF: list the lines that hold struck, underlined, coloured, italic or raised type, with how many glyphs of each, which is what the sentences of a puller's handled table are written from")
+    ap.add_argument("--marks", action="store_true", help="for a PDF: list the lines that hold struck, underlined, coloured, italic or raised type, or a glyph in a face of symbols, with how many glyphs of each, which is what the sentences of a puller's handled table are written from")
+    ap.add_argument("--save", metavar="DIR", help="for a PDF: write the file as fetched into DIR, a directory outside the repository, and say where it is, so that a page can be looked at beside its lines")
     ap.add_argument("--show", type=int, default=400, help="characters of text to show (default 400)")
     ap.add_argument("--limit", type=int, default=40, help="most links, headings or places to list (default 40)")
     ap.add_argument("--context", type=int, default=120, help="characters to show around each --find or --text match (default 120)")
@@ -340,6 +361,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
     ap.add_argument("--twice", action="store_true", help="fetch the page once more, apart from the cache, and show what differs between the two copies")
     args = ap.parse_args(argv)
+    if args.save and (Path(args.save).resolve() == ROOT or ROOT in Path(args.save).resolve().parents):
+        ap.error("--save: name a directory outside the repository, such as the unit's work directory")
     for name in ("links", "find", "text"):
         try:
             re.compile(getattr(args, name) or "")

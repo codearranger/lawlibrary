@@ -144,6 +144,60 @@ def test_a_small_raised_glyph_is_counted():
 # ----------------------------------------------------------------------------- what is refused
 
 
+SYMBOLS = [
+    ("text", 72, 700, "prescribed by 28 U.S.C."),
+    ("text", 200, 700, "'", {"face": "F4"}),  # the page shows a section sign here
+    ("text", 214, 700, "636(a) and the judge"),
+    ("text", 330, 700, "=", {"face": "F4"}),  # and an apostrophe here
+    ("text", 344, 700, "s order."),
+    ("text", 72, 686, "Notice", {"face": "F2"}),
+    ("text", 112, 686, ".", {"face": "F3"}),  # a full stop in the italic form of the face the words are in
+    ("text", 72, 672, "five days"),
+    ("text", 122, 672, "=", {"face": "F5"}),  # a face the file sets nothing else in
+]
+
+
+def test_glyphs_in_a_face_of_symbols_are_counted_with_what_the_file_calls_them():
+    """A file made in WordPerfect sets its section signs in a face of symbols and calls each
+    one an apostrophe. Both libraries read the apostrophe, so the two readings agree: only
+    the count says that someone must look at the page."""
+    read = pdf.read_pdf(make_pdf(SYMBOLS))
+    assert read.disagreements == []
+    assert read.lines[0].text == "prescribed by 28 U.S.C. ' 636(a) and the judge = s order."
+    assert read.census == {"symbol": 3}
+    assert read.symbols == {"Courier": {"=": 1}, "WPTypographicSymbols": {"'": 1, "=": 1}}
+    assert [line.symbol for line in read.lines] == [2, 0, 1]
+    assert pdf.given(read.symbols["WPTypographicSymbols"]) == "' (U+0027) x1, = (U+003D) x1"
+
+
+def test_which_faces_hold_symbols():
+    import collections
+
+    seen = {
+        "TimesNewRomanPSMT": collections.Counter("the words of a rule"),
+        "TimesNewRomanPS-BoldMT": collections.Counter("."),  # the bold form of the face the words are in
+        "Arial-BoldItalicMT": collections.Counter("."),  # no face of that family holds words here
+        "SymbolMT": collections.Counter("abcdefgh"),  # its name says what it is, whatever the file takes from it
+        "ZapfDingbats": collections.Counter("x"),
+        "SpecV01": collections.Counter('"!'),
+        "BGsddV01": collections.Counter("\u00c6"),  # one letter is not words
+        "Calibri": collections.Counter("CONTENTS"),
+    }
+    assert pdf.symbol_faces(seen) == {"Arial-BoldItalicMT", "SymbolMT", "ZapfDingbats", "SpecV01", "BGsddV01"}
+    assert pdf.face_name("HLIOYP+WPTypographicSymbols") == "WPTypographicSymbols"
+    assert pdf.face_name(None) == "(no name)"
+
+
+def test_a_puller_says_what_the_page_shows_for_each_face_of_symbols(capsys):
+    with pytest.raises(LayoutError, match=r"symbol x3 \(glyphs in a face of symbols"):
+        pull.pdf_text(source(make_pdf(SYMBOLS)), {})
+    text = pull.pdf_text(source(make_pdf(SYMBOLS)), {"symbol": "Two signs, which the page shows as the file gives them."})
+    assert text.markup == {"symbol": "Two signs, which the page shows as the file gives them."}
+    out = capsys.readouterr().out
+    assert "face of symbols WPTypographicSymbols in https://law.example.gov/rule.pdf: the file gives ' (U+0027) x1, = (U+003D) x1. Each must be what the page shows" in out
+    assert "face of symbols Courier in https://law.example.gov/rule.pdf: the file gives = (U+003D) x1" in out
+
+
 def test_a_file_cut_short_is_refused():
     whole = make_pdf(RULE)
     for cut in (0.9, 0.5, 0.1):
