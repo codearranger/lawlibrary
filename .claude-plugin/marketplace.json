@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "A law library for AI agents: verbatim primary law and court records filed by jurisdiction (international, country, state, county, city), with machine-readable metadata at every level and a generated index.",
-    "version": "2026.1220.8"
+    "version": "2026.1220.9"
   },
   "plugins": [
     {
