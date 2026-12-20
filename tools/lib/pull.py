@@ -23,6 +23,7 @@ The rails exist because a puller can pass a structural count and still produce u
 from __future__ import annotations
 
 import contextlib
+import difflib
 import hashlib
 import html
 import itertools
@@ -112,10 +113,39 @@ def _iso_http_date(value: str | None) -> str | None:
         return None
 
 
+def cache_name(url: str) -> str:
+    """The name of the file that a cache directory keeps one URL in."""
+    return hashlib.sha256(url.encode()).hexdigest()[:24] + ".json"
+
+
 def _cache_file(url: str) -> Path | None:
     """Development aid: with LAWLIBRARY_HTTP_CACHE set to a directory, each URL is fetched once."""
     root = os.environ.get("LAWLIBRARY_HTTP_CACHE")
-    return Path(root) / (hashlib.sha256(url.encode()).hexdigest()[:24] + ".json") if root else None
+    return Path(root) / cache_name(url) if root else None
+
+
+@contextlib.contextmanager
+def cache_at(directory: Path | str):
+    """Keep the pages fetched inside the block in ``directory`` and not in the usual cache."""
+    usual = os.environ.get("LAWLIBRARY_HTTP_CACHE")
+    os.environ["LAWLIBRARY_HTTP_CACHE"] = str(directory)
+    try:
+        yield
+    finally:
+        if usual is None:
+            del os.environ["LAWLIBRARY_HTTP_CACHE"]
+        else:
+            os.environ["LAWLIBRARY_HTTP_CACHE"] = usual
+
+
+def second_copy(url: str, keep: Path | str, **kwargs) -> Source:
+    """A page fetched once more, apart from the cache, to compare with the copy the cache holds.
+
+    The second copy is kept in the directory ``keep``, so it is fetched once however often it
+    is asked for. It goes through ``fetch_source`` like every other request.
+    """
+    with cache_at(keep):
+        return fetch_source(url, **kwargs)
 
 
 def same_page(a: str, b: str) -> bool:
@@ -1104,6 +1134,135 @@ def expect_edges(lines: list[str], *, first: str | None = None, last: str | None
         raise LayoutError(f"text does not end with {last!r}; got {content[-1][-60:] if content else ''!r}")
 
 
+# A value a server writes anew on each request is one unbroken token inside the markup: a
+# generated id, a nonce, a stamp. It holds no white space, quote or angle bracket.
+_GENERATED = re.compile(r"[\w.:$+/=-]{1,256}")
+_LEFT_OUT_OF_FINGERPRINT = "\x00"
+
+
+def without_generated(fragments: Sequence[str], volatile: Sequence[str]) -> tuple[list[str], list[str]]:
+    """The fragments as ``source_sha256`` reads them, and a line of report for each pattern.
+
+    Some pages carry values that their server writes anew on each request: an id built for a
+    folding list, a nonce. They sit in the markup and never in the text, and they make the
+    fingerprint differ on every fetch, so it could no longer say whether the source changed.
+    ``volatile`` names them, as regular expressions, and each value they match is replaced by
+    one fixed mark before the fingerprint is taken. Nothing else reads the result: the text is
+    parsed from, and compared with, the fragments as they were served.
+
+    A pattern may only take such values out. It is refused (LayoutError) when it matches
+    nothing, when a match is not one unbroken token, or when the text of a fragment or the
+    markup a puller must account for would read differently without the matches.
+    """
+    out = list(fragments)
+    report = []
+    for pattern in volatile:
+        compiled = re.compile(pattern)
+        values: list[str] = []
+
+        def mark(m: re.Match) -> str:
+            if not _GENERATED.fullmatch(m.group(0)):
+                raise LayoutError(
+                    f"volatile pattern {pattern!r} matches {m.group(0)[:60]!r}, which is not one generated value: "
+                    "a match may hold letters, digits and . : $ + / = - _ only"
+                )
+            values.append(m.group(0))
+            return _LEFT_OUT_OF_FINGERPRINT
+
+        out = [compiled.sub(mark, fragment) for fragment in out]
+        if not values:
+            raise LayoutError(f"volatile pattern {pattern!r} matches nothing in the source. Remove it, or look at the page again")
+        report.append(f"{len(values)} generated value(s) ({len(set(values))} distinct) matching {pattern!r}")
+    for before, after in zip(fragments, out):
+        if plain_text(before) != plain_text(after) or markup_census(before) != markup_census(after):
+            raise LayoutError(
+                "a volatile pattern reaches the text or the markup of the source, and only values that a server "
+                "generates inside tags may be left out of the fingerprint. Narrow the pattern"
+            )
+    return out, report
+
+
+_TOKEN = re.compile(r"[\w.:$+/=-]+|\s+|[^\w\s]")
+
+
+def copies_differ(a: str, b: str) -> tuple[dict[tuple[str, str], int], list[tuple[str, str]]]:
+    """Where two copies of one page, or of one fragment of it, differ.
+
+    Returns ``(values, other)``. ``values`` counts each pair of tokens that stand at the same
+    place in the two copies and are not the same: what a value generated for each request
+    looks like. ``other`` lists the stretches that differ in any other way, as
+    ``(in a, in b)``: something was added, taken out or moved.
+    """
+    def cut(text: str) -> list[str]:
+        return re.sub(r">\s*<", ">\n<", text).split("\n")
+
+    la, lb = cut(a), cut(b)
+    values: dict[tuple[str, str], int] = {}
+    other: list[tuple[str, str]] = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, la, lb).get_opcodes():
+        if op == "equal":
+            continue
+        if op == "replace" and i2 - i1 == j2 - j1:
+            for x, y in zip(la[i1:i2], lb[j1:j2]):
+                tx, ty = _TOKEN.findall(x), _TOKEN.findall(y)
+                if len(tx) != len(ty):
+                    other.append((x, y))
+                    continue
+                for u, v in zip(tx, ty):
+                    if u != v:
+                        values[(u, v)] = values.get((u, v), 0) + 1
+        else:
+            other.append(("\n".join(la[i1:i2]), "\n".join(lb[j1:j2])))
+    return values, other
+
+
+_CLASSES = (("0123456789", r"\d"), ("0123456789abcdef", "[0-9a-f]"), ("0123456789ABCDEF", "[0-9A-F]"))
+
+
+def _generated_pattern(u: str, v: str) -> str:
+    """A regular expression for the part of a token that differs between two copies."""
+    n = len(os.path.commonprefix([u, v]))
+    m = len(os.path.commonprefix([u[n:][::-1], v[n:][::-1]]))
+    middle = u[n : len(u) - m] + v[n : len(v) - m]
+    members, cls = next(((chars, cls) for chars, cls in _CLASSES if all(c in chars for c in middle)), ("", ""))
+    if not cls:
+        members = "".join(c for c in map(chr, range(128)) if c.isalnum())
+        cls = "[0-9A-Za-z]" if all(c in members for c in middle) else ""
+    if not cls:
+        return ""
+    # The generated run can begin before the first character that happens to differ.
+    while n > 0 and u[n - 1] in members:
+        n -= 1
+    while m > 0 and u[len(u) - m] in members:
+        m -= 1
+    lu, lv = len(u) - n - m, len(v) - n - m
+
+    def literal(text: str) -> str:
+        return re.escape(text).replace(r"\-", "-")
+
+    return literal(u[:n]) + cls + (f"{{{lu}}}" if lu == lv else "+") + literal(u[len(u) - m :] if m else "")
+
+
+def suggest_volatile(values: dict[tuple[str, str], int], a: str, b: str) -> list[str]:
+    """Patterns for ``volatile`` that make two copies of a fragment give one fingerprint, or
+    an empty list when no such patterns are found. They are a proposal: read the values."""
+    found: dict[str, list[str]] = {}
+    for u, v in values:
+        pattern = _generated_pattern(u, v)
+        if not pattern:
+            return []
+        found.setdefault(pattern, []).extend([u, v])
+    kept: list[str] = []
+    for pattern in sorted(found, key=lambda p: (len(p), p)):
+        if not all(any(re.search(k, value) for k in kept) for value in found[pattern]):
+            kept.append(pattern)
+    try:
+        same = kept and without_generated([a], kept)[0] == without_generated([b], kept)[0]
+    except (LayoutError, re.error):
+        same = False
+    return kept if same else []
+
+
 @dataclass
 class Draft:
     """A verified document that has not been written yet."""
@@ -1135,6 +1294,7 @@ def build_document(
     min_coverage: float = 0.9,
     max_gap: int = 40,
     record_validators: bool = True,
+    volatile: Sequence[str] = (),
     library_dir: Path = LIBRARY_DIR,
 ) -> Draft:
     """Verify and fingerprint one document. Nothing is written until ``write_corpus``.
@@ -1146,7 +1306,9 @@ def build_document(
     names source text the document leaves out on purpose and that is not a heading; the
     check refuses anything else it finds passed over, and any entry that is not used. Set
     ``record_validators`` to False when the server's ETag and Last-Modified only say when the
-    page was generated, so recording them would change the file on every run.
+    page was generated, so recording them would change the file on every run. ``volatile``
+    names values inside the markup that the server writes anew on each request, so that
+    ``source_sha256`` stays the same while the source does: see ``without_generated``.
     """
     for line in lines:
         if line.startswith("#") and not re.match(r"#{2,4} \S", line):
@@ -1162,8 +1324,11 @@ def build_document(
 
     corpus_id = corpus_dir.relative_to(library_dir).as_posix()
     jurisdiction, court = owner_of(corpus_id)
+    fingerprinted, left = without_generated(fragments, volatile)
+    for line in left:
+        print(f"  left out of source_sha256: {line}")
     digest = hashlib.sha256()
-    for fragment in fragments:
+    for fragment in fingerprinted:
         digest.update(fragment.encode("utf-8"))
     retrieved = today()
 

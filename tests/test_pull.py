@@ -725,7 +725,7 @@ LINES = [
 ]
 
 
-def _draft(lib, corpus_id="xx/corpora/code", lines=LINES, sources=None, title="Example Code", **kwargs):
+def _draft(lib, corpus_id="xx/corpora/code", lines=LINES, sources=None, title="Example Code", fragments=None, **kwargs):
     return build_document(
         lib / corpus_id,
         "code",
@@ -735,7 +735,7 @@ def _draft(lib, corpus_id="xx/corpora/code", lines=LINES, sources=None, title="E
         text_status="consolidated",
         language="en",
         sources=sources or [Source("https://law.example.gov/code", PAGE, etag='"abc"', last_modified="2024-01-11T00:04:18Z")],
-        fragments=[FRAGMENT],
+        fragments=fragments or [FRAGMENT],
         lines=lines,
         header=["Source: https://law.example.gov/code"],
         notice=verbatim_notice("the Example Legislature"),
@@ -778,6 +778,85 @@ def test_build_document_for_a_court_and_for_many_sources(tmp_path):
 def test_build_document_can_leave_out_volatile_validators(tmp_path):
     fm = _draft(build_tree(tmp_path), record_validators=False).frontmatter
     assert "source_etag" not in fm and "source_last_modified" not in fm
+
+
+def _served(stamp: str) -> str:
+    """The fixture as a server sends it when it builds a new id for each request."""
+    return FRAGMENT.replace("<h2>", f'<h2 id="fold-{stamp}" data-target="#fold-{stamp}-1">', 1)
+
+
+FOLD = r"fold-[0-9a-f]{8}"
+
+
+def test_generated_values_are_left_out_of_the_fingerprint_and_of_nothing_else(tmp_path, capsys):
+    """A page can carry an id that its server writes anew on each request. Declared as
+    volatile, it no longer changes source_sha256, and everything else still does."""
+    lib = build_tree(tmp_path)
+    one, two = _served("0f3a9c2e"), _served("77b01d4a")
+    undeclared = [_draft(lib, fragments=[copy]) for copy in (one, two)]
+    assert undeclared[0].frontmatter["source_sha256"] != undeclared[1].frontmatter["source_sha256"]
+    assert undeclared[0].body == undeclared[1].body
+    capsys.readouterr()
+
+    declared = [_draft(lib, fragments=[copy], volatile=[FOLD]) for copy in (one, two)]
+    assert declared[0].frontmatter["source_sha256"] == declared[1].frontmatter["source_sha256"]
+    assert declared[0].body == undeclared[0].body
+    assert f"left out of source_sha256: 2 generated value(s) (1 distinct) matching {FOLD!r}" in capsys.readouterr().out
+
+    reworded = _draft(lib, fragments=[two.replace("<h3>Section 1.", '<h3 class="moved">Section 1.')], volatile=[FOLD])
+    assert reworded.frontmatter["source_sha256"] != declared[0].frontmatter["source_sha256"]
+    # With nothing declared the fingerprint is what it always was.
+    assert _draft(lib).frontmatter["source_sha256"] == _draft(lib, volatile=[]).frontmatter["source_sha256"]
+
+
+@pytest.mark.parametrize(
+    ("pattern", "refusal"),
+    [
+        (r"fold-[0-9a-f]{9}", "matches nothing in the source"),
+        (r"court of record", "which is not one generated value"),
+        (r'id="[^"]*"', "which is not one generated value"),
+        (r"Definitions", "reaches the text or the markup of the source"),
+        (r"\bsup\b", "reaches the text or the markup of the source"),
+    ],
+)
+def test_a_volatile_pattern_may_take_out_generated_values_only(tmp_path, pattern, refusal):
+    with pytest.raises(LayoutError, match=refusal):
+        _draft(build_tree(tmp_path), fragments=[_served("0f3a9c2e")], volatile=[FOLD, pattern])
+
+
+def test_two_copies_of_a_page_show_what_its_server_generates():
+    one, two = _served("0f3a9c2e"), _served("77b01d4a")
+    values, other = pull.copies_differ(one, two)
+    assert values == {("fold-0f3a9c2e", "fold-77b01d4a"): 1, ("fold-0f3a9c2e-1", "fold-77b01d4a-1"): 1} and other == []
+    assert pull.suggest_volatile(values, one, two) == [FOLD]
+    assert pull.copies_differ(one, one) == ({}, [])
+    # A stamp of digits, and a run that begins before the first character that differs.
+    stamped = [FRAGMENT.replace("<h2>", f'<h2 data-built="t={stamp}">', 1) for stamp in ("1766209301", "1766209417")]
+    values, other = pull.copies_differ(*stamped)
+    assert pull.suggest_volatile(values, *stamped) == [r"t=\d{10}"]
+    # Words that differ are not something a server generates: nothing is proposed.
+    reworded = FRAGMENT.replace("a court of record", "a court of law")
+    values, other = pull.copies_differ(FRAGMENT, reworded)
+    assert values and pull.suggest_volatile(values, FRAGMENT, reworded) == []
+    # A paragraph that is in one copy only is a difference of another kind.
+    values, other = pull.copies_differ(FRAGMENT, FRAGMENT.replace("<p>In this code:</p>", "<p>In this code:</p>\n<p>New.</p>"))
+    assert values == {} and len(other) == 1
+
+
+def test_a_second_copy_is_kept_apart_from_the_cache(web, tmp_path, monkeypatch):
+    cache, apart = tmp_path / "cache", tmp_path / "cache" / "second-look"
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(cache))
+    url = "https://law.example.gov/code"
+    stamps = iter(["0f3a9c2e", "77b01d4a", "c0ffee00"])
+    web[url] = lambda: _served(next(stamps))
+    first = pull.fetch_source(url)
+    second = pull.second_copy(url, apart)
+    assert "fold-0f3a9c2e" in first.text and "fold-77b01d4a" in second.text
+    assert pull.fetch_source(url).text == first.text and pull.second_copy(url, apart).text == second.text
+    assert web.fetched.count(url) == 2  # each copy was fetched once
+    assert os.environ["LAWLIBRARY_HTTP_CACHE"] == str(cache)
+    assert [p.name for p in cache.glob("*.json")] == [pull.cache_name(url)]
+    assert [p.name for p in apart.glob("*.json")] == [pull.cache_name(url)]
 
 
 def test_build_document_runs_the_verbatim_check(tmp_path):

@@ -398,10 +398,25 @@ one way of doing that.
 | `verbatim_check()` | Altered, invented, reordered or dropped text. Every paragraph must be one unbroken run of the source, character for character apart from white space, and source text the document passes over must have become a heading or be named in `left_out`. |
 | `expect_edges()` | A boundary that moved. The text must begin and end with the words the puller expects. |
 | `build_document()` | A document that skipped the checks. It runs them, counts the headings and fingerprints the source. |
+| `build_document(volatile=...)` | A fingerprint that changes when the source did not. It names the values a server writes anew on each request, and refuses a pattern that would take out anything else. |
 | `write_corpus()` | Stale files. It writes the documents and the record together and removes documents no longer produced. |
 | `run()` | A half-written corpus. On a layout or fetch problem it prints `REFUSING TO WRITE` and exits 1 with nothing written. |
 
 Each puller also checks a structural count of its own (the least number of units it expects).
+
+**The fingerprint.** `source_sha256` is the SHA-256 of the bounded source the text was parsed
+from, so the next refresh can tell whether the publisher changed anything. Some pages carry
+values that their server writes anew on each request: an id built for a folding list, a nonce.
+They sit in the markup, never in the text, and they would change the fingerprint on every
+fetch. A puller names them in its `VOLATILE` list, as regular expressions, which goes to
+`build_document(volatile=...)`. Each value they match is left out of the fingerprint and of
+nothing else: the text is still parsed from, and compared with, the page as it was served. A
+pattern is refused when it matches nothing, when a match is not one unbroken value, or when
+the text or the counted markup would read differently without the matches.
+`python3 tools/probe.py <url> --between <start> <end> --twice` fetches a page a second time,
+shows the values that differ between the two copies and proposes the patterns. When the
+server's `ETag` or `Last-Modified` only say when the page was generated, pass
+`record_validators=False` for the same reason.
 
 **Fetching as a guest.**
 
@@ -497,8 +512,9 @@ index change that goes with it, in one commit.
 - **The unit check.** `python3 tools/check_unit.py` proves a unit before it is reported,
   reviewed or landed: only a unit's files changed, there is one unit, no scaffold is left
   unfinished, every new address answers, every new statement stands on a quote, the text is
-  what its puller writes when it runs again, and the puller refuses pages cut short. It also
-  runs the validator, the index check and the tests. Its last line is `UNIT OK`,
+  what its puller writes when it runs again, the puller refuses pages cut short, and a second
+  copy of its first source pages, fetched then, gives the same files. It also runs the
+  validator, the index check and the tests. Its last line is `UNIT OK`,
   `UNIT NOT OK` or `UNIT NOT PROVEN`.
 - **The evidence file.** A YAML list kept outside the repository while a unit is made. An
   entry is a `source`, spelled as the record cites it, with a `quote` of 30 characters or

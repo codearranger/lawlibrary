@@ -23,6 +23,11 @@ Checks:
                were fetched on the day the corpus says it was retrieved.
   cut short    the puller, fed its source pages cut short, refuses or writes nothing different.
                It never writes part of a text. Needs LAWLIBRARY_HTTP_CACHE.
+  steady       the puller, fed a second copy of its first source pages, fetched now, writes
+               the same files. A page that carries a value its server writes anew on each
+               request fails here, because source_sha256 would change on every run. The check
+               says how to see the value and where the puller declares it. The second copies
+               are kept in second-look/ inside the cache. Needs LAWLIBRARY_HTTP_CACHE.
   validate     python3 tools/validate.py
   index        python3 tools/build_index.py --check
   tests        python3 -m pytest -q
@@ -50,7 +55,7 @@ Usage:
   python3 tools/check_unit.py                    # the uncommitted work against HEAD
   python3 tools/check_unit.py --base 10aaca2     # everything since that commit
   python3 tools/check_unit.py --evidence /somewhere/outside/evidence.yaml
-  python3 tools/check_unit.py --no-pull          # skip the two checks that run the puller
+  python3 tools/check_unit.py --no-pull          # skip the three checks that run the puller
 """
 
 from __future__ import annotations
@@ -485,9 +490,11 @@ def from_source(root: Path, corpus: str, puller: str, cache: str | None, timeout
     status, last, theirs = _run_puller(root, corpus, puller, cache, timeout)
     if status != 0:
         return f"{corpus}: {puller} did not run again ({how}): {last}", how
-    difference = _first_difference(_files(root / corpus), theirs)
+    ours = _files(root / corpus)
+    difference = _first_difference(ours, theirs)
     if difference:
-        return f"{corpus}: {difference}", how
+        keys = _only_fingerprint(ours, theirs)
+        return f"{corpus}: {difference}" + (f"\n       {_fingerprint_advice(keys, puller)}" if keys else ""), how
     retrieved = str(load_yaml(root / corpus / CORPUS_FILE).get("retrieved") or "")
     days = sorted({date.fromtimestamp(page.stat().st_mtime).isoformat() for page in Path(cache).glob("*.json")}) if cache else []
     if days and days != [retrieved]:
@@ -496,6 +503,88 @@ def from_source(root: Path, corpus: str, puller: str, cache: str | None, timeout
             "Run the puller once more with LAWLIBRARY_HTTP_CACHE set to a new, empty directory, so that the text is what the publisher serves on that date"
         ), how
     return None, f"{puller} writes the same {len(theirs)} files again, {how}"
+
+
+_FINGERPRINT = re.compile(r"(?m)^[-+](source_sha256|source_etag|source_last_modified): ")
+SECOND_LOOKS = 3  # the most pages of one corpus that are fetched a second time
+SECOND_LOOK = "second-look"  # where the cache keeps those second copies
+
+
+def _only_fingerprint(ours: dict[str, str], theirs: dict[str, str]) -> set[str]:
+    """The frontmatter keys that differ, when the two sets of files differ in nothing but the
+    lines that fingerprint the source. An empty set when they differ in anything else."""
+    if set(ours) != set(theirs):
+        return set()
+    keys: set[str] = set()
+    for name in ours:
+        diff = difflib.unified_diff(ours[name].splitlines(), theirs[name].splitlines(), lineterm="", n=0)
+        for line in list(diff)[2:]:
+            if line.startswith("@@"):
+                continue
+            m = _FINGERPRINT.match(line)
+            if not m:
+                return set()
+            keys.add(m.group(1))
+    return keys
+
+
+def _fingerprint_advice(keys: set[str], puller: str) -> str:
+    advice = []
+    if "source_sha256" in keys:
+        advice.append(
+            "the page carries a value that its server writes anew on each request. See it with "
+            "`python3 tools/probe.py <URL> --between <START> <END> --twice` and declare it in the VOLATILE list of "
+            f"{puller}, which goes to build_document(volatile=...)"
+        )
+    if keys & {"source_etag", "source_last_modified"}:
+        advice.append("the server's ETag or Last-Modified changes with each request: pass record_validators=False to build_document()")
+    return "The text is the same and only the fingerprint of the source differs: " + "; and ".join(advice)
+
+
+def steady(root: Path, corpus: str, puller: str, cache: str, timeout: int) -> tuple[str | None, str]:
+    """Fetch the first source pages of the corpus a second time and run the puller on them.
+
+    The cache holds one copy of each page, so a puller run from it always writes the same
+    files. A page that carries a value generated for each request gives another
+    ``source_sha256`` on every fetch all the same, and the next refresh could not tell whether
+    the source changed. The second copy is kept under ``second-look/`` in the cache, so it is
+    fetched once however often the check runs.
+    """
+    urls: list[str] = []
+    for document in sorted((root / corpus).glob("*.md")):
+        frontmatter, _ = read_document(document)
+        for url in [frontmatter.get("source_url"), *(frontmatter.get("source_urls") or [])]:
+            if url and url not in urls:
+                urls.append(url)
+    urls = urls[:SECOND_LOOKS]
+    if not urls:
+        return None, "no document names a source page"
+    ours = _files(root / corpus)
+    with tempfile.TemporaryDirectory(prefix="lawlibrary-steady-") as tmp:
+        for entry in Path(cache).glob("*.json"):
+            shutil.copy2(entry, Path(tmp) / entry.name)
+        for url in urls:
+            if not (Path(cache) / pull.cache_name(url)).is_file():
+                return f"{corpus}: the cache at {cache} does not hold {url}, the source page its document names", ""
+            try:
+                pull.second_copy(url, Path(cache) / SECOND_LOOK)
+            except (pull.FetchError, pull.LayoutError) as exc:
+                return f"{corpus}: {url} could not be fetched a second time: {_clip(str(exc), 200)}", ""
+            shutil.copy2(Path(cache) / SECOND_LOOK / pull.cache_name(url), Path(tmp) / pull.cache_name(url))
+        status, last, theirs = _run_puller(root, corpus, puller, tmp, timeout)
+    pages = f"{len(urls)} source page(s) fetched a second time"
+    if status != 0:
+        return f"{corpus}: fed {pages}, {puller} refused: {last}. A page that differs from one request to the next cannot be pulled as it is bounded now", ""
+    keys = _only_fingerprint(ours, theirs)
+    if keys:
+        return f"{corpus}: {_fingerprint_advice(keys, puller)}", ""
+    difference = _first_difference(ours, theirs)
+    if difference:
+        return (
+            f"{corpus}: fed {pages}, {puller} writes a different text. Either the publisher changed the text in the "
+            f"meantime or the page prints something generated inside the markers: {difference}"
+        ), ""
+    return None, f"{pages} give the same files"
 
 
 def cut_short(root: Path, corpus: str, puller: str, cache: str, timeout: int) -> tuple[str | None, str]:
@@ -556,6 +645,7 @@ def check(
     if not changed:
         return lines + [f"  nothing differs from {base}. If the unit is already committed, pass --base with the commit before it."], "NOT OK"
     counts = {area: sum(1 for p in changed if p.startswith(area)) for area in UNIT_DIRS}
+    counts["README.md (its generated tables)"] = sum(1 for p in changed if p == "README.md")
     counts["elsewhere "] = len(changed) - sum(counts.values())
     lines.append(f"  changed   {len(changed)} files: " + ", ".join(f"{area} {n}".replace("/ ", "/ ").replace("  ", " ") for area, n in counts.items() if n))
     failed = 0
@@ -596,9 +686,12 @@ def check(
             if cache and Path(cache).is_dir():
                 problem, how = cut_short(root, corpus, puller, cache, timeout)
                 report("cut short", [problem] if problem else [], how)
+                problem, how = steady(root, corpus, puller, cache, timeout)
+                report("steady", [problem] if problem else [], how)
             else:
                 unproven = True
                 lines.append("  SKIP cut short    set LAWLIBRARY_HTTP_CACHE to the cache the unit was developed with")
+                lines.append("  SKIP steady       the same: with no cache there is no first copy to compare a second with")
 
     if run_suite:
         for name, passed, last in suite(root):

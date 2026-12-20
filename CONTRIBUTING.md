@@ -81,7 +81,8 @@ python3 tools/coverage_report.py
    bounds the text on both sides, says how it treats each kind of markup, and checks a count of
    its own.
 6. Run it, then read a sample of the output against the live source. The unit check proves
-   the guards: it runs the puller again, and feeds it pages cut short, which it must refuse.
+   the guards: it runs the puller again, feeds it pages cut short, which it must refuse, and
+   feeds it a second copy of a source page, which must give the same files.
 7. Write `coverage_notes`. If the source cannot be read, delete the skeleton and the `puller`
    line and leave the stub.
 8. Finish (below).

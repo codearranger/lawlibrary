@@ -706,6 +706,37 @@ def test_the_probe_resolves_links_the_way_a_browser_does(web, tmp_path, monkeypa
     assert "courts/rules/terms" not in out
 
 
+def _stamped(stamps, page=None):
+    """A page whose server writes a new id into it on each request."""
+    return lambda: (page or PAGE).replace("<h2>", f'<h2 id="fold-{next(stamps)}">', 1)
+
+
+def test_the_probe_shows_what_a_server_writes_anew_on_each_request(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[ROBOTS] = "User-agent: *\nAllow: /\n"
+    web[URL] = _stamped(iter(["0f3a9c2e", "77b01d4a"]))
+    bounds = ["--between", '<div id="content">', "<footer>"]
+    assert probe.main([URL, *bounds, "--twice"]) == 0
+    out = capsys.readouterr().out
+    assert "twice     fetched once more, apart from the cache" in out
+    assert "between the markers: 1 places differ, in the markup only: the text is the same" in out
+    assert "| fold-0f3a9c2e  ->  fold-77b01d4a  (x1)" in out
+    assert "proposal: VOLATILE = [r'fold-[0-9a-f]{8}']" in out
+    assert web.fetched == [ROBOTS, URL, URL]
+    assert "fold-0f3a9c2e" in pull.fetch_source(URL).text  # the cache still holds the first copy
+
+    web[URL] = PAGE
+    assert probe.main([URL, "--fresh", "--twice"]) == 0
+    assert "the page: the two copies are the same, so source_sha256 is steady" in capsys.readouterr().out
+
+    days = iter(["Monday", "Tuesday"])
+    web[URL] = lambda: PAGE.replace("Copies are certified on request.", f"Copies are certified on {next(days)}.")
+    assert probe.main([URL, "--fresh", *bounds, "--twice"]) == 0
+    out = capsys.readouterr().out
+    assert "between the markers: 1 places differ, AND THE TEXT DIFFERS" in out and "| Monday.  ->  Tuesday.  (x1)" in out
+    assert "A puller cannot give a steady text from this page as bounded." in out and "proposal" not in out
+
+
 def test_the_probe_warns_about_a_page_too_short_to_be_a_source(web, tmp_path, monkeypatch, capsys):
     """A firewall can answer with status 200 and a page that only says the request was rejected."""
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
@@ -840,6 +871,7 @@ def test_a_pulled_corpus_is_one_unit_and_its_puller_writes_it_again(unit):
     assert "PASS scope" in out and "PASS one unit" in out and "PASS no TODO" in out
     assert "PASS from source pullers/xx/code.py writes the same 2 files again, from the cache at " in out
     assert "PASS cut short   10% refused, 35% refused, 60% refused, 85% refused" in out
+    assert "PASS steady      1 source page(s) fetched a second time give the same files" in out
     assert check_unit.changed_paths("HEAD", unit) == {
         "index/catalog.json": "M",
         "index/catalog/xx.json": "M",
@@ -884,6 +916,82 @@ def test_a_puller_that_writes_part_of_a_page_is_caught(unit):
     assert result == "NOT OK"
     assert "PASS from source" in out  # the whole page still gives the same text
     assert "FAIL cut short" in out and "wrote a different text instead of refusing" in out
+
+
+def _pull_again(root, run_puller):
+    assert run_puller().returncode == 0
+    edit_yaml(root / "library/xx/corpora/code/corpus.yaml", coverage_notes="The whole code as the page shows it.")
+    build_index.write(build_index.build(root / "library"), root / "index")
+
+
+def test_a_fingerprint_that_changes_with_each_fetch_is_caught_and_explained(unit, scaffold, web, tmp_path_factory, monkeypatch):
+    """A page can carry an id that its server builds for each request. A puller run from the
+    cache always sees the same copy, so only a second copy shows that source_sha256 would
+    change on every run. The check fetches one, says what to do, and passes once it is done."""
+    root, serve, run_puller, _fill = scaffold
+    serve(_stamped(iter(["0f3a9c2e", "77b01d4a", "c0ffee00"])))
+    _pull_again(root, run_puller)
+    result, out = verdict(root)
+    assert result == "NOT OK", out
+    assert "PASS from source" in out and "PASS cut short" in out
+    assert "FAIL steady" in out and "The text is the same and only the fingerprint of the source differs" in out
+    assert "--twice` and declare it in the VOLATILE list of pullers/xx/code.py" in out
+    fetched = web.fetched.count(URL)
+
+    puller = root / "pullers/xx/code.py"
+    text = puller.read_text(encoding="utf-8")
+    assert text.count("VOLATILE: list[str] = []") == 1
+    puller.write_text(text.replace("VOLATILE: list[str] = []", 'VOLATILE: list[str] = [r"fold-[0-9a-f]{8}"]'), encoding="utf-8")
+    _pull_again(root, run_puller)
+    result, out = verdict(root)
+    assert result == "OK", out
+    assert "PASS steady      1 source page(s) fetched a second time give the same files" in out
+    assert web.fetched.count(URL) == fetched  # the second copy is fetched once, however often the check runs
+
+    # A reviewer's cache holds another copy again: the declared value no longer shows.
+    other = tmp_path_factory.mktemp("reviewer") / "cache"  # outside the tree, as a cache must be
+    with pull.cache_at(other):
+        assert "fold-c0ffee00" in pull.fetch_source(URL).text
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(other))
+    web[URL] = _stamped(iter(["deadbeef"]))
+    result, out = verdict(root)
+    assert result == "OK", out
+
+
+def test_a_copy_from_another_fetch_explains_a_fingerprint_that_differs(unit, scaffold, web, tmp_path_factory, monkeypatch):
+    root, serve, run_puller, _fill = scaffold
+    serve(_stamped(iter(["0f3a9c2e", "77b01d4a"])))
+    _pull_again(root, run_puller)
+    other = tmp_path_factory.mktemp("reviewer") / "cache"  # outside the tree, as a cache must be
+    with pull.cache_at(other):
+        pull.fetch_source(URL)
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(other))
+    result, out = verdict(root)
+    assert result == "NOT OK"
+    assert "FAIL from source" in out and "-source_sha256: " in out
+    assert "The text is the same and only the fingerprint of the source differs" in out and "VOLATILE" in out
+
+
+def test_a_text_that_changes_between_two_fetches_is_not_steady(unit, scaffold, web):
+    root, serve, run_puller, _fill = scaffold
+    fees = iter(["$240", "$250"])
+    serve(lambda: PAGE.replace("$240", next(fees)))
+    _pull_again(root, run_puller)
+    result, out = verdict(root)
+    assert result == "NOT OK"
+    assert "FAIL steady" in out and "fed 1 source page(s) fetched a second time, pullers/xx/code.py writes a different text" in out
+    assert "-Complaint | $240" in out and "+Complaint | $250" in out
+
+
+def test_only_the_lines_that_fingerprint_the_source_count_as_the_fingerprint():
+    ours = {"code.md": "---\nsource_sha256: aa\nsource_etag: x\nunits: 3\n---\nText.\n", "corpus.yaml": "status: complete\n"}
+    assert check_unit._only_fingerprint(ours, dict(ours)) == set()
+    theirs = {**ours, "code.md": ours["code.md"].replace("aa", "bb").replace("etag: x", "etag: y")}
+    assert check_unit._only_fingerprint(ours, theirs) == {"source_sha256", "source_etag"}
+    advice = check_unit._fingerprint_advice({"source_sha256", "source_etag"}, "pullers/xx/code.py")
+    assert "VOLATILE list of pullers/xx/code.py" in advice and "record_validators=False" in advice
+    assert check_unit._only_fingerprint(ours, {**theirs, "code.md": theirs["code.md"].replace("Text.", "Other.")}) == set()
+    assert check_unit._only_fingerprint(ours, {"code.md": theirs["code.md"]}) == set()
 
 
 def test_the_puller_checks_need_the_cache_or_say_what_was_not_proven(unit, monkeypatch):

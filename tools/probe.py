@@ -27,6 +27,12 @@ Usage:
   python3 tools/probe.py --find 'Section 1\\b' https://www.example.gov/code            # in the HTML
   python3 tools/probe.py --text 'Section 1\\b' --context 1500 https://www.example.gov/code  # in the text
   python3 tools/probe.py --between '<div id="content">' '<footer' https://www.example.gov/code
+  python3 tools/probe.py --between '<div id="content">' '<footer' --twice https://www.example.gov/code
+
+--twice fetches the page once more, apart from the cache, and shows what differs between the
+two copies. A value that the server writes anew on each request (a generated id, a nonce)
+makes a document's source_sha256 change on every run. The view names such values and proposes
+the VOLATILE patterns that a puller declares for them.
 """
 
 from __future__ import annotations
@@ -78,7 +84,51 @@ def rules_lines(url: str) -> tuple[list[str], str | None]:
     return lines, pull.refusal(url)
 
 
-def page_lines(source: pull.Source, args: argparse.Namespace) -> list[str]:
+def twice_lines(first: str, second: str, between: tuple[str, str] | None, limit: int) -> list[str]:
+    """What differs between two copies of one page, fetched one after the other."""
+    lines = ["  twice     fetched once more, apart from the cache"]
+    where = "the page"
+    a, b = first, second
+    if between:
+        try:
+            a, b = pull.between(first, *between), pull.between(second, *between)
+        except LayoutError as exc:
+            return lines + [f"            REFUSED: the second copy cannot be bounded: {exc}"]
+        where = "between the markers"
+    if a == b:
+        lines.append(f"            {where}: the two copies are the same, so source_sha256 is steady")
+    else:
+        values, other = pull.copies_differ(a, b)
+        places = sum(values.values())
+        same_text = pull.plain_text(a) == pull.plain_text(b)
+        lines.append(
+            f"            {where}: {places + len(other)} places differ, "
+            + ("in the markup only: the text is the same" if same_text else "AND THE TEXT DIFFERS")
+        )
+        shown = list(values.items())[:limit]
+        lines += [f"            | {u}  ->  {v}  (x{n})" for (u, v), n in shown]
+        if len(values) > len(shown):
+            lines.append(f"            ... and {len(values) - len(shown)} more values")
+        lines += [f"            | {_clip(x, 100)}  ->  {_clip(y, 100)}" for x, y in other[: max(0, limit - len(shown))]]
+        proposal = pull.suggest_volatile(values, a, b) if same_text and not other else []
+        if proposal:
+            lines.append(f"            proposal: VOLATILE = [{', '.join('r' + repr(p) for p in proposal)}]")
+            lines.append("            With these declared in the puller, both copies give one source_sha256. Read the values first:")
+            lines.append("            a pattern takes out only what the server generates, never a word of the text.")
+        elif same_text:
+            lines.append("            No pattern was found that makes the two copies equal. Bound the text more closely with --between,")
+            lines.append("            or write the VOLATILE patterns by hand from the values above.")
+        else:
+            lines.append("            A puller cannot give a steady text from this page as bounded. Move the markers so that what")
+            lines.append("            changes is outside them. If the law text itself changed in these seconds, report it.")
+    if between and first != second:
+        outside = len(pull.copies_differ(first, second)[0]) - len(pull.copies_differ(a, b)[0])
+        if outside > 0:
+            lines.append(f"            outside the markers {outside} more values differ. They do not reach the fingerprint.")
+    return lines
+
+
+def page_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source | None = None) -> list[str]:
     """What a fetched page holds, as lines to print."""
     text = source.text
     kind = kind_of(text)
@@ -146,6 +196,8 @@ def page_lines(source: pull.Source, args: argparse.Namespace) -> list[str]:
         lines.append(f"            markup a puller must account for (HANDLED): {counts}")
         lines += [f"            first | {_clip(p, 110)}" for p in paragraphs[:3]]
         lines += [f"            last  | {_clip(p, 110)}" for p in paragraphs[-3:]]
+    if second is not None:
+        lines += twice_lines(text, second.text, tuple(args.between) if args.between else None, args.limit)
     return lines
 
 
@@ -170,7 +222,14 @@ def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
     except (FetchError, LayoutError) as exc:
         return lines + [f"  verdict   REFUSED: {exc}"], False
     lines.append("  verdict   OPEN" + (" (read from the cache; --fresh fetches it again)" if was_cached else ""))
-    return lines + page_lines(source, args), True
+    second = None
+    if args.twice and kind_of(source.text) == "html":
+        with tempfile.TemporaryDirectory(prefix="lawlibrary-twice-") as apart:
+            try:
+                second = pull.second_copy(url, apart, encoding=args.encoding, delay=args.delay)
+            except (FetchError, LayoutError) as exc:
+                return lines + page_lines(source, args) + [f"  twice     REFUSED: the page could not be fetched a second time: {exc}"], False
+    return lines + page_lines(source, args, second), True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -188,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--encoding", help="decode the page with this encoding, e.g. cp1252, when the text comes out garbled")
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests to one site (default 2)")
     ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
+    ap.add_argument("--twice", action="store_true", help="fetch the page once more, apart from the cache, and show what differs between the two copies")
     args = ap.parse_args(argv)
     for name in ("links", "find", "text"):
         try:

@@ -51,6 +51,12 @@ END_MARKER = "TODO"
 # amended, repealed or annotated text.
 HANDLED: dict[str, str] = {}
 
+# Values inside the markup that the server writes anew on each request (a generated id, a
+# nonce), as regular expressions. They are left out of source_sha256 and of nothing else, so
+# the fingerprint changes only when the source does. The unit check says when one is needed,
+# and this shows the values:  python3 tools/probe.py <URL> --between <START> <END> --twice
+VOLATILE: list[str] = []
+
 # A regular expression every "### " heading must match (the citable unit).
 UNIT_HEADING = r"^Section \d+\. .+$"
 
@@ -118,6 +124,7 @@ def main() -> int:
         source_updated=source_updated,
         currency_note=CURRENCY_NOTE,
         min_coverage=MIN_COVERAGE,
+        volatile=VOLATILE,
     )
     write_corpus(
         CORPUS_DIR,

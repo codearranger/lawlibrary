@@ -37,7 +37,9 @@ class FakeResponse:
 
 class FakeWeb(dict):
     """Pages by URL. A value is the page text, a FakeResponse, an HTTP status, or an exception
-    to raise. A URL that is not there answers 404, like a site with no such page."""
+    to raise. It may also be a function with no arguments that returns one of those: a page
+    that is not the same on each request. A URL that is not there answers 404, like a site
+    with no such page."""
 
     def __init__(self):
         super().__init__()
@@ -53,6 +55,8 @@ class FakeWeb(dict):
         self.requests.append(req)
         url = req.full_url
         page = self.get(url, 404)
+        if callable(page):
+            page = page()
         if isinstance(page, int):
             raise urllib.error.HTTPError(url, page, "Not Found" if page == 404 else "Error", email.message.Message(), None)
         if isinstance(page, Exception):
