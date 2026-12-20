@@ -240,3 +240,137 @@ def test_charter_page_date():
     assert kc._header_date("<html><body><p>UPDATED: January 10, 2023</p><p>CHARTER</p></body></html>") == ("January 10, 2023", "2023-01-10")
     with pytest.raises(LayoutError, match="no UPDATED line"):
         kc._header_date("<html><body><p>CHARTER</p></body></html>")
+
+
+# ----------------------------------------------------------------------------- King County District Court local rules
+
+KCDC = "pullers/us/wa/king-county/courts/district-court/local_rules.py"
+
+
+def _kcdc_rule(title, *paragraphs):
+    icon = '<span class="material-icons scroll-down-arrow" translate="no">expand_more</span>'
+    body = "".join(f"<p>{p}</p>" for p in paragraphs)
+    return f"<div class='card'><h3 class='mb-0 h5'><button>{title} {icon}</button></h3><div class='card-body'>{body}</div></div>"
+
+
+def test_district_court_rules_are_split_into_sets_rules_and_closing_history():
+    kcdc = load(KCDC)
+    fragment = (
+        "<h2 class=''>Local Administrative Rules</h2>"
+        + _kcdc_rule("LARLJ 0.1 - Administration", "(a) GENERAL. The judges set policy.", "[See also LARLJ 0.2.]", "(b) More.",
+                     "[Adopted effective January 1, 1991.]")
+        + _kcdc_rule("LARLJ 0.2 - Appeals", "[Repealed effective September 1, 2020]")
+        + "<h2 class=''>Local Judicial Information System Rules</h2>"
+        + _kcdc_rule("Rule 8 - Retention", "Records are kept.", "[Adopted effective September 1, 2020.]", "[Amended effective June 1, 2021.]")
+    )
+    lines, counts, with_history, bracket_only = kcdc.parse(fragment)
+    assert lines == [
+        "## Local Administrative Rules",
+        "### LARLJ 0.1. Administration",
+        "(a) GENERAL. The judges set policy.",
+        "[See also LARLJ 0.2.]",  # a bracketed paragraph inside a rule stays where the source has it
+        "(b) More.",
+        "#### Notes (not operative text)",
+        "[Adopted effective January 1, 1991.]",
+        "### LARLJ 0.2. Appeals",
+        "[Repealed effective September 1, 2020]",  # all the source prints for the rule: its text, not a note
+        "## Local Judicial Information System Rules",
+        "### Local Judicial Information System Rules, Rule 8. Retention",
+        "Records are kept.",
+        "#### Notes (not operative text)",
+        "[Adopted effective September 1, 2020.]",
+        "[Amended effective June 1, 2021.]",
+    ]
+    assert counts == {"Local Administrative Rules": 2, "Local Judicial Information System Rules": 1}
+    assert (with_history, bracket_only) == (2, 1)
+    unit = re.compile(kcdc.UNIT_HEADING)
+    assert all(unit.fullmatch(line[4:]) for line in lines if line.startswith("### "))
+    assert unit.fullmatch("LCRLJ 4(d)(2). Service; Personal in State") and not unit.fullmatch("Rule 8. Retention")
+
+
+def test_district_court_rules_refuse_a_layout_they_do_not_know():
+    kcdc = load(KCDC)
+    head = "<h2>Local Civil Rules</h2>"
+    with pytest.raises(LayoutError, match="unexpected or repeated set of rules"):
+        kcdc.parse("<h2>Local Rules of Something Else</h2>" + _kcdc_rule("LCRLJ 10 - Form", "Text."))
+    with pytest.raises(LayoutError, match="unexpected or repeated set of rules"):
+        kcdc.parse(head + _kcdc_rule("LCRLJ 10 - Form", "Text.") + head)
+    with pytest.raises(LayoutError, match="before any set of rules"):
+        kcdc.parse(_kcdc_rule("LCRLJ 10 - Form", "Text."))
+    with pytest.raises(LayoutError, match="a rule heading of an unknown shape"):
+        kcdc.parse(head + _kcdc_rule("Form of Pleadings", "Text."))
+    # The icon's name closes every rule heading. A heading without it is a layout the puller
+    # has not seen, and the count of names it leaves out would no longer be the count of rules.
+    with pytest.raises(LayoutError, match="a rule heading of an unknown shape"):
+        kcdc.parse(head + "<h3>LCRLJ 10 - Form of Pleadings</h3><p>Text.</p>")
+    with pytest.raises(LayoutError, match="no text under"):
+        kcdc.parse(head + _kcdc_rule("LCRLJ 10 - Form"))
+    with pytest.raises(LayoutError, match="text between the heading"):
+        kcdc.parse(head + "<p>Stray words.</p>" + _kcdc_rule("LCRLJ 10 - Form", "Text."))
+
+
+# ----------------------------------------------------------------------------- Seattle Municipal Court local rules
+
+SMC = "pullers/us/wa/seattle/courts/municipal-court/local_rules.py"
+
+
+def _smc_rule(title, body):
+    icon = '<i class="far fa-plus" title="collapsed accordion"></i>'
+    return f'<h2 class="accordion-toggle">{icon}<button type="button">{title}</button></h2><div class="content">{body}</div>'
+
+
+def test_seattle_rules_take_the_courts_designation_and_keep_the_pages_order():
+    smc = load(SMC)
+    fragment = (
+        _smc_rule("SMCLR 8.2.1 MOTIONS",
+                  '<p>(a) Filed under <a href="/courts/for-attorneys/local-court-rules">SMCLR 8.4.1</a> and '
+                  '<a href="documents/Departments/Court/form (1).docx">the form</a>.</p><p>[Effective June 13, 1989.]</p>')
+        + _smc_rule("SMCLR 3.2.1: ELECTRONIC FILING", "<p>Text.</p><p>[Effective May 2, 1988.]</p>")
+        + _smc_rule("SMCLR 74 - RULES ON APPEAL", "<p>Text.</p>")
+        + _smc_rule("SMCLR 7.3 (k)(1) JUDGMENT (RESTITUTION)", "<p>Text.</p>")
+        + _smc_rule("SMCLR 8.4.1 SERVICE, FILING AND SIGNING OF PAPERS", "<p>Text.</p>")
+        + _smc_rule("SMCLIR 2.6.1 CONTINUANCES - CONTESTED HEARINGS", "<p>Text.</p>")
+    )
+    lines, numbers = smc.parse(fragment)
+    assert numbers == ["SMCLR 8.2.1", "SMCLR 3.2.1", "SMCLR 74", "SMCLR 7.3 (k)(1)", "SMCLR 8.4.1", "SMCLIR 2.6.1"]
+    assert lines[:4] == [
+        "### SMCLR 8.2.1. MOTIONS",
+        # A link to the page itself whose words are a rule's designation points at that rule
+        # here. A relative address is read against the base address the page declares.
+        "(a) Filed under [SMCLR 8.4.1](local-rules.md#smclr-8-4-1) and "
+        "[the form](https://www.seattle.gov/documents/Departments/Court/form%20%281%29.docx).",
+        "#### Notes (not operative text)",
+        "[Effective June 13, 1989.]",
+    ]
+    headings = [line for line in lines if line.startswith("### ")]
+    assert headings[1:] == [
+        "### SMCLR 3.2.1. ELECTRONIC FILING",
+        "### SMCLR 74. RULES ON APPEAL",
+        "### SMCLR 7.3 (k)(1). JUDGMENT (RESTITUTION)",
+        "### SMCLR 8.4.1. SERVICE, FILING AND SIGNING OF PAPERS",
+        "### SMCLIR 2.6.1. CONTINUANCES - CONTESTED HEARINGS",
+    ]
+    unit = re.compile(smc.UNIT_HEADING)
+    assert all(unit.fullmatch(h[4:]) for h in headings)
+    assert not unit.fullmatch("SMCLR MOTIONS") and not unit.fullmatch("LCR 7. Civil Motions")
+
+
+def test_seattle_rules_refuse_a_layout_they_do_not_know():
+    smc = load(SMC)
+    with pytest.raises(LayoutError, match="rule heading of an unknown shape"):
+        smc.parse(_smc_rule("Municipal Court", "<p>Text.</p>"))
+    with pytest.raises(LayoutError, match="SMCLR 4.1 appears twice"):
+        smc.parse(_smc_rule("SMCLR 4.1 ARRAIGNMENT", "<p>Text.</p>") + _smc_rule("SMCLR 4.1 ARRAIGNMENT", "<p>Text.</p>"))
+    with pytest.raises(LayoutError, match="text before the first rule heading"):
+        smc.parse("<p>Stray words.</p>" + _smc_rule("SMCLR 4.1 ARRAIGNMENT", "<p>Text.</p>"))
+    with pytest.raises(LayoutError, match="SMCLR 4.1: no text"):
+        smc.parse(_smc_rule("SMCLR 4.1 ARRAIGNMENT", ""))
+    with pytest.raises(LayoutError, match="unexpected scheme"):
+        smc.parse(_smc_rule("SMCLR 4.1 ARRAIGNMENT", '<p><a href="mailto:clerk@example.gov">Write</a></p>'))
+
+
+def test_seattle_rules_put_only_the_closing_brackets_under_notes():
+    split = load(SMC).split_notes
+    assert split(["(a) Text.", "[Effective May 2, 1988.]"]) == (["(a) Text."], ["[Effective May 2, 1988.]"])
+    assert split(["(a) Text.", "[Reserved.]", "(c) More."]) == (["(a) Text.", "[Reserved.]", "(c) More."], [])
+    assert split(["(a) Text."]) == (["(a) Text."], [])
