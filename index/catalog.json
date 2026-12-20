@@ -154,6 +154,31 @@
       "catalog": "index/catalog/us.json"
     },
     {
+      "id": "us/corpora/usc-title-28",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "United States Code, Title 28: Judiciary and Judicial Procedure",
+      "type": "code",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm"
+      ],
+      "documents": 1,
+      "units": 65,
+      "bytes": 344771,
+      "path": "library/us/corpora/usc-title-28",
+      "record": "library/us/corpora/usc-title-28/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
       "id": "us/courts/ca9/corpora/circuit-rules",
       "jurisdiction": "us",
       "court": "us/courts/ca9",
@@ -276,6 +301,32 @@
       "bytes": 0,
       "path": "library/us/wa/corpora/court-rules",
       "record": "library/us/wa/corpora/court-rules/corpus.yaml",
+      "catalog": "index/catalog/us/wa.json"
+    },
+    {
+      "id": "us/wa/corpora/rcw",
+      "jurisdiction": "us/wa",
+      "court": null,
+      "title": "Revised Code of Washington",
+      "type": "code",
+      "authority": "Washington State Legislature",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=3"
+      ],
+      "documents": 2,
+      "units": 543,
+      "bytes": 729636,
+      "path": "library/us/wa/corpora/rcw",
+      "record": "library/us/wa/corpora/rcw/corpus.yaml",
       "catalog": "index/catalog/us/wa.json"
     },
     {

@@ -37,11 +37,16 @@ place.
   are held.
 - Statutes and regulations: the United States Code and the Code of Federal Regulations, the
   Revised Code of Washington and the Washington Administrative Code, the King County Code.
+  Held so far: chapter 5 of Title 28 of the United States Code, and Titles 2 and 3 of the
+  RCW. The other chapters of Title 28 that the court records cite are not held, because on
+  2026-12-20 no page of govinfo.gov that was read linked their pages. The RCW is held with
+  its licence marked for review: the Legislature's disclaimer says the Statute Law Committee
+  claims copyright in the code.
+- The other counties of Washington: Pierce, Snohomish and Spokane are held.
 - Seattle: the city, its municipal court and the court's local rules are held. On 2026-12-20
   the charter and the municipal code were published through a codifier whose robots.txt
   reserves its pages, so they are stubs until a person decides whether and how the text may
   be held.
-- The other counties of Washington, starting with the records: Pierce County is the first.
 - A court's other procedures: general and standing orders, fee schedules, form indexes.
 
 ### 2. Registry breadth

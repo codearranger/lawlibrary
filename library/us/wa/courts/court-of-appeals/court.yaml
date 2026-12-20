@@ -9,13 +9,13 @@ territory:
 territory_complete: false
 territory_note: >-
   The court as a whole serves the state. Each division reviews trial court decisions from its own
-  counties. None of Division Three's counties is in the library yet, so that division lists no
-  territory.
+  counties. Each division lists the counties the library holds, and its note names the rest.
 divisions:
 - name: Division One
   territory:
   - us/wa/king-county
-  territory_note: Also Island, San Juan, Skagit, Snohomish, and Whatcom counties (RAP 4.1(b)(1)).
+  - us/wa/snohomish-county
+  territory_note: Also Island, San Juan, Skagit, and Whatcom counties (RAP 4.1(b)(1)).
 - name: Division Two
   territory:
   - us/wa/pierce-county
@@ -23,11 +23,12 @@ divisions:
     Also Clallam, Clark, Cowlitz, Grays Harbor, Jefferson, Kitsap, Lewis, Mason, Pacific,
     Skamania, Thurston, and Wahkiakum counties (RAP 4.1(b)(2)).
 - name: Division Three
-  territory: []
+  territory:
+  - us/wa/spokane-county
   territory_note: >-
-    Adams, Asotin, Benton, Chelan, Columbia, Douglas, Ferry, Franklin, Garfield, Grant, Kittitas,
-    Klickitat, Lincoln, Okanogan, Pend Oreille, Spokane, Stevens, Walla Walla, Whitman, and Yakima
-    counties (RAP 4.1(b)(3)).
+    Also Adams, Asotin, Benton, Chelan, Columbia, Douglas, Ferry, Franklin, Garfield, Grant,
+    Kittitas, Klickitat, Lincoln, Okanogan, Pend Oreille, Stevens, Walla Walla, Whitman, and
+    Yakima counties (RAP 4.1(b)(3)).
 appeals_to:
 - court: us/wa/courts/supreme-court
   route: >-

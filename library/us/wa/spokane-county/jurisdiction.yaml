@@ -1,0 +1,39 @@
+id: us/wa/spokane-county
+name: Spokane County
+description: >-
+  Law of Spokane County, Washington. A city or town that lies in the county is a separate
+  jurisdiction under us/wa and names this county in within. The county's courts, when filed,
+  sit under courts/.
+level: county
+parent: us/wa
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: overview
+    text: >-
+      RCW 36.04.320 says that "Spokane county shall consist of the territory bounded as
+      follows, to wit:", and then gives the boundary.
+    sources:
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=36.04.320
+    verified: 2026-12-20
+  - topic: hierarchy
+    text: >-
+      The state constitution says that any county may frame a "Home Rule" charter "subject to
+      the Constitution and laws of this state". It also says that any county may make and
+      enforce within its limits local police, sanitary and other regulations "as are not in
+      conflict with general laws". RCW 36.04.320 names Spokane county.
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=36.04.320
+    verified: 2026-12-20
+official_sources:
+  - name: Spokane County elections (county page)
+    url: https://www.spokanecounty.gov/elections
+    kind: other
+    notes: >-
+      The county's own elections page. Refused by the probe on 2026-12-20 (HTTP 403), so not
+      read. Linked from the Washington Secretary of State's county elections offices page
+      (https://sos.wa.gov/elections/voters/voter-registration/county-elections-offices), which
+      the probe read on 2026-12-20. Recorded so that a person can follow it. It is not the
+      publisher of the county's charter or code, and no statement cites it.

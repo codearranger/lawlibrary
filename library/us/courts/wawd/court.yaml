@@ -7,11 +7,12 @@ kind: trial-general
 territory:
 - us/wa/king-county
 - us/wa/pierce-county
+- us/wa/snohomish-county
 territory_complete: false
 territory_note: >-
   Under 28 U.S.C. 128(b) the Western District also comprises the counties of Clallam, Clark,
   Cowlitz, Grays Harbor, Island, Jefferson, Kitsap, Lewis, Mason, Pacific, San Juan, Skagit,
-  Skamania, Snohomish, Thurston, Wahkiakum, and Whatcom. None of them is in the library yet.
+  Skamania, Thurston, Wahkiakum, and Whatcom. None of them is in the library yet.
 appeals_to:
 - court: us/courts/ca9
   route: >-

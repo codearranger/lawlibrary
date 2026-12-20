@@ -1,0 +1,65 @@
+id: us/wa/snohomish-county
+name: Snohomish County
+description: >-
+  Law of Snohomish County, Washington. A city or town that lies in the county is a separate
+  jurisdiction under us/wa and names this county in within. The county's courts, when filed,
+  sit under courts/.
+level: county
+parent: us/wa
+legal_system: common-law
+languages:
+- en
+notes:
+- topic: lawmaking
+  text: >-
+    The county's own council page says that "The Snohomish County Council is the legislative
+    authority for the county." The council's page is the county's own words, and the county's
+    charter and code were not read.
+  sources:
+  - https://www.snohomishcountywa.gov/172/County-Council
+  verified: 2026-12-20
+- topic: hierarchy
+  text: >-
+    Under the state constitution, any county may frame a "Home Rule" charter "subject to the
+    Constitution and laws of this state". Any county may make and enforce within its limits
+    local police, sanitary and other regulations "as are not in conflict with general laws".
+  sources:
+  - us/wa/corpora/constitution/constitution#article-xi-section-4
+  - us/wa/corpora/constitution/constitution#article-xi-section-11
+  verified: 2026-12-20
+- topic: lawmaking
+  text: >-
+    The county says that "Snohomish County is one of seven charter counties in Washington
+    State." It says that "The Snohomish County Charter was adopted in 1980 and amended in 1986,
+    and every ten years after that." The charter itself was not read: the county's charter
+    page was not among the pages this client could read.
+  sources:
+  - https://www.snohomishcountywa.gov/3520/Charter-Review-Commission
+  verified: 2026-12-20
+official_sources:
+- name: Snohomish County Official Website
+  url: https://www.snohomishcountywa.gov/
+  kind: portal
+  notes: >-
+    The county's home page. Read by the probe on 2026-12-20. It links the county's government
+    pages, from which the council and code pages below were reached.
+- name: Snohomish County Council
+  url: https://www.snohomishcountywa.gov/172/County-Council
+  kind: other
+  notes: >-
+    The County Council's own page. Read by the probe on 2026-12-20. The lawmaking note quotes
+    it and names it as the county's words.
+- name: Snohomish County Code
+  url: https://www.snohomishcountywa.gov/1385/Snohomish-County-Code
+  kind: code
+  notes: >-
+    Refused by the probe on 2026-12-20: HTTP 403 Forbidden, so the page was not read. Linked
+    from the county's Your Government page, which the probe read on 2026-12-20. Recorded so
+    that a person can follow it. No statement cites it.
+- name: Snohomish County Charter Review Commission
+  url: https://www.snohomishcountywa.gov/3520/Charter-Review-Commission
+  kind: other
+  notes: >-
+    The Charter Review Commission's own page. Read by the probe on 2026-12-20. The charter
+    note quotes it and names it as the county's words. The page says it offers a link to the
+    charter in force, but the probe reported no such link, so the charter was not read.

@@ -68,7 +68,8 @@
       "kind": "trial-general",
       "territory": [
         "us/wa/king-county",
-        "us/wa/pierce-county"
+        "us/wa/pierce-county",
+        "us/wa/snohomish-county"
       ],
       "territory_complete": false,
       "divisions": [],
@@ -115,7 +116,8 @@
         {
           "name": "Division One",
           "territory": [
-            "us/wa/king-county"
+            "us/wa/king-county",
+            "us/wa/snohomish-county"
           ]
         },
         {
@@ -126,7 +128,9 @@
         },
         {
           "name": "Division Three",
-          "territory": []
+          "territory": [
+            "us/wa/spokane-county"
+          ]
         }
       ],
       "appeals_to": [
