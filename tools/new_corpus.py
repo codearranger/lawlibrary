@@ -15,10 +15,13 @@ The owner is a jurisdiction or a court:
 
 Writes:
   library/<owner>/corpora/<name>/corpus.yaml   status: stub, documents: []
-  pullers/<owner>/<name with underscores>.py   from tools/templates/puller.py.tmpl
+  pullers/<owner>/<name with underscores>.py   from tools/templates/puller.py.tmpl, or with
+                                               --pdf from tools/templates/pdf_puller.py.tmpl
 
-Pass --no-puller for a pointer-only stub (a source the pull helpers cannot read yet). A
-restricted-pointer-only corpus never gets a puller.
+Pass --pdf when the source is a PDF: the skeleton then reads the file with pdf_text() and
+leaves the reading of paragraphs and headings to be filled in. Pass --no-puller for a
+pointer-only stub (a source the pull helpers cannot read yet). A restricted-pointer-only
+corpus never gets a puller.
 
 Next: replace the puller's TODOs, run it, then run tools/validate.py and tools/build_index.py.
 A court's own rule corpus must also be listed in that court's ``rules``. See
@@ -51,6 +54,7 @@ from lib.library import (  # noqa: E402
 )
 
 TEMPLATE = Path(__file__).resolve().parent / "templates" / "puller.py.tmpl"
+PDF_TEMPLATE = Path(__file__).resolve().parent / "templates" / "pdf_puller.py.tmpl"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 HOLDS_TEXT = ("public-domain", "government-open", "permitted-with-attribution")
 
@@ -63,10 +67,11 @@ def _enum(prop: str, *path: str) -> list[str]:
     return node["enum"]
 
 
-def render_puller(values: dict[str, str]) -> str:
-    """Fill the puller template. Every value arrives as text; code gets it as a Python literal,
-    so a title with quotes, braces or backslashes cannot break the script."""
-    text = TEMPLATE.read_text(encoding="utf-8")
+def render_puller(values: dict[str, str], pdf: bool = False) -> str:
+    """Fill the puller template, or with ``pdf`` the template for a source that is a PDF. Every
+    value arrives as text; code gets it as a Python literal, so a title with quotes, braces
+    or backslashes cannot break the script."""
+    text = (PDF_TEMPLATE if pdf else TEMPLATE).read_text(encoding="utf-8")
 
     def prose(value: str) -> str:
         return value.replace("\\", "/").replace('"""', "'''")
@@ -105,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--doc-stem", help="file stem of the first document; defaults to the corpus name")
     ap.add_argument("--language", help="defaults to the jurisdiction's first language")
     ap.add_argument("--no-puller", action="store_true", help="write the stub only")
+    ap.add_argument("--pdf", action="store_true", help="the source is a PDF: write the skeleton that reads it with pdf_text()")
     ap.add_argument("--library", type=Path, default=LIBRARY_DIR)
     ap.add_argument("--pullers-root", type=Path, default=REPO_ROOT, help="directory that holds pullers/")
     args = ap.parse_args(argv)
@@ -181,7 +187,8 @@ def main(argv: list[str] | None = None) -> int:
                 "citation": args.citation or args.title,
                 "type": args.type,
                 "language": args.language or (jmeta.get("languages") or ["en"])[0],
-            }
+            },
+            pdf=args.pdf,
         )
         compile(text, str(puller), "exec")  # a template slip should fail here, not in the agent's hands
         puller.parent.mkdir(parents=True, exist_ok=True)

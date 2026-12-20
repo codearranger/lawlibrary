@@ -8,12 +8,14 @@ tools/new_corpus.py, which writes the record and the skeleton together.
 
   python3 tools/new_puller.py us/wa/corpora/court-rules
   python3 tools/new_puller.py us/courts/wawd/corpora/local-rules --doc-stem civil-rules
+  python3 tools/new_puller.py us/wa/corpora/court-rules --pdf       # the source is a PDF
 
 The title, the type and the address come from the record. The puller reads the first of the
 record's source_urls unless --source-url names another one of them.
 
 Writes:
-  pullers/<owner>/<name with underscores>.py   from tools/templates/puller.py.tmpl
+  pullers/<owner>/<name with underscores>.py   from tools/templates/puller.py.tmpl, or with
+                                               --pdf from tools/templates/pdf_puller.py.tmpl
   library/<corpus id>/corpus.yaml              gains the ``puller`` line; nothing else changes
 
 Refuses a corpus that already holds text, one that already names a puller, and a
@@ -53,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--citation", help="conventional citation form; defaults to the title")
     ap.add_argument("--doc-stem", help="file stem of the first document; defaults to the corpus name")
     ap.add_argument("--language", help="defaults to the jurisdiction's first language")
+    ap.add_argument("--pdf", action="store_true", help="the source is a PDF: write the skeleton that reads it with pdf_text()")
     ap.add_argument("--library", type=Path, default=LIBRARY_DIR)
     ap.add_argument("--pullers-root", type=Path, default=REPO_ROOT, help="directory that holds pullers/")
     args = ap.parse_args(argv)
@@ -98,7 +101,8 @@ def main(argv: list[str] | None = None) -> int:
             "citation": args.citation or meta["title"],
             "type": meta["type"],
             "language": args.language or (jmeta.get("languages") or ["en"])[0],
-        }
+        },
+        pdf=args.pdf,
     )
     compile(text, str(puller), "exec")  # a template slip should fail here, not in the agent's hands
     puller.parent.mkdir(parents=True, exist_ok=True)

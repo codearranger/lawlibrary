@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Pull @@TITLE_TEXT@@ into library/@@CORPUS_ID@@/.
+
+Source: @@SOURCE_TEXT@@ (a PDF)
+Output: TODO name the files and the heading scheme (see
+.claude/skills/add-corpus/references/heading-patterns.md).
+
+Coverage: TODO say what is included and what is deliberately left out, in the same words as
+coverage_notes in corpus.yaml.
+
+A PDF holds lines, not paragraphs. TODO say which signs this puller reads the start of a
+paragraph and a heading from, and on which day the layout was looked at. No check can see a
+wrong paragraph break, so after a change to the file its paragraphs are compared by eye (see
+.claude/skills/add-corpus/references/pdf-sources.md).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "tools" / "lib").is_dir())
+sys.path.insert(0, str(_ROOT / "tools"))
+
+from lib.pull import (  # noqa: E402
+    LayoutError,
+    PdfLine,
+    build_document,
+    expect_edges,
+    fetch_source,
+    pdf_join,
+    pdf_paragraphs,
+    pdf_room_left,
+    pdf_text,
+    run,
+    verbatim_notice,
+    write_corpus,
+)
+
+URL = @@SOURCE_URL@@
+CORPUS_DIR = _ROOT / "library" / @@CORPUS_PARTS@@
+DOC_STEM = @@DOC_STEM@@
+TITLE = @@TITLE@@
+CITATION = @@CITATION@@
+DOC_TYPE = @@TYPE@@
+LANGUAGE = @@LANGUAGE@@
+PUBLISHER = "TODO"  # the publisher's name, as it should read in the notice at the top of the document
+
+# How this puller treats each kind of mark the file uses: struck, underlined, coloured, italic,
+# raised, image, link, note, form, rule. One sentence per kind, written from what
+# tools/probe.py --marks shows. The puller refuses to run while the file uses a kind that is
+# not listed here, because such marks often show amended, repealed or annotated text.
+HANDLED: dict[str, str] = {}
+
+# Whole lines at the top or the bottom of a page that are no part of the text: running heads,
+# running feet, page numbers. Regular expressions, each matching a whole line. A pattern takes
+# a line only at an edge of a page, and the run prints every line it took.
+FURNITURE: list[str] = []
+
+# Where a paragraph begins, in points, read from tools/probe.py --lines.
+SET_IN: float | None = None  # TODO a paragraph's first line starts this far or more to the right of the margin
+BLOCK_GAP: float | None = None  # TODO a new block stands below a gap of this much or more
+LONGEST = 3000  # characters. A longer paragraph means the layout was misread: raise it only for a file that has one.
+
+# A regular expression every "### " heading must match (the citable unit).
+UNIT_HEADING = r"^Rule \d+\. .+$"
+
+# The structural count the parsed text must reach. Probe the source and use the real number,
+# or a safe floor for a text that grows.
+MIN_UNITS = 1
+
+# The share of the source's words the document must hold. The rest is what you leave out on
+# purpose: lines of the file that became our headings. Lower it only for a short text whose
+# headings are a large part of it, never to get a failing run past the check.
+MIN_COVERAGE = 0.9
+
+# How the text must begin and end, so a moved boundary cannot pass unnoticed.
+FIRST_WORDS = "TODO"
+LAST_WORDS = "TODO"
+
+# What the source says about how current the text is, and any signals that disagree. Build it
+# from the file in main() where the file states a date.
+CURRENCY_NOTE = "TODO"
+
+
+def parse(lines: list[PdfLine]) -> list[str]:
+    """Return the body lines: heading lines and verbatim paragraphs. Headings are ours."""
+    if not lines:
+        raise LayoutError("the file gave no lines of text")
+    margin = min(line.indent for line in lines)
+    right = max(line.right for line in lines)
+
+    def starts(previous: PdfLine, line: PdfLine) -> bool:
+        # TODO: keep the signs this file sets a paragraph off by, and delete the others.
+        return (
+            line.bold != previous.bold
+            or line.size != previous.size
+            or (line.gap is not None and line.gap >= BLOCK_GAP)
+            or line.indent >= margin + SET_IN
+            or pdf_room_left(previous, line, right)
+        )
+
+    out: list[str] = []
+    for group in pdf_paragraphs(lines, starts):
+        text = pdf_join(group)
+        if len(text) > LONGEST:
+            raise LayoutError(
+                f"a paragraph of {len(text):,} characters, beginning {text[:60]!r}: the file is not laid out the way "
+                "this puller reads paragraphs from"
+            )
+        # TODO: say what makes a paragraph a heading in this file (bold type, a size, a pattern)
+        # and map it to "## <division>" or "### <Parent>, <unit>. <catchline>". Put annotations,
+        # amendment history and superseded text under notes_heading().
+        out.append(f"### {text}" if group[0].bold else text)
+    return out
+
+
+def main() -> int:
+    if "TODO" in (PUBLISHER, FIRST_WORDS, LAST_WORDS, CURRENCY_NOTE) or SET_IN is None or BLOCK_GAP is None:
+        raise LayoutError("this puller is still a scaffold: replace every TODO first")
+    source = fetch_source(URL)
+    text = pdf_text(source, HANDLED, furniture=FURNITURE)
+    lines = parse(text.lines)
+    units = sum(1 for line in lines if line.startswith("### "))
+    if units < MIN_UNITS:
+        raise LayoutError(f"parsed {units} units, expected at least {MIN_UNITS}")
+    expect_edges(lines, first=FIRST_WORDS, last=LAST_WORDS)
+
+    # The date the publisher states the text was last updated, as YYYY-MM-DD, or None when it
+    # states none. Never the retrieval date.
+    source_updated = None
+    draft = build_document(
+        CORPUS_DIR,
+        DOC_STEM,
+        title=TITLE,
+        citation=CITATION,
+        doc_type=DOC_TYPE,
+        text_status="consolidated",  # or "as-enacted", or "historical"
+        language=LANGUAGE,
+        sources=[source],
+        fragments=[source.data],  # a PDF is fingerprinted by its bytes
+        verify_text=text.check_text,  # the same pages as a second library reads them
+        lines=lines,
+        header=[f"Source: {URL}", f"Pages: {text.pages}", f"Units: {units}"],
+        notice=verbatim_notice(PUBLISHER),
+        source_updated=source_updated,
+        currency_note=CURRENCY_NOTE,
+        min_coverage=MIN_COVERAGE,
+    )
+    write_corpus(
+        CORPUS_DIR,
+        [draft],
+        status="complete",  # "partial" when something is left out; say what in coverage_notes
+        text_status="consolidated",
+        source_updated=source_updated,
+        currency_note=CURRENCY_NOTE,
+        unit_heading=UNIT_HEADING,
+        markup=text.markup,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run(main))

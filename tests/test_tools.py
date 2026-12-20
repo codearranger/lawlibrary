@@ -4,6 +4,7 @@ The last tests scaffold a corpus, fill in the generated puller, and run it as a 
 program against a page held in the development cache."""
 
 import ast
+import hashlib
 import json
 import os
 import shutil
@@ -443,6 +444,28 @@ def test_new_puller_gives_a_stub_its_skeleton(tmp_path, capsys):
     assert "Next: replace the puller's TODOs" in capsys.readouterr().out
 
 
+def test_new_puller_gives_a_stub_whose_source_is_a_pdf_the_pdf_skeleton(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    args = [a if a != URL else PDF_URL for a in CORPUS_ARGS]
+    assert new_k(tmp_path, "xx", "rules", *args, "--no-puller") == 0
+    assert new_p(tmp_path, "xx/corpora/rules", "--pdf") == 0
+    assert read_yaml(lib / "xx/corpora/rules/corpus.yaml")["puller"] == "pullers/xx/rules.py"
+    puller = tmp_path / "pullers/xx/rules.py"
+    assert os.access(puller, os.X_OK)
+    assert constants(puller) == {
+        "URL": PDF_URL, "DOC_STEM": "rules", "TITLE": "Example Code", "CITATION": "Example Code", "DOC_TYPE": "code", "LANGUAGE": "en",
+    }
+    source = puller.read_text(encoding="utf-8")
+    assert "pdf_text(source, HANDLED, furniture=FURNITURE)" in source and "between(" not in source
+    assert "@@" not in source
+    assert check(tmp_path) == []
+
+    # Without the flag the same stub gets the skeleton for a page of markup.
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS, "--no-puller") == 0
+    assert new_p(tmp_path, "xx/corpora/code") == 0
+    assert "pdf_text(" not in (tmp_path / "pullers/xx/code.py").read_text(encoding="utf-8")
+
+
 def test_new_puller_for_a_court_reads_the_address_it_is_told_to(tmp_path):
     lib = build_tree(tmp_path)
     rules = [a if a != "code" else "court-rule" for a in CORPUS_ARGS]
@@ -663,6 +686,159 @@ def test_a_changed_page_stops_the_puller_and_leaves_the_library_alone(scaffold, 
     assert done.returncode == 1
     assert refusal in done.stderr, done.stderr
     assert (document.read_bytes(), (root / "library/xx/corpora/code/corpus.yaml").read_bytes()) == before
+
+
+# ----------------------------------------------------------------------------- a scaffolded PDF puller, end to end
+
+PDF_URL = "https://law.example.gov/rules.pdf"
+PDF_PAGES = [
+    [
+        ("text", 72, 720, "RULE 1. SCOPE", {"face": "F2"}),
+        ("text", 90, 700, "(a) Filing. A motion and its copies shall be filed with the clerk of the court"),
+        ("text", 72, 686, "within ten days after service of the order."),
+        ("text", 90, 672, "(b) Service. Copies are served on every party."),
+        ("text", 280, 40, "Page 1 of 2"),
+    ],
+    [
+        ("text", 72, 720, "RULE 2. TIME", {"face": "F2"}),
+        ("text", 90, 700, "(a) Days. A day is a court day, and the clerk keeps the calendar of the"),
+        ("text", 72, 686, "court."),
+        ("text", 90, 672, "(b) An old sentence that the court took out."),
+        ("rule", 90, 675.5, 320),  # the file strikes (b) through
+        ("text", 90, 658, "(c) Effect. This rule takes effect on the first day of the year."),
+        ("text", 280, 40, "Page 2 of 2"),
+    ],
+]
+PDF_FILLED = {
+    'PUBLISHER = "TODO"': 'PUBLISHER = "the Example Court"',
+    "HANDLED: dict[str, str] = {}": 'HANDLED: dict[str, str] = {"struck": "Struck text is kept between ~~ marks."}',
+    "FURNITURE: list[str] = []": r'FURNITURE: list[str] = [r"Page \d+ of \d+"]',
+    "SET_IN: float | None = None": "SET_IN: float | None = 8.0",
+    "BLOCK_GAP: float | None = None": "BLOCK_GAP: float | None = 8.0",
+    'UNIT_HEADING = r"^Rule \\d+\\. .+$"': 'UNIT_HEADING = r"^RULE \\d+\\. .+$"',
+    "MIN_UNITS = 1": "MIN_UNITS = 2",
+    "MIN_COVERAGE = 0.9": "MIN_COVERAGE = 0.7",  # in a file this short the headings are a tenth of the words
+    'FIRST_WORDS = "TODO"': 'FIRST_WORDS = "(a) Filing."',
+    'LAST_WORDS = "TODO"': 'LAST_WORDS = "first day of the year."',
+    'CURRENCY_NOTE = "TODO"': 'CURRENCY_NOTE = "The file states no date."',
+}
+
+
+@pytest.fixture
+def pdf_scaffold(tmp_path, web, monkeypatch):
+    """A library with a corpus scaffolded for a PDF source, and a cache that serves the file."""
+    build_tree(tmp_path)
+    shutil.copytree(REPO_ROOT / "tools" / "lib", tmp_path / "tools" / "lib", ignore=shutil.ignore_patterns("__pycache__"))
+    args = [a if a != URL else PDF_URL for a in CORPUS_ARGS]
+    assert new_k(tmp_path, "xx", "rules", *args, "--pdf") == 0
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(cache))
+    puller = tmp_path / "pullers/xx/rules.py"
+
+    def serve(data):
+        shutil.rmtree(cache, ignore_errors=True)
+        web[PDF_URL] = data
+        pull.fetch_source(PDF_URL)
+
+    def run_puller():
+        env = {**os.environ, "LAWLIBRARY_HTTP_CACHE": str(cache)}
+        return subprocess.run([sys.executable, str(puller)], capture_output=True, text=True, env=env)
+
+    def fill():
+        text = puller.read_text(encoding="utf-8")
+        for old, new in PDF_FILLED.items():
+            assert text.count(old) == 1, old
+            text = text.replace(old, new)
+        puller.write_text(text, encoding="utf-8")
+
+    serve(make_pdf(*PDF_PAGES))
+    return tmp_path, serve, run_puller, fill
+
+
+def test_the_pdf_scaffold_is_on_the_pdf_rails_and_refuses_to_run_untouched(pdf_scaffold):
+    root, _serve, run_puller, _fill = pdf_scaffold
+    source = (root / "pullers/xx/rules.py").read_text(encoding="utf-8")
+    for rail in ("fetch_source(", "pdf_text(", "expect_edges(", "build_document(", "write_corpus(", "fragments=[source.data]", "verify_text=text.check_text"):
+        assert rail in source, rail
+    assert "between(" not in source and "require_handled(" not in source
+    assert read_yaml(root / "library/xx/corpora/rules/corpus.yaml")["puller"] == "pullers/xx/rules.py"
+    done = run_puller()
+    assert done.returncode == 1
+    assert done.stderr == "REFUSING TO WRITE: this puller is still a scaffold: replace every TODO first\n"
+    assert not list((root / "library/xx/corpora/rules").glob("*.md"))
+
+
+def test_a_filled_pdf_scaffold_pulls_a_valid_document(pdf_scaffold, capsys):
+    root, _serve, run_puller, fill = pdf_scaffold
+    fill()
+    done = run_puller()
+    assert done.returncode == 0, done.stderr
+    assert "verbatim check passed" in done.stdout
+    assert "left out as page furniture: 2 line(s) matching 'Page \\\\d+ of \\\\d+': 'Page 1 of 2', 'Page 2 of 2'" in done.stdout
+
+    frontmatter, body = read_document(root / "library/xx/corpora/rules/rules.md")
+    assert (frontmatter["id"], frontmatter["divisions"], frontmatter["units"]) == ("xx/corpora/rules/rules", 0, 2)
+    assert (frontmatter["source_url"], frontmatter["retrieved"]) == (PDF_URL, date.today().isoformat())
+    assert "- Source: https://law.example.gov/rules.pdf\n- Pages: 2\n- Units: 2\n- Retrieved: " in body
+    assert "> Verbatim text from the Example Court." in body
+    # Lines became paragraphs, the running feet are gone, and struck text is marked.
+    assert body.endswith(
+        "### RULE 1. SCOPE\n\n"
+        "(a) Filing. A motion and its copies shall be filed with the clerk of the court within ten days after service of the order.\n\n"
+        "(b) Service. Copies are served on every party.\n\n"
+        "### RULE 2. TIME\n\n"
+        "(a) Days. A day is a court day, and the clerk keeps the calendar of the court.\n\n"
+        "~~(b) An old sentence that the court took out.~~\n\n"
+        "(c) Effect. This rule takes effect on the first day of the year.\n"
+    )
+    # The fingerprint is that of the file itself.
+    assert frontmatter["source_sha256"] == hashlib.sha256(make_pdf(*PDF_PAGES)).hexdigest()
+
+    meta = read_yaml(root / "library/xx/corpora/rules/corpus.yaml")
+    assert (meta["status"], meta["documents"], meta["unit_heading"]) == ("complete", ["rules.md"], r"^RULE \d+\. .+$")
+    assert meta["markup"] == {"struck": "Struck text is kept between ~~ marks."}
+    assert check(root) == []
+    assert look(root / "library", "xx/corpora/rules/rules#rule-2") == 0
+    assert "(a) Days. A day is a court day" in capsys.readouterr().out
+
+
+def _pdf_changed(change):
+    pages = [list(page) for page in PDF_PAGES]
+    if change == "cut short":
+        return make_pdf(*pages)[:-40]
+    if change == "a new mark":
+        pages[0].append(("rule", 90, 667.5, 140))  # a rule under "(b) Service."
+    elif change == "no page numbers":
+        pages = [[mark for mark in page if not str(mark[3]).startswith("Page ")] for page in pages]
+    elif change == "a rule gone":
+        pages = pages[:1]
+    elif change == "words after the end":
+        pages[1].insert(-1, ("text", 90, 644, "Subscribe to our newsletter."))
+    return make_pdf(*pages)
+
+
+@pytest.mark.parametrize(
+    ("change", "refusal"),
+    [
+        ("cut short", "does not end the way a PDF ends"),
+        ("a new mark", "the file uses marks this puller does not account for: underlined x"),
+        ("no page numbers", "matches no line at the top or bottom of a page"),
+        ("a rule gone", "REFUSING TO WRITE: parsed 1 units, expected at least 2"),
+        ("words after the end", "does not end with"),
+    ],
+)
+def test_a_changed_file_stops_the_pdf_puller_and_leaves_the_library_alone(pdf_scaffold, change, refusal):
+    root, serve, run_puller, fill = pdf_scaffold
+    fill()
+    assert run_puller().returncode == 0
+    document = root / "library/xx/corpora/rules/rules.md"
+    before = (document.read_bytes(), (root / "library/xx/corpora/rules/corpus.yaml").read_bytes())
+
+    serve(_pdf_changed(change))
+    done = run_puller()
+    assert done.returncode == 1
+    assert refusal in done.stderr, done.stderr
+    assert (document.read_bytes(), (root / "library/xx/corpora/rules/corpus.yaml").read_bytes()) == before
 
 
 # ----------------------------------------------------------------------------- the probe
