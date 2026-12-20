@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "jurisdiction": "us/wa/seattle",
+  "name": "Seattle",
+  "corpora": [
+    {
+      "id": "us/wa/seattle/corpora/charter",
+      "jurisdiction": "us/wa/seattle",
+      "court": null,
+      "title": "Seattle City Charter",
+      "type": "charter",
+      "authority": "Voters of the City of Seattle",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=THCHSE"
+      ],
+      "path": "library/us/wa/seattle/corpora/charter",
+      "record": "library/us/wa/seattle/corpora/charter/corpus.yaml",
+      "documents": []
+    }
+  ]
+}

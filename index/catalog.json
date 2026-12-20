@@ -352,6 +352,31 @@
       "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules",
       "record": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/corpus.yaml",
       "catalog": "index/catalog/us/wa/king-county.json"
+    },
+    {
+      "id": "us/wa/seattle/corpora/charter",
+      "jurisdiction": "us/wa/seattle",
+      "court": null,
+      "title": "Seattle City Charter",
+      "type": "charter",
+      "authority": "Voters of the City of Seattle",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=THCHSE"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/wa/seattle/corpora/charter",
+      "record": "library/us/wa/seattle/corpora/charter/corpus.yaml",
+      "catalog": "index/catalog/us/wa/seattle.json"
     }
   ]
 }

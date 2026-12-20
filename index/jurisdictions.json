@@ -305,7 +305,9 @@
       "languages": [
         "en"
       ],
-      "corpora": [],
+      "corpora": [
+        "us/wa/seattle/corpora/charter"
+      ],
       "courts": [],
       "courts_serving": [
         {
@@ -343,7 +345,7 @@
       "courts_within": [],
       "path": "library/us/wa/seattle",
       "record": "library/us/wa/seattle/jurisdiction.yaml",
-      "catalog": null
+      "catalog": "index/catalog/us/wa/seattle.json"
     }
   ]
 }
