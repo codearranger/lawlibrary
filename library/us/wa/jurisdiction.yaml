@@ -73,9 +73,6 @@ children_planned:
     name: Bellevue
     level: municipality
     notes: Lies in King County (within us/wa/king-county).
-  - id: us/wa/snohomish-county
-    name: Snohomish County
-    level: county
   - id: us/wa/spokane-county
     name: Spokane County
     level: county

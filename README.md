@@ -42,6 +42,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/wa/king-county` | King County | county |
 | `us/wa/pierce-county` | Pierce County | county |
 | `us/wa/seattle` | Seattle | municipality |
+| `us/wa/snohomish-county` | Snohomish County | county |
 
 | Court | Name | Kind |
 |---|---|---|

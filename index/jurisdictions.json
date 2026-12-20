@@ -133,11 +133,11 @@
       "children": [
         "us/wa/king-county",
         "us/wa/pierce-county",
-        "us/wa/seattle"
+        "us/wa/seattle",
+        "us/wa/snohomish-county"
       ],
       "children_planned": [
         "us/wa/bellevue",
-        "us/wa/snohomish-county",
         "us/wa/spokane-county"
       ],
       "iso_code": "US-WA",
@@ -425,6 +425,68 @@
       "path": "library/us/wa/seattle",
       "record": "library/us/wa/seattle/jurisdiction.yaml",
       "catalog": "index/catalog/us/wa/seattle.json"
+    },
+    {
+      "id": "us/wa/snohomish-county",
+      "name": "Snohomish County",
+      "official_name": null,
+      "level": "county",
+      "kind": null,
+      "parent": "us/wa",
+      "within": [],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us/wa/snohomish-county",
+          "relation": "self"
+        },
+        {
+          "id": "us/wa",
+          "relation": "ancestor"
+        },
+        {
+          "id": "us",
+          "relation": "ancestor"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
+      ],
+      "children": [],
+      "children_planned": [],
+      "iso_code": null,
+      "ocd_id": null,
+      "fips_code": null,
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "corpora": [],
+      "courts": [],
+      "courts_serving": [
+        {
+          "court": "us/wa/courts/court-of-appeals",
+          "via": "us/wa",
+          "divisions": []
+        },
+        {
+          "court": "us/wa/courts/supreme-court",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/ca9",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [],
+      "path": "library/us/wa/snohomish-county",
+      "record": "library/us/wa/snohomish-county/jurisdiction.yaml",
+      "catalog": null
     }
   ]
 }
