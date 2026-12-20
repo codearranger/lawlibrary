@@ -59,6 +59,7 @@ The seed is one complete chain, from international law down to a county and its 
 | Corpus | Title | Status | Units |
 |---|---|---|---|
 | `int/corpora/un-charter` | Charter of the United Nations | complete | 111 |
+| `us/corpora/cfr-title-28` | Code of Federal Regulations, Title 28: Judicial Administration | partial | 111 |
 | `us/corpora/constitution` | Constitution of the United States | complete | 54 |
 | `us/corpora/frap` | Federal Rules of Appellate Procedure | stub | 0 |
 | `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |

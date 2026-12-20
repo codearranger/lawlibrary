@@ -27,6 +27,32 @@
       "catalog": "index/catalog/int.json"
     },
     {
+      "id": "us/corpora/cfr-title-28",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Code of Federal Regulations, Title 28: Judicial Administration",
+      "type": "regulation",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml"
+      ],
+      "documents": 12,
+      "units": 111,
+      "bytes": 2923127,
+      "path": "library/us/corpora/cfr-title-28",
+      "record": "library/us/corpora/cfr-title-28/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
       "id": "us/corpora/constitution",
       "jurisdiction": "us",
       "court": null,

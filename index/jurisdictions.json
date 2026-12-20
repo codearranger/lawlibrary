@@ -81,6 +81,7 @@
         "en"
       ],
       "corpora": [
+        "us/corpora/cfr-title-28",
         "us/corpora/constitution",
         "us/corpora/frap",
         "us/corpora/frcp",
