@@ -331,6 +331,9 @@ def test_source_text_is_left_out_only_as_a_heading_or_by_name():
         verbatim_check(SOURCE_TEXT, _document(), left_out=["Back to top"], min_coverage=0.6)
     with pytest.raises(LayoutError, match="has no words in it"):
         verbatim_check(SOURCE_TEXT, _document(), left_out=["* * *"], min_coverage=0.6)
+    # Naming one passage does not cover another.
+    with pytest.raises(LayoutError, match="leaves out: 'Back to top Print', after the last paragraph; 'print' is not named"):
+        verbatim_check(source + " Print", _document(), left_out=["Back to top"], min_coverage=0.6)
     # A heading we did not write does not account for the source's heading.
     renamed = [line.replace("## Chapter 2 Fees", "## Part 2 Fees") for line in _document()]
     with pytest.raises(LayoutError, match="leaves out: 'Chapter 2 Fees Section 3. Filing fees'"):

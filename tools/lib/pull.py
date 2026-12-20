@@ -700,7 +700,7 @@ def _exact_check(source_text: str, lines: list[str], left_out: Sequence[str]) ->
             # The headings alone do not account for it. Take out what the puller named.
             words = _WORD.findall(gap)
             total = len(words)
-            while _in_order(words, hay)[1] is not None:
+            while (missing := _in_order(words, hay)[1]) is not None:
                 for n in unspent:
                     at = -1 if n in used else _find_run(words, declared[n][1])
                     if at >= 0:
@@ -715,9 +715,9 @@ def _exact_check(source_text: str, lines: list[str], left_out: Sequence[str]) ->
             return "it has no words, so it is not a heading"
         # The marks at its two edges must be a heading's, not the end of the paragraph before
         # or the start of the one after.
-        found = [m.span() for m in _WORD.finditer(gap)]
-        lead = "".join(gap[: found[0][0]].split())
-        trail = "".join(gap[found[-1][1] :].split())
+        edges = [m.span() for m in _WORD.finditer(gap)]
+        lead = "".join(gap[: edges[0][0]].split())
+        trail = "".join(gap[edges[-1][1] :].split())
         ours = not used and bool(where)
         if any(map(_ends_a_paragraph, lead)) and not (ours and headings[where[0]][1].endswith(lead)):
             return f"it begins with {lead!r}, which reads as the end of the paragraph before it"
