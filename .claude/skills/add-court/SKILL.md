@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. The court's own rules, orders and fee
   schedules are corpora added with add-corpus. Project-scoped maintainer
   skill; not shipped in the plugin.
-version: 0.3.0
+version: 0.4.0
 ---
 
 # Add a Court
@@ -106,6 +106,13 @@ provision for a statement, the statement does not go in the record. The first th
 `kind`, `territory`) are required: without a provision for each, the court cannot be added
 yet, and you stop and say what you looked for.
 
+A provision that creates a class of courts (a superior court in each county, a municipal
+court in each city above a given size) does not name your court. Write what the provision
+says of the class, in its own words and with every condition it states. To say that your
+court is one of that class, cite a source that names the court. If the only one the probe
+reads is the court's own official page, say whose words they are and quote them
+(`docs/conventions.md`, section 8). Nothing else in the record may rest on such a page.
+
 `kind` is the library's own classification, so that courts can be compared across systems:
 
 | `kind` | Use for |
@@ -146,7 +153,8 @@ python3 tools/new_court.py us/wa/king-county superior-court \
 Open `library/<court id>/court.yaml`. The records under `library/us/courts/` and
 `library/us/wa/` show every field in use. No field may still say TODO when you finish.
 
-**`description`** (replace the TODO). What the entry covers. No statement of law.
+**`description`** (replace the TODO). What the entry covers. No statement of law, and nothing
+that the next unit will make untrue ("not yet in the library", "will be added").
 
 **`official_sources`**. The scaffold holds the court's site. Add the pages a litigant needs,
 each opened with the probe today: `kind` is one of `site`, `rules`, `orders`, `efiling`,
@@ -206,7 +214,8 @@ carry. Every source listed needs a quote in the evidence file.
 e-filing, appeals the court itself hears, a monetary limit. The sourcing rule is the same as
 for `authority`: read it today, copy the passage, cite the provision, or leave it out. A page
 about the court (an "about us" page, a guide for the public) does not support a statement of
-law.
+law. The one exception is in section 3: the court's own page, quoted as the court's words,
+for the fact that a provision about a class of courts applies to this court.
 
 **`identifiers`**. The court's ID in other systems. Add a value only after finding it in that
 system's own listing today. A guessed identifier sends a reader to the wrong court's

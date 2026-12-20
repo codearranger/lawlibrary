@@ -129,7 +129,7 @@ Schema: `schema/jurisdiction.schema.json`. Scaffold with `tools/new_jurisdiction
 | `iso_code`, `ocd_id`, `fips_code` | Codes in other systems, where they exist. Quote a FIPS code, because it can start with a zero. |
 | `legal_system` | `common-law`, `civil-law`, `mixed`, `religious`, `customary` or `international-law`, as the jurisdiction's own sources describe it. |
 | `languages` | BCP 47 tags of the languages in which the law is officially published. |
-| `description` | What the entry covers in the library. It states no law. |
+| `description` | What the entry covers in the library. It states no law, and nothing that the next unit will make untrue ("not yet in the library", "will be added"). |
 | `notes` | The library's own statements of law, each sourced and dated. See section 8. |
 | `official_sources` | Where the official text is published. At least one, each with a `kind`. |
 | `case_law_sources` | Where decisions are published. The library holds no case law. |
@@ -344,6 +344,14 @@ The library's promise is verbatim text, so its own words are kept apart and mark
   library reference down to the heading.
 - Read the provision before you write the note. Never write one from memory, and never copy
   one from a guide or a skill.
+- A statement keeps the provision's own words and every condition it states.
+- A provision about a class (each county, a city of a given size, every court of a kind) does
+  not say that a named place or court belongs to the class. A statement says what the
+  provision says of the class. To say that this place belongs to it, the statement cites a
+  source that names the place: its charter, an ordinance, a court rule. Where the only such
+  source this client can read is the place's or the court's own official page, the statement
+  says whose words they are (`The City Clerk says that ...`) and quotes them. That is the
+  only use of a page about the law as a source.
 - A statement stands on a quote. For each source an entry cites, one unbroken passage copied
   from that source is kept in an evidence file while the unit is made, and
   `tools/check_unit.py` finds the passage in the source, word for word. The check prints each

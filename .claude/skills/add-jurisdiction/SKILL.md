@@ -16,7 +16,7 @@ description: >
   ends with tools/check_unit.py. It adds no law text (that is add-corpus)
   and no courts (that is add-court). Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.3.1
+version: 0.4.0
 ---
 
 # Add a Jurisdiction
@@ -84,7 +84,7 @@ opened:
 |---|---|---|
 | The name the place uses for itself, and its formal name if that differs | Its own site, or its founding document | Stop: you do not know what you are adding |
 | Its own term for what it is (`kind`): "home rule charter county", "first class city", "parish", "Land" | Its founding document, or the law that classifies it | Leave `kind` out |
-| The county or counties a city lies in (`within`) | An official page that says so | Stop |
+| The county or counties a city lies in (`within`) | An official page that says so. The county's own list of its cities counts: the note then says that it is a list. | Stop |
 | Its codes: ISO 3166, the Open Civic Data division ID, FIPS in the United States | The listings `references/source-discovery.md` names | Leave the code out. Never guess one. |
 | Its legal system and the languages its law is officially published in | Inherited from the parent unless the place differs | Leave them to be inherited |
 | The official publisher of each kind of law it makes | The clerk's or legislature's own pages | Leave that source out |
@@ -124,7 +124,9 @@ python3 tools/new_jurisdiction.py int/eu --name "European Union" --level suprana
   tool refuses anything else. Both need `--legal-system` and `--languages`, because nothing is
   inherited from the international layer. Lower levels inherit them from the parent unless
   you say otherwise.
-- Pass only the codes you took from a page in step 3.
+- Pass only the codes you took from a page in step 3. The commands above show the form:
+  their values are not facts about your place. `--kind` and every code option may be left
+  out.
 - The tool takes the new entry out of the parent's `children_planned`.
 
 ## 5. Fill in the record
@@ -135,7 +137,9 @@ when you finish.
 
 **`description`** (replace the TODO). What the entry covers in the library and where related
 entries are filed: where its cities sit, that its courts are under `courts/`. It states no
-law. If a sentence could be wrong about the law, it belongs in `notes` with a source.
+law. If a sentence could be wrong about the law, it belongs in `notes` with a source. Write
+nothing that the next unit will make untrue: not "not yet in the library", not "will be
+added".
 
 **`official_sources`** (at least one, or validation fails). One entry per publisher page:
 `name`, `url`, `kind` and optional `notes`. `kind` is one of `constitution`, `legislation`,
@@ -188,6 +192,15 @@ Rules for notes:
   note is honest; a confident unsourced one is the defect this library exists to avoid.
 - Cite the provision, not a summary page, an encyclopedia or a law firm article. A page the
   probe refused cannot be a source for a note.
+- Keep the provision's own words and every condition it states. "A population of ten thousand
+  or more at the time of its organization" is not "ten thousand or more people". Quote the
+  operative words inside the note, in quotation marks, where you can.
+- A provision about a class (every county, a city of a given size) does not say that your
+  place belongs to the class. Say what the provision says of the class. To say that your
+  place belongs to it, cite a second source that names the place. If the only one the probe
+  reads is the place's own official page, say whose words they are and quote them, as the
+  `overview` note in `library/us/wa/seattle/jurisdiction.yaml` does. This is the one use of a
+  page about the law as a source (`docs/conventions.md`, section 8).
 - `hierarchy` notes matter most. They tell a reader which layer wins: supremacy, preemption,
   home rule, how treaties take effect. Give one for the relation to each layer above, where
   you can source it.
