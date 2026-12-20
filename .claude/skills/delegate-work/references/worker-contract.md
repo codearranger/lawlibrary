@@ -39,7 +39,8 @@ You may also write `WORK/evidence.yaml`.
 2. **Never read a publisher's page with anything but `tools/probe.py` and the pullers.** No
    curl, no browser tool, no web-fetch tool. Those two keep the publisher's rules, and nothing
    else does. A web search may suggest addresses: search for the place and the kind of law
-   only, and open every candidate with the probe before you use it.
+   only, and open every candidate with the probe before you use it. Never put the name of
+   this repository, of a person, or an email address into a search or any other request.
 3. **Never get past a refusal.** When the probe says `REFUSED`, that page is not read. Do not
    try another client name, another tool, a mirror or a copy in a search result. Do not set
    `LAWLIBRARY_USER_AGENT`.
