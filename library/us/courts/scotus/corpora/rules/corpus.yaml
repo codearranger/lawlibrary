@@ -12,5 +12,5 @@ license:
   basis: us-federal-work
   notes: Federal court rules are works of the United States Government.
 status: stub
-coverage_notes: Not pulled yet. The Court publishes its rules as one PDF, linked from the Rules and Guidance page. A puller needs PDF text extraction, which the pull helpers do not have yet.
+coverage_notes: 'Holds no text yet. The Court publishes its rules as one PDF, which its Rules and Guidance page links as "Rules of the Supreme Court": https://www.supremecourt.gov/filingandrules/2026RulesoftheCourt_WEB.pdf. As read on 2026-12-20 the file has 86 pages, and its cover says "ADOPTED FEBRUARY 17, 2026" and "EFFECTIVE MARCH 16, 2026". The library''s PDF reader cannot take this file as it stands. The reader reads a file with two libraries and takes it only when both give the same text: here they differ on 4 of the 86 pages (43, 49, 73 and 77). The file holds more than the rules: a cover, a page with the Court''s address and telephone numbers, a table of contents on pages 3 and 4, and an "INDEX TO RULES" on pages 67 to 86, with the rules on pages 5 to 66. And 402 of its 3,270 lines end in a letter and a hyphen, more than one in fifty, so words are broken at the ends of lines.'
 documents: []
