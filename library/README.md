@@ -218,8 +218,9 @@ A court sits under the place or government it is named for: `us/courts/wawd`,
 
 To find the courts for a place, read `courts_serving` in its entry in
 `index/jurisdictions.json`. The list goes one court system at a time, nearest system first,
-and from the lowest court to the highest. Each item is `{"court", "via"}`, where `via` is the
-part of the court's territory that covers the place. A court that sits in divisions also has
+and from the lowest court to the highest. Of two courts of one kind, the court of the nearest
+territory comes first: a city's own court before the county's. Each item is
+`{"court", "via"}`, where `via` is the part of the court's territory that covers the place. A court that sits in divisions also has
 `divisions`: the divisions that serve the place. An empty `divisions` list means the court
 serves the place and the library cannot say through which division, so read the court record.
 `courts_within` lists courts that serve only a part of the jurisdiction (a county's trial

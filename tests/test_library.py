@@ -1,7 +1,7 @@
 """The tree model: IDs, anchors, references, relations."""
 
 import pytest
-from helpers import build_tree
+from helpers import build_tree, court, jur
 
 from lib.library import (
     all_courts,
@@ -143,6 +143,23 @@ def test_courts_serving_goes_system_by_system_lowest_first(tmp_path):
         TRIAL, "xx/north/courts/appeals", "xx/courts/supreme-court",
     ]
     assert courts_serving("xx/north/alpha-city", tree)[1]["divisions"] == ["First Division"]
+
+
+def test_a_places_own_court_comes_before_another_court_of_the_same_kind(tmp_path):
+    """A city court and the county's court can be of one kind. The city's own court is listed
+    first for the city, whatever the two IDs are."""
+    lib = build_tree(tmp_path)
+    kind = load_tree(lib)["xx/north/alpha-county"].courts[0].meta["kind"]
+    own = "xx/north/zeta-city/courts/city-court"
+    jur(lib, "xx/north/zeta-city", "municipality", name="Zeta City", within=["xx/north/alpha-county"])
+    court(lib, own, "xx/north", kind, ["xx/north/zeta-city"])
+    tree = load_tree(lib)
+    assert TRIAL < own  # the order of the IDs alone would put the county's court first
+    assert courts_serving("xx/north/zeta-city", tree)[:2] == [
+        {"court": own, "via": "xx/north/zeta-city"},
+        {"court": TRIAL, "via": "xx/north/alpha-county"},
+    ]
+    assert [e["court"] for e in courts_serving("xx/north/alpha-county", tree)][0] == TRIAL
 
 
 def test_court_with_divisions_but_no_matching_division_says_so(tmp_path):

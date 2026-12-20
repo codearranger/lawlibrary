@@ -319,7 +319,8 @@ def court_relations(tree: dict[str, Jurisdiction]) -> tuple[dict[str, list[dict]
     only a part of it (a county's trial courts, seen from the state).
 
     Both are ordered one court system at a time, nearest system first, and from the lowest
-    court to the highest within a system.
+    court to the highest within a system. Among the courts of one kind that serve a place, the
+    court of the nearest territory comes first: a city's own court before the county's.
     """
     chains = {jid: [e["id"] for e in applicable(jid, tree)] for jid in tree}
     courts = all_courts(tree)
@@ -331,12 +332,13 @@ def court_relations(tree: dict[str, Jurisdiction]) -> tuple[dict[str, list[dict]
             for t in d.get("territory") or []:
                 by_territory.setdefault(t, []).append((cid, d.get("name")))
 
-    def rank(cid: str, layers: list[str]) -> tuple[int, int, str]:
+    def rank(cid: str, layers: list[str], via: str | None = None) -> tuple[int, int, int, str]:
         meta = courts[cid].meta
         system, kind = meta.get("system"), meta.get("kind")
         return (
             layers.index(system) if system in layers else len(layers),
             COURT_KIND_ORDER.index(kind) if kind in COURT_KIND_ORDER else len(COURT_KIND_ORDER),
+            layers.index(via) if via in layers else len(layers),
             cid,
         )
 
@@ -351,7 +353,7 @@ def court_relations(tree: dict[str, Jurisdiction]) -> tuple[dict[str, list[dict]
         for cid, entry in found.items():
             if courts[cid].meta.get("divisions"):
                 entry.setdefault("divisions", [])
-        serving[jid] = [found[cid] for cid in sorted(found, key=lambda c: rank(c, layers))]
+        serving[jid] = [found[cid] for cid in sorted(found, key=lambda c: rank(c, layers, found[c]["via"]))]
 
     part: dict[str, set[str]] = {jid: set() for jid in tree}
     for cid, court in courts.items():
