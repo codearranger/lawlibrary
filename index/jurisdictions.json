@@ -315,6 +315,10 @@
           "via": "us/wa"
         },
         {
+          "court": "us/courts/wawd",
+          "via": "us/wa/pierce-county"
+        },
+        {
           "court": "us/courts/ca9",
           "via": "us/wa"
         },

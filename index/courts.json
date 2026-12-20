@@ -67,7 +67,8 @@
       "system": "us",
       "kind": "trial-general",
       "territory": [
-        "us/wa/king-county"
+        "us/wa/king-county",
+        "us/wa/pierce-county"
       ],
       "territory_complete": false,
       "divisions": [],
