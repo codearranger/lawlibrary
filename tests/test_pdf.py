@@ -74,6 +74,22 @@ def test_a_rule_through_text_is_struck_text_and_a_rule_under_it_is_underlined():
     assert read.disagreements == []  # the second reading holds the same words: a rule is not text
 
 
+def test_a_line_says_how_much_of_it_is_italic_raised_and_coloured():
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "See"),
+        ("text", 93, 700, "State v. Roe,", {"face": "F3"}),
+        ("text", 158, 704, "1", {"size": 7}),
+        ("text", 166, 700, "a red word.", {"colour": (1, 0, 0)}),
+        ("text", 72, 686, "A plain line."),
+    ]))
+    first, second = read.lines
+    assert first.text == "See State v. Roe, 1 a red word."
+    # Counts, so that a reader can see which words a mark lies on. The line as a whole is not italic.
+    assert (first.slanted, first.raised, first.coloured, first.italic) == (9, 1, 9, False)
+    assert (second.slanted, second.raised, second.coloured) == (0, 0, 0)
+    assert read.census == {"coloured": 9, "italic": 9, "raised": 1}
+
+
 def test_a_strike_can_end_inside_a_word():
     # The source strikes the s of "receiverships" and the word after it.
     read = pdf.read_pdf(make_pdf([("text", 72, 700, "receiverships and matters"), ("rule", 132.5, 703.5, 160)]))

@@ -1173,6 +1173,20 @@ def test_the_probe_reads_a_pdf_the_way_a_puller_will(web, tmp_path, monkeypatch,
     assert "twice     the second copy is the same file, byte for byte" in out
 
 
+def test_the_probe_shows_which_lines_of_a_pdf_carry_marks(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(RULE_PDF)
+    assert probe.main(["--marks", URL + ".pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "marks     1 of 4 lines hold struck, underlined, coloured, italic or raised type" in out
+    assert "p1  45 glyphs s45  u0   c0   i0   r0   | ~~(b) An appeal lies to the district court in every case.~~" in out
+    # A file without such marks says so in one line.
+    web[URL + "-plain.pdf"] = make_pdf(RULE_PDF[:3])
+    assert probe.main(["--marks", URL + "-plain.pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "marks     0 of 3 lines hold struck, underlined, coloured, italic or raised type" in out and " glyphs s" not in out
+
+
 LINKED_PDF = [
     ("text", 72, 700, "Set the hearing on the scheduling page, then file."),
     ("link", 182, 697, 267, 710, "https://www.example.gov/hearings"),  # over "scheduling page,"

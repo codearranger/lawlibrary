@@ -498,8 +498,11 @@ is. The puller groups them into paragraphs with `pdf_paragraphs()`: a line set i
 margin, a larger gap, a change of size, or room left at the end of the line above
 (`pdf_room_left()`) can each begin one. It joins each with `pdf_join()`, passes the file's bytes
 as `fragments` and the second reading as `verify_text`, and says with `expect_edges()` how
-the text begins and ends. `python3 tools/probe.py --lines <url>` shows the lines and the
-marks before a puller is written.
+the text begins and ends. `python3 tools/probe.py --lines <url>` shows the lines before a
+puller is written, and `--marks` shows which of them carry struck, underlined, coloured,
+italic or raised type. One puller can read pages and PDFs: it then declares the tags of its
+pages in `HANDLED` and the marks of its files in `PDF_HANDLED`, as
+`pullers/us/wa/king-county/courts/superior-court/local_rules.py` does.
 
 What cannot be pulled yet is recorded as a stub, or as a `partial` corpus whose
 `coverage_notes` name what is linked and not reproduced: a scanned PDF, an encrypted PDF, a

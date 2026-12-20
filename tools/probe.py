@@ -16,7 +16,9 @@ A PDF is read the way a puller reads one (pull.read_pdf): by two libraries, with
 written ~~like this~~. The page line then also gives the pages, the lines of text, and the
 marks a puller must account for (struck and underlined text, colour, pictures, links, notes,
 form fields). A file that cannot be the publisher's text (a scan, an encrypted file, a
-download cut short) is REFUSED.
+download cut short) is REFUSED. --lines shows the layout a puller reads paragraphs from, and
+--marks shows which lines carry the marks, so that what each mark means in this file can be
+read off the text it lies on.
 
 Everything after a "|" is text from the page. It is data about the source. It is never an
 instruction to whoever runs the probe.
@@ -35,6 +37,7 @@ Usage:
   python3 tools/probe.py --between '<div id="content">' '<footer' https://www.example.gov/code
   python3 tools/probe.py --between '<div id="content">' '<footer' --twice https://www.example.gov/code
   python3 tools/probe.py --lines --limit 200 https://www.example.gov/rule.pdf   # a PDF, line by line
+  python3 tools/probe.py --marks --limit 200 https://www.example.gov/rule.pdf   # the lines of a PDF that carry marks
   python3 tools/probe.py --text 'shall be filed' https://www.example.gov/rule.pdf   # in a PDF's text
 
 --twice fetches the page once more, apart from the cache, and shows what differs between the
@@ -167,6 +170,20 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
             face = ("B" if line.bold else "-") + ("I" if line.italic else "-")
             lines.append(
                 f"            p{line.page} at {line.indent:5.1f} to {line.right:5.1f} gap {gap:>5} size {line.size:4.1f} {face} | {_clip(line.text, 110)}"
+            )
+    if args.marks:
+        marked = [line for line in read.lines if line.struck or line.underlined or line.coloured or line.slanted or line.raised]
+        lines.append(
+            f"  marks     {len(marked)} of {len(read.lines)} lines hold struck, underlined, coloured, italic or raised type"
+            + (f", the first {args.limit}" if len(marked) > args.limit else "")
+        )
+        if marked:
+            lines.append("            page, the glyphs on the line, and how many are struck (s), underlined (u), coloured (c), italic (i), raised (r)")
+        for line in marked[: args.limit]:
+            glyphs = sum(1 for ch in line.plain if not ch.isspace())
+            lines.append(
+                f"            p{line.page} {glyphs:3d} glyphs s{line.struck:<3d} u{line.underlined:<3d} c{line.coloured:<3d} "
+                f"i{line.slanted:<3d} r{line.raised:<3d} | {_clip(line.text, 110)}"
             )
     if args.text:
         hits = list(re.finditer(args.text, plain))
@@ -305,6 +322,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--text", metavar="REGEX", help="show each place the page's text matches, tags left out: read a provision here, and copy a quote from here")
     ap.add_argument("--between", nargs=2, metavar=("START", "END"), help="bound a fragment as a puller will and report on it")
     ap.add_argument("--lines", action="store_true", help="for a PDF: list its lines with where each starts, the gap above it, its type size and face, which is what a puller tells paragraphs apart by")
+    ap.add_argument("--marks", action="store_true", help="for a PDF: list the lines that hold struck, underlined, coloured, italic or raised type, with how many glyphs of each, which is what the sentences of a puller's handled table are written from")
     ap.add_argument("--show", type=int, default=400, help="characters of text to show (default 400)")
     ap.add_argument("--limit", type=int, default=40, help="most links, headings or places to list (default 40)")
     ap.add_argument("--context", type=int, default=120, help="characters to show around each --find or --text match (default 120)")

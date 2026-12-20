@@ -99,6 +99,8 @@ class Line:
     struck: int = 0  # glyphs a rule is drawn through
     underlined: int = 0  # glyphs a rule is drawn under
     coloured: int = 0  # glyphs in a colour other than black or a tone near it
+    slanted: int = 0  # letters in an italic face
+    raised: int = 0  # glyphs set smaller than the line's type and above its base line
     words: str | None = None  # the glyphs alone, as the reader found them; None on a line made by hand
     first: float = 0.0  # how wide the first word is, in points
 
@@ -351,6 +353,8 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
             struck=sum(1 for _, _, struck, _ in chars if struck),
             underlined=sum(1 for _, _, _, under in chars if under),
             coloured=sum(1 for c, *_ in chars if not _black(getattr(getattr(c, "graphicstate", None), "ncolor", None))),
+            slanted=italic,
+            raised=sum(1 for c, *_ in chars if c.size < 0.85 * size and c.y0 > base + 0.15 * size),
         )
         bottom = min(c.y0 for c, *_ in chars)
         if above is not None:
@@ -359,8 +363,8 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
         census["struck"] += line.struck
         census["underlined"] += line.underlined
         census["coloured"] += line.coloured
-        census["italic"] += italic
-        census["raised"] += sum(1 for c, *_ in chars if c.size < 0.85 * size and c.y0 > base + 0.15 * size)
+        census["italic"] += line.slanted
+        census["raised"] += line.raised
         lines.append(line)
     census["rule"] += sum(1 for n, rule in enumerate(rules) if n not in used and rule.width >= 12.0)
     return lines
