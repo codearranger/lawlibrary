@@ -210,20 +210,20 @@
       "title": "Local Rules of the United States District Court for the Western District of Washington",
       "type": "court-rule",
       "authority": "United States District Court for the Western District of Washington",
-      "status": "stub",
-      "text_status": null,
+      "status": "partial",
+      "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": null,
+      "source_updated": "2014-03-17",
+      "retrieved": "2026-12-20",
       "source_urls": [
         "https://www.wawd.uscourts.gov/local-rules-and-orders"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 1,
+      "units": 26,
+      "bytes": 33711,
       "path": "library/us/courts/wawd/corpora/local-rules",
       "record": "library/us/courts/wawd/corpora/local-rules/corpus.yaml",
       "catalog": "index/catalog/us.json"

@@ -77,7 +77,7 @@
       "rules": [
         {
           "ref": "us/courts/wawd/corpora/local-rules",
-          "status": "stub"
+          "status": "partial"
         },
         {
           "ref": "us/corpora/frcp",

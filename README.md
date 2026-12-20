@@ -64,7 +64,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/corpora/fre` | Federal Rules of Evidence | stub | 0 |
 | `us/courts/ca9/corpora/circuit-rules` | Ninth Circuit Rules | stub | 0 |
 | `us/courts/scotus/corpora/rules` | Rules of the Supreme Court of the United States | stub | 0 |
-| `us/courts/wawd/corpora/local-rules` | Local Rules of the United States District Court for the Western District of Washington | stub | 0 |
+| `us/courts/wawd/corpora/local-rules` | Local Rules of the United States District Court for the Western District of Washington | partial | 26 |
 | `us/wa/corpora/constitution` | Constitution of the State of Washington | complete | 277 |
 | `us/wa/corpora/court-rules` | Washington State Court Rules | stub | 0 |
 | `us/wa/king-county/corpora/charter` | King County Charter | complete | 118 |
