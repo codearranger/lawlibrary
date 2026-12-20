@@ -692,6 +692,20 @@ def test_the_probe_reports_what_a_puller_will_get(web, tmp_path, monkeypatch, ca
     assert web.fetched == [ROBOTS, URL]
 
 
+def test_the_probe_warns_about_a_page_too_short_to_be_a_source(web, tmp_path, monkeypatch, capsys):
+    """A firewall can answer with status 200 and a page that only says the request was rejected."""
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[ROBOTS] = "User-agent: *\nAllow: /\n"
+    web[URL] = "<html><head><title>Request Rejected</title></head><body>The requested URL was rejected.</body></html>"
+    assert probe.main([URL]) == 0
+    out = capsys.readouterr().out
+    assert "verdict   OPEN" in out and "title | Request Rejected" in out
+    assert "WARNING: the page holds only" in out and "treat the address as REFUSED" in out
+    web[URL] = PAGE
+    assert probe.main([URL, "--fresh"]) == 0
+    assert "the page holds only" not in capsys.readouterr().out
+
+
 def test_the_probe_fetches_no_page_a_puller_may_not_fetch(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
     web[ROBOTS] = "User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n"

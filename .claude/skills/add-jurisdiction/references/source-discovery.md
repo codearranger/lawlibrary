@@ -58,6 +58,9 @@ python3 tools/probe.py --text 'Superior Court' --context 300 https://kingcounty.
 
 1. **Read the verdict.** `OPEN` means the page was read. `REFUSED` means it was not: see "When
    a site refuses" below.
+   A `WARNING` that the page holds only a few characters of text means the site may have
+   answered with a rejection or an error page: read the `text` line, and treat a rejection as
+   a refusal.
 2. **Read enough to confirm three things**: who publishes it, which jurisdiction or court it
    covers, and what kind of law it holds. The title, the headings and a search with `--text`
    show them.

@@ -65,6 +65,10 @@ def kind_of(text: str) -> str:
     return "other"
 
 
+# Under this many characters of text, a page is more often a rejection or an error than a source.
+THIN = 400
+
+
 def rules_lines(url: str) -> tuple[list[str], str | None]:
     """What robots.txt says about a URL, as lines to print, and the reason for a refusal."""
     said = pull.reader_rules(url)
@@ -96,6 +100,12 @@ def page_lines(source: pull.Source, args: argparse.Namespace) -> list[str]:
         lines.append(
             f"            WARNING: {len(plain):,} characters of text and {scripts} scripts. The text may be built by script, "
             "which a puller cannot read: check that the law text itself is in --find."
+        )
+    if kind == "html" and len(plain) < THIN:
+        lines.append(
+            f"            WARNING: the page holds only {len(plain):,} characters of text. A site can answer a reader it turns "
+            "away with a short page and status 200: a rejection, an error, a challenge. Read the text below. If it is "
+            "one of those, treat the address as REFUSED."
         )
     lines.append(f"  text      | {_clip(plain, args.show)}")
 

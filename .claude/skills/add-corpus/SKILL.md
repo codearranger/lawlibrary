@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.4.0
+version: 0.4.1
 ---
 
 # Add a Corpus
@@ -92,6 +92,7 @@ Read the `verdict` and `page` lines before anything else:
 | `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
 | `page      pdf` | The text is a PDF, which the helpers cannot read yet | "When the source cannot be read" |
 | `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, "When the source cannot be read". |
+| `WARNING: the page holds only ... characters of text` | The site may have answered with a rejection or an error page and status 200 | Read the `text` line. A rejection is a refusal: "When the source cannot be read". A wrong address is corrected. |
 
 Then find out, with these:
 
