@@ -377,6 +377,31 @@
       "path": "library/us/wa/seattle/corpora/charter",
       "record": "library/us/wa/seattle/corpora/charter/corpus.yaml",
       "catalog": "index/catalog/us/wa/seattle.json"
+    },
+    {
+      "id": "us/wa/seattle/corpora/municipal-code",
+      "jurisdiction": "us/wa/seattle",
+      "court": null,
+      "title": "Seattle Municipal Code",
+      "type": "code",
+      "authority": "City of Seattle",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://library.municode.com/wa/seattle/codes/municipal_code"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/wa/seattle/corpora/municipal-code",
+      "record": "library/us/wa/seattle/corpora/municipal-code/corpus.yaml",
+      "catalog": "index/catalog/us/wa/seattle.json"
     }
   ]
 }

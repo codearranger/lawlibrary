@@ -1,0 +1,16 @@
+id: us/wa/seattle/corpora/municipal-code
+title: Seattle Municipal Code
+jurisdiction: us/wa/seattle
+type: code
+authority: City of Seattle
+description: The Seattle Municipal Code, which the City Clerk describes as "a classified compilation of the general and permanent ordinances of the City of Seattle".
+source_urls:
+- https://library.municode.com/wa/seattle/codes/municipal_code
+license:
+  status: unknown
+  basis: unknown
+  needs_review: true
+  notes: 'No text was fetched. On 2026-12-20 the probe refused https://library.municode.com/wa/seattle/codes/municipal_code: "robots.txt on library.municode.com reserves a use of its pages (Content-Signal: ai-train=no)". It printed the site''s content signals as "ai-train=no, search=yes, use=reference" and the AI readers the site turns away as ClaudeBot, Claude-Web, anthropic-ai, GPTBot, Google-Extended, Applebot-Extended, Amazonbot, Bytespider, CCBot, meta-externalagent and cohere-ai. The City Clerk''s page (https://www.seattle.gov/city-clerk/legislation-and-research/seattle-municipal-code-and-city-charter, read on 2026-12-20) says: "Browse and search the current SMC online at Municode Corporation, our codifier." No terms page was read, because that site is refused. A person decides whether the text may be held and how.'
+status: stub
+coverage_notes: 'Holds no text. It would hold the Seattle Municipal Code, which the City Clerk''s page links at the codifier''s site. On 2026-12-20 the probe refused that address: robots.txt on library.municode.com reserves a use of its pages (Content-Signal: ai-train=no) and turns away named AI readers. Nothing was fetched and no puller was written. A person decides whether the text may be held and how.'
+documents: []

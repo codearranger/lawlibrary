@@ -306,7 +306,8 @@
         "en"
       ],
       "corpora": [
-        "us/wa/seattle/corpora/charter"
+        "us/wa/seattle/corpora/charter",
+        "us/wa/seattle/corpora/municipal-code"
       ],
       "courts": [],
       "courts_serving": [
