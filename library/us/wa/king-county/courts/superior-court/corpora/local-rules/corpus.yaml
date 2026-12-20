@@ -1,0 +1,42 @@
+id: us/wa/king-county/courts/superior-court/corpora/local-rules
+title: King County Superior Court Local Rules
+jurisdiction: us/wa/king-county
+court: us/wa/king-county/courts/superior-court
+type: court-rule
+authority: Judges of the King County Superior Court
+description: 'The court''s own rules of practice, which add to the statewide Washington court rules: general (LGR), civil (LCR), civil arbitration (LCAR), guardian ad litem (LGALR), criminal (LCrR), mental proceedings (LMPR), juvenile court (LJuCR), appeals from courts of limited jurisdiction (LRALJ), and family law (LFLR).'
+source_urls:
+- https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: Court rules adopted by the judges of the court and published by the Superior Court Clerk.
+text_status: consolidated
+source_updated: '2026-09-01'
+currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026." Emergency changes adopted under GR 7 to LCR 40, LCR 40.1, LJuCR 3.4 are held in emergency-changes.md, from the files those rules'' pages link to. The rule-set documents give each rule as its own page has it. LCR 40: the one passage of 12 letters or more that the changes strike out stood, letter for letter, in the rule''s page as retrieved, so the page still gives text that the changes take out. LCR 40.1: 2 of the 3 passages of 12 letters or more that the changes strike out stood, letter for letter, in the rule''s page as retrieved, so the page still gives text that the changes take out. LJuCR 3.4: the one passage of 12 letters or more that the changes strike out stood, letter for letter, in the rule''s page as retrieved, so the page still gives text that the changes take out.'
+retrieved: '2026-12-20'
+puller: pullers/us/wa/king-county/courts/superior-court/local_rules.py
+status: complete
+coverage_notes: 'All 9 rule sets on the index page, 170 rules, one document per set, from the rule pages. The emergency changes to LCR 40, LCR 40.1, LJuCR 3.4, one unit for each, from the PDF files those rules'' pages link to (emergency-changes.md). Paragraph breaks in that document are read from the layout of the files, which hold lines and not paragraphs. Not reproduced: the page of rescinded Local Zero Rules, proposed rules out for comment, the administrative orders listed on the index page, and the yearly PDF compilations.'
+unit_heading: ^L[A-Za-z]+ \d+(\.\d+)*(\([a-z0-9]+\))?\. .+$
+markup:
+  a: Kept as a Markdown link. A link to another rule in this corpus points at that rule's heading here, and a link to an emergency-change file at the unit of emergency-changes.md that holds the file; any other link keeps the source's address.
+  coloured: In an emergency-change file, struck text and the underlined text a change puts in are printed in red, a web address in blue-green and the closing line of underscores in gray. Colour is not kept.
+  em: Italic type sets off subsection captions and signals such as See. Kept as plain text.
+  i: Italic type, used like em. Kept as plain text.
+  image: A logo at the head of an emergency-change file. Not text, and left out.
+  link: In an emergency-change file, kept as a Markdown link on the words the file lays the link over, with the address the file gives.
+  struck: In an emergency-change file, text with a line through it is text the change takes out. Kept, and written ~~like this~~.
+  table: Each table row is one paragraph, cells separated by ' | '.
+  underlined: 'In an emergency-change file, underlining marks text the change puts in, and also a web address and the line of underscores that closes a file. The file for LJuCR 3.4 underlined nothing on 2026-12-20. Kept as plain text: added text carries no mark here.'
+documents:
+- lgr.md
+- lcr.md
+- lcar.md
+- lgalr.md
+- lcrr.md
+- lmpr.md
+- ljucr.md
+- lralj.md
+- lflr.md
+- emergency-changes.md

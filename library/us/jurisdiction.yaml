@@ -1,0 +1,77 @@
+id: us
+name: United States
+official_name: United States of America
+description: >-
+  Federal law of the United States. States, the District of Columbia, territories and tribal
+  nations are children of this layer. Federal courts are under courts/.
+level: country
+parent: int
+iso_code: US
+ocd_id: ocd-division/country:us
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: lawmaking
+    text: >-
+      Legislative powers are vested in Congress, the executive power in the President, and the
+      judicial power in one Supreme Court and in such inferior courts as Congress establishes.
+    sources:
+      - us/corpora/constitution/constitution#article-i-section-1
+      - us/corpora/constitution/constitution#article-ii-section-1
+      - us/corpora/constitution/constitution#article-iii-section-1
+    verified: 2026-12-19
+  - topic: hierarchy
+    text: >-
+      The Constitution, the laws of the United States made in pursuance of it, and treaties made
+      under the authority of the United States are "the supreme Law of the Land", and the judges
+      in every state are bound by them whatever the constitution or laws of a state provide.
+    sources:
+      - us/corpora/constitution/constitution#article-vi
+    verified: 2026-12-19
+  - topic: hierarchy
+    text: >-
+      Powers not delegated to the United States by the Constitution, nor prohibited by it to the
+      states, are reserved to the states or to the people.
+    sources:
+      - us/corpora/constitution/amendments#amendment-x
+    verified: 2026-12-19
+official_sources:
+  - name: Constitution of the United States (National Archives)
+    url: https://www.archives.gov/founding-docs/constitution
+    kind: constitution
+  - name: United States Code (Office of the Law Revision Counsel)
+    url: https://uscode.house.gov/
+    kind: legislation
+    notes: USLM XML bulk downloads by release point.
+  - name: Electronic Code of Federal Regulations
+    url: https://www.ecfr.gov/
+    kind: regulations
+  - name: Federal Register
+    url: https://www.federalregister.gov/
+    kind: gazette
+  - name: GovInfo (U.S. Government Publishing Office)
+    url: https://www.govinfo.gov/
+    kind: portal
+  - name: Federal rules of practice and procedure (U.S. Courts)
+    url: https://www.uscourts.gov/forms-rules/current-rules-practice-procedure
+    kind: court-rules
+case_law_sources:
+  - name: Supreme Court of the United States opinions
+    url: https://www.supremecourt.gov/opinions/opinions.aspx
+  - name: CourtListener (Free Law Project)
+    url: https://www.courtlistener.com/
+    notes: Opinions and dockets from federal and state courts. Retrieve a case before citing it.
+children_planned:
+  - id: us/or
+    name: Oregon
+    level: state
+  - id: us/ca
+    name: California
+    level: state
+  - id: us/ny
+    name: New York
+    level: state
+  - id: us/tx
+    name: Texas
+    level: state
+    notes: And the remaining states, the District of Columbia, territories, and tribal nations.

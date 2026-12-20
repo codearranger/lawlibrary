@@ -1,0 +1,15 @@
+id: us/corpora/frap
+title: Federal Rules of Appellate Procedure
+jurisdiction: us
+type: court-rule
+authority: Supreme Court of the United States, under 28 U.S.C. 2072
+description: Procedure in the United States courts of appeals.
+source_urls:
+- https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-appellate-procedure
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: 'Holds no text yet. The Administrative Office of the U.S. Courts links the rules from its page as a PDF, "Federal Rules of Appellate Procedure Pamphlet, Dec. 1, 2025": https://www.uscourts.gov/sites/default/files/document/federal-rules-of-appellate-procedure.pdf. As read on 2026-12-20 the page says "The Appellate Rules and accompanying forms were last amended in 2026.", points to "House Document 119-147 for the text of the amended rules and forms with committee notes effective December 1, 2026", and says "An updated PDF pamphlet that includes the newly effective rules and forms will be posted on this page when it becomes available from the U.S. Government Publishing Office." The file it links has 80 pages, and its cover shows the words "WITH FORMS" and "DECEMBER 1, 2025": by the page''s own words this file does not include those amendments. The library''s PDF reader cannot take this file. The file does not say which letter each of its glyphs is. For 88,406 glyphs, on 77 of the 80 pages, it gives no character, and the characters it gives for the others are not the letters the page shows: where page 21 shows "the time", the file gives "9?5" and "9125". So the words can be read from the page and not from the file. Ten of the last eleven pages (70 to 77, 79 and 80) carry a picture, where the forms are: on page 70 the heading "Form 4. Affidavit Accompanying Motion for Permission to Appeal In Forma Pauperis" is set in type and the form under it is a picture, and page 76 is one picture of a whole page. No puller has been written for it yet.'
+documents: []

@@ -1,0 +1,15 @@
+id: us/wa/corpora/court-rules
+title: Washington State Court Rules
+jurisdiction: us/wa
+type: court-rule
+authority: Washington Supreme Court
+description: 'The statewide rules of court: general application, appeal, superior court, and courts of limited jurisdiction.'
+source_urls:
+- https://www.courts.wa.gov/court_rules/
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: Court rules adopted by the Washington Supreme Court.
+status: stub
+coverage_notes: 'Holds no text yet. The corpus will hold the statewide rules of court: general application, appeal, superior court, and courts of limited jurisdiction. On 2026-12-20 the library''s reader asked for https://www.courts.wa.gov/court_rules/ and the site answered with a redirect to https://www.courts.wa.gov/error.html, as it had on 2026-12-19. The site''s robots.txt allows the reader, and why the site answers it with an error page is not known. On the same day the site did give the reader one file of the rules, at an address that the record of the Washington Court of Appeals cites as a source: https://www.courts.wa.gov/court_rules/pdf/RAP/APP_RAP_04_01_00.pdf is a PDF of one page that holds RAP 4.1, and the two libraries of the library''s PDF reader give the same text for it. No list of the rules has been read, so which files make up the rules is not recorded here. No puller has been written for it yet.'
+documents: []

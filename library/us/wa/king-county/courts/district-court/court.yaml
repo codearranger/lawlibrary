@@ -1,0 +1,78 @@
+id: us/wa/king-county/courts/district-court
+name: King County District Court
+description: Washington's court of limited jurisdiction for King County.
+jurisdiction: us/wa/king-county
+system: us/wa
+kind: trial-limited
+territory:
+- us/wa/king-county
+territory_complete: true
+appeals_to:
+- court: us/wa/king-county/courts/superior-court
+  route: >-
+    Appeal to the superior court of the county, under the Rules for Appeal of Decisions of Courts
+    of Limited Jurisdiction (RALJ) (Wash. Const. art. IV, sec. 6; RCW 2.08.020).
+rules:
+- ref: us/wa/king-county/courts/district-court/corpora/local-rules
+  scope: The court's own rules, which add to the statewide rules.
+- ref: us/wa/corpora/court-rules
+  scope: Statewide rules for courts of limited jurisdiction (CRLJ, CrRLJ, IRLJ, ARLJ, RALJ) and the rules of general application (GR, ER).
+official_sources:
+- name: King County District Court
+  url: https://kingcounty.gov/en/court/district-court
+  kind: site
+- name: Local rules
+  url: https://kingcounty.gov/en/court/district-court/about-king-county/about-district-court/local-rules
+  kind: rules
+- name: e-Filing / Case Access Portal
+  url: https://kcdc-efiling.kingcounty.gov/ecourt/
+  kind: efiling
+- name: Forms and resources library
+  url: https://kingcounty.gov/en/court/district-court/courts-jails-legal-system/forms
+  kind: forms
+- name: Fees
+  url: https://kingcounty.gov/en/court/district-court/courts-jails-legal-system/court-calendars-locations-operations/fees
+  kind: fees
+- name: Calendars
+  url: https://kingcounty.gov/en/court/district-court/courts-jails-legal-system/court-calendars-locations-operations/calendars
+  kind: calendar
+- name: Locations and email addresses
+  url: https://kingcounty.gov/en/court/district-court/courts-jails-legal-system/court-calendars-locations-operations/locations
+  kind: directory
+authority:
+- supports: [system, kind]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-1
+  - us/wa/corpora/constitution/constitution#article-iv-section-10
+  - us/wa/corpora/constitution/constitution#article-iv-section-12
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=3.30.015
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=3.30.030
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.020
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+  note: >-
+    Article IV, section 1 vests judicial power in justices of the peace and in such inferior
+    courts as the legislature provides. RCW 3.30.015 and 3.30.030 call the justice courts
+    district courts. RCW 3.66.020 limits civil jurisdiction to claims of no more than one hundred
+    thousand dollars for each claimant, and RCW 3.66.060 gives criminal jurisdiction over
+    misdemeanors and gross misdemeanors.
+- supports: [territory]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=3.34.010
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=3.66.060
+  note: >-
+    District judges are elected in each county (RCW 3.34.010), and criminal jurisdiction reaches
+    misdemeanors and gross misdemeanors committed in the county (RCW 3.66.060).
+- supports: [appeals_to]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-6
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.08.020
+- supports: [rules]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.04.190
+  - https://www.courts.wa.gov/court_rules/pdf/CRLJ/CLJ_CRLJ_83_00_00.pdf
+  - https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_07_00_00.pdf
+  note: >-
+    RCW 2.04.190: statewide rules are prescribed by the supreme court. CRLJ 83: each court of
+    limited jurisdiction may make local rules not inconsistent with the statewide rules. GR 7:
+    how local rules are adopted, filed and take effect.
+verified: '2026-12-19'

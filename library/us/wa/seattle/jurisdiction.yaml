@@ -1,0 +1,70 @@
+id: us/wa/seattle
+name: Seattle
+description: >-
+  Law of the City of Seattle, Washington. Seattle sits under the state, not under King County:
+  the county it lies in is named in within.
+level: municipality
+kind: first-class charter city
+parent: us/wa
+within:
+- us/wa/king-county
+legal_system: common-law
+languages:
+- en
+notes:
+  - topic: overview
+    text: >-
+      The City Clerk says that Seattle "is designated as a first-class Charter City under RCW
+      35.01.010". That section defines a first-class city as a city with a population of ten
+      thousand or more at the time of its organization or reorganization that has a charter
+      adopted under Article XI, section 10 of the state constitution.
+    sources:
+      - https://www.seattle.gov/city-clerk/agendas-and-legislative-resources/seattles-form-of-government
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=35.01.010
+    verified: 2026-12-20
+  - topic: hierarchy
+    text: >-
+      The state constitution lets a city of ten thousand or more inhabitants frame a charter for
+      its own government, "consistent with and subject to the Constitution and laws of this
+      state". It also says that all city charters framed or adopted under its authority "shall
+      be subject to and controlled by general laws".
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-10
+    verified: 2026-12-20
+  - topic: placement
+    text: >-
+      King County lists Seattle on its page "King County cities, towns and unincorporated
+      areas". That list is what the within relation rests on.
+    sources:
+      - https://kingcounty.gov/en/dept/dph/about-king-county/about-public-health/jurisdictions/king-county-cities-towns
+    verified: 2026-12-20
+official_sources:
+  - name: Seattle Municipal Code & City Charter (City Clerk)
+    url: https://www.seattle.gov/city-clerk/legislation-and-research/seattle-municipal-code-and-city-charter
+    kind: portal
+    notes: >-
+      The City Clerk's page. It says the City Charter and the Seattle Municipal Code are published
+      online by Municode Corporation, the city's codifier, and links both. Read by the probe on
+      2026-12-20: OPEN.
+  - name: Seattle City Charter (Municode)
+    url: https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=THCHSE
+    kind: charter
+    notes: >-
+      Linked from the City Clerk's page. The probe refused this address on 2026-12-20: robots.txt
+      on library.municode.com reserves a use of its pages (Content-Signal: ai-train=no) and turns
+      away named AI readers. Nothing on that site was read. Recorded so that a person can follow
+      it. No statement cites it.
+  - name: Seattle Municipal Code (Municode)
+    url: https://library.municode.com/wa/seattle/codes/municipal_code
+    kind: code
+    notes: >-
+      Linked from the City Clerk's page. The probe refused this address on 2026-12-20 for the same
+      reason as the charter entry (Content-Signal: ai-train=no). Nothing on that site was read.
+      Recorded so that a person can follow it. No statement cites it.
+  - name: Seattle's Form of Government (City Clerk)
+    url: https://www.seattle.gov/city-clerk/agendas-and-legislative-resources/seattles-form-of-government
+    kind: other
+    notes: >-
+      The City Clerk's description of the city's class and form of government. Read by the probe
+      on 2026-12-20: OPEN. The overview note quotes it and names it as the City Clerk's words.
+case_law_sources: []

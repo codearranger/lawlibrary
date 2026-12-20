@@ -1,0 +1,15 @@
+id: us/corpora/frcrp
+title: Federal Rules of Criminal Procedure
+jurisdiction: us
+type: court-rule
+authority: Supreme Court of the United States, under 28 U.S.C. 2072
+description: Procedure in criminal proceedings in the United States district courts.
+source_urls:
+- https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-criminal-procedure
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: 'Holds no text yet. The Administrative Office of the U.S. Courts links the rules from its page as a PDF, "Federal Rules of Criminal Procedure Pamphlet, Dec. 1, 2025": https://www.uscourts.gov/sites/default/files/document/federal-rules-of-criminal-procedure.pdf. As read on 2026-12-20 the page says "The Criminal Rules were last amended in 2023." and "The Federal Rules of Criminal Procedure were not amended in 2026", and the file has 95 pages. Its cover is dated "DECEMBER 1, 2025" and says "Printed for the use of THE COMMITTEE ON THE JUDICIARY HOUSE OF REPRESENTATIVES". The library''s PDF reader cannot take this file as it stands. The reader reads a file with two libraries and takes it only when both give the same text: here they differ on 86 of the 95 pages. The file holds more than the rules: a cover, a title page, the members of the committee, a "FOREWORD", an "AUTHORITY FOR PROMULGATION OF RULES", a "HISTORICAL NOTE" and a "TABLE OF CONTENTS" come before the rules, which begin on page 20 and run to Rule 62 on the last page. 816 of its 4,764 lines end in a letter and a hyphen, more than one in fifty, so words are broken at the ends of lines. And the file calls three glyphs by wrong characters: on the title page it gives a quotation mark and an exclamation mark where the page shows two braces, and after the last rule it gives the letter Æ where the page shows a small ring. No puller has been written for it yet.'
+documents: []

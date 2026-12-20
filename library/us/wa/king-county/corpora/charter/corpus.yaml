@@ -1,0 +1,23 @@
+id: us/wa/king-county/corpora/charter
+title: King County Charter
+jurisdiction: us/wa/king-county
+type: charter
+authority: Voters of King County, as amended by charter amendments
+description: 'County charter: powers of the county, the legislative and executive branches, financial procedures, the personnel system, elections, the board of appeals, and general and transitory provisions.'
+source_urls:
+- https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: County charter text published by the King County Council clerk.
+text_status: consolidated
+source_updated: '2023-01-10'
+currency_note: 'The page header reads "UPDATED: January 10, 2023". The county''s code index lists the Charter as updated 1/10/2024. The file''s HTTP Last-Modified is 2024-01-11T00:04:18Z. source_updated records the page header; where the signals differ, treat the text as current only to the earliest of them and check the amendment table on the source page.'
+retrieved: '2026-12-19'
+puller: pullers/us/wa/king-county/charter.py
+status: complete
+coverage_notes: Preamble and Articles 1-9. The 1968 adoption resolution, the disposition table of former sections, the subject index, and the amendment table are not reproduced.
+unit_heading: ^Section \d{3}(\.\d{2})*\. .+$
+markup: {}
+documents:
+- charter.md

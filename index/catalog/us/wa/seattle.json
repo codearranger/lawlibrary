@@ -1,0 +1,88 @@
+{
+  "format_version": 2,
+  "jurisdiction": "us/wa/seattle",
+  "name": "Seattle",
+  "corpora": [
+    {
+      "id": "us/wa/seattle/corpora/charter",
+      "jurisdiction": "us/wa/seattle",
+      "court": null,
+      "title": "Seattle City Charter",
+      "type": "charter",
+      "authority": "Voters of the City of Seattle",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=THCHSE"
+      ],
+      "path": "library/us/wa/seattle/corpora/charter",
+      "record": "library/us/wa/seattle/corpora/charter/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/wa/seattle/corpora/municipal-code",
+      "jurisdiction": "us/wa/seattle",
+      "court": null,
+      "title": "Seattle Municipal Code",
+      "type": "code",
+      "authority": "City of Seattle",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://library.municode.com/wa/seattle/codes/municipal_code"
+      ],
+      "path": "library/us/wa/seattle/corpora/municipal-code",
+      "record": "library/us/wa/seattle/corpora/municipal-code/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/wa/seattle/courts/municipal-court/corpora/local-rules",
+      "jurisdiction": "us/wa/seattle",
+      "court": "us/wa/seattle/courts/municipal-court",
+      "title": "Seattle Municipal Court Local Rules",
+      "type": "court-rule",
+      "authority": "Judges of the Seattle Municipal Court",
+      "status": "complete",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://www.seattle.gov/courts/for-attorneys/local-court-rules"
+      ],
+      "path": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules",
+      "record": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/wa/seattle/courts/municipal-court/corpora/local-rules/local-rules",
+          "title": "Seattle Municipal Court Local Rules",
+          "citation": "Seattle Municipal Court Local Rules",
+          "path": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules/local-rules.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.seattle.gov/courts/for-attorneys/local-court-rules",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 0,
+          "units": 34,
+          "bytes": 69458
+        }
+      ]
+    }
+  ]
+}

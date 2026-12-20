@@ -1,0 +1,87 @@
+id: us/wa/king-county/courts/superior-court
+name: King County Superior Court
+description: Washington's trial court of general jurisdiction, sitting in King County. Its local rules are a corpus under this court.
+jurisdiction: us/wa/king-county
+system: us/wa
+kind: trial-general
+territory:
+- us/wa/king-county
+territory_complete: true
+appeals_to:
+- court: us/wa/courts/court-of-appeals
+  route: >-
+    Review by Division One, which takes trial court decisions from King County (RAP 4.1(b)(1)).
+    The Court of Appeals has exclusive appellate jurisdiction except in the cases RCW 2.06.030
+    lists.
+- court: us/wa/courts/supreme-court
+  route: Direct review in the cases RCW 2.06.030 excepts from the Court of Appeals' jurisdiction.
+rules:
+- ref: us/wa/king-county/courts/superior-court/corpora/local-rules
+  scope: The court's own rules, which add to the statewide rules.
+- ref: us/wa/corpora/court-rules
+  scope: Statewide rules for superior court (CR, CrR and the other superior court sets) and the rules of general application (GR, ER).
+official_sources:
+- name: King County Superior Court
+  url: https://kingcounty.gov/en/court/superior-court
+  kind: site
+- name: Superior Court Local Rules
+  url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules
+  kind: rules
+- name: E-filing with the Superior Court Clerk
+  url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/court-forms-document-filing/filing/e-filing
+  kind: efiling
+- name: Superior Court forms
+  url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/court-forms-document-filing/forms
+  kind: forms
+- name: Calendars and schedules
+  url: https://kingcounty.gov/en/court/superior-court/courts-jails-legal-system/court-calendars-locations-operations/superior-court-calendars-schedules
+  kind: calendar
+- name: Locations
+  url: https://kingcounty.gov/en/court/superior-court/courts-jails-legal-system/court-calendars-locations-operations/superior-court-locations
+  kind: directory
+- name: Superior Court Clerk's Office (Department of Judicial Administration)
+  url: https://kingcounty.gov/en/dept/dja
+  kind: other
+authority:
+- supports: [system, kind, territory]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-1
+  - us/wa/corpora/constitution/constitution#article-iv-section-5
+  - us/wa/corpora/constitution/constitution#article-iv-section-6
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.08.010
+  note: >-
+    Article IV, section 1 vests the judicial power of the state in the superior courts among
+    others, and section 5 puts a superior court in each organized county. Section 6 and
+    RCW 2.08.010 give the superior court original jurisdiction in all cases and proceedings in
+    which jurisdiction is not vested exclusively in some other court.
+- supports: [appeals_to]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-30
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.030
+  - https://www.courts.wa.gov/court_rules/pdf/RAP/APP_RAP_04_01_00.pdf
+- supports: [rules]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.04.190
+  - https://www.courts.wa.gov/court_rules/pdf/CR/SUP_CR_83_00_00.pdf
+  - https://www.courts.wa.gov/court_rules/pdf/GR/GA_GR_07_00_00.pdf
+  note: >-
+    RCW 2.04.190: statewide rules are prescribed by the supreme court. CR 83: each court may make
+    local rules not inconsistent with the statewide rules. GR 7: how local rules are adopted,
+    filed and take effect.
+notes:
+- topic: jurisdiction
+  text: >-
+    Also hears appeals from courts of limited jurisdiction in King County, as prescribed by law
+    (Wash. Const. art. IV, sec. 6; RCW 2.08.020).
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-6
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.08.020
+  verified: '2026-12-19'
+- topic: filing
+  text: >-
+    LGR 30 requires attorneys to file electronically through the Clerk's eFiling application
+    unless the rule provides otherwise. Non-attorneys may e-file but are not required to.
+  sources:
+  - us/wa/king-county/courts/superior-court/corpora/local-rules/lgr#lgr-30
+  verified: '2026-12-19'
+verified: '2026-12-19'

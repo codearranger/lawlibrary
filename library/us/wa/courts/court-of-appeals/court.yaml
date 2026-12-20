@@ -1,0 +1,85 @@
+id: us/wa/courts/court-of-appeals
+name: Washington Court of Appeals
+description: Washington's intermediate appellate court, which sits in three divisions.
+jurisdiction: us/wa
+system: us/wa
+kind: appellate
+territory:
+- us/wa
+territory_complete: false
+territory_note: >-
+  The court as a whole serves the state. Each division reviews trial court decisions from its own
+  counties. None of Division Three's counties is in the library yet, so that division lists no
+  territory.
+divisions:
+- name: Division One
+  territory:
+  - us/wa/king-county
+  territory_note: Also Island, San Juan, Skagit, Snohomish, and Whatcom counties (RAP 4.1(b)(1)).
+- name: Division Two
+  territory:
+  - us/wa/pierce-county
+  territory_note: >-
+    Also Clallam, Clark, Cowlitz, Grays Harbor, Jefferson, Kitsap, Lewis, Mason, Pacific,
+    Skamania, Thurston, and Wahkiakum counties (RAP 4.1(b)(2)).
+- name: Division Three
+  territory: []
+  territory_note: >-
+    Adams, Asotin, Benton, Chelan, Columbia, Douglas, Ferry, Franklin, Garfield, Grant, Kittitas,
+    Klickitat, Lincoln, Okanogan, Pend Oreille, Spokane, Stevens, Walla Walla, Whitman, and Yakima
+    counties (RAP 4.1(b)(3)).
+appeals_to:
+- court: us/wa/courts/supreme-court
+  route: >-
+    Petition for review, granted only at the discretion of the supreme court. The supreme court
+    may also transfer to itself a case pending in a division (RCW 2.06.030).
+rules:
+- ref: us/wa/corpora/court-rules
+  scope: Rules of Appellate Procedure (RAP) and the rules of general application.
+official_sources:
+- name: Washington Courts, Appellate and Trial Courts
+  url: https://www.courts.wa.gov/appellate_trial_courts/
+  kind: site
+- name: Washington Court Rules
+  url: https://www.courts.wa.gov/court_rules/
+  kind: rules
+- name: Washington State Appellate Courts Filing Portal
+  url: https://ac.courts.wa.gov/
+  kind: efiling
+- name: Opinions
+  url: https://www.courts.wa.gov/opinions/
+  kind: opinions
+authority:
+- supports: [system, kind]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-30
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.010
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.030
+  note: >-
+    Article IV, section 30 vests judicial power in a court of appeals to be established by
+    statute. RCW 2.06.010 establishes it. RCW 2.06.030 gives it exclusive appellate jurisdiction
+    in all cases except those the section lists.
+- supports: [territory, divisions]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.020
+  - https://www.courts.wa.gov/court_rules/pdf/RAP/APP_RAP_04_01_00.pdf
+  note: >-
+    RCW 2.06.020 creates three divisions and the districts their judges are elected from.
+    RAP 4.1(b) lists the counties whose trial court decisions each division reviews.
+- supports: [appeals_to]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.030
+- supports: [rules]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-30
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.030
+  note: >-
+    The administration and procedures of the court of appeals are as provided by rules issued by
+    the supreme court.
+notes:
+- topic: other
+  text: RCW 2.06.020 headquarters the three divisions in Seattle, Spokane, and Tacoma.
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.06.020
+  verified: '2026-12-19'
+verified: '2026-12-19'

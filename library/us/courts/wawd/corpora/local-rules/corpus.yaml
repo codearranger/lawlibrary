@@ -1,0 +1,25 @@
+id: us/courts/wawd/corpora/local-rules
+title: Local Rules of the United States District Court for the Western District of Washington
+jurisdiction: us
+court: us/courts/wawd
+type: court-rule
+authority: United States District Court for the Western District of Washington
+description: The court's own rules, which add to the federal rules of civil and criminal procedure.
+source_urls:
+- https://www.wawd.uscourts.gov/local-rules-and-orders
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+text_status: consolidated
+source_updated: '2014-03-17'
+currency_note: The court's page prints "Effective of 3/17/2014." under its heading "Local Supplemental Admiralty Rules", above the link to the file. That date stands on the page and not in the file. The file states no date of its own.
+retrieved: '2026-12-20'
+puller: pullers/us/courts/wawd/local_rules.py
+status: partial
+coverage_notes: 'Holds one of the court''s five sets of local rules: the Local Supplemental Admiralty Rules, as one document (admiralty-rules) of 26 units, which are 16 rules and 10 ranges of reserved rules. The text comes from the 13-page PDF file that the court''s Local Rules and Orders page (https://www.wawd.uscourts.gov/local-rules-and-orders) links under those words, read on 2026-12-20. The page prints "Effective of 3/17/2014." above the link. Paragraph breaks are read from the layout of the file, which holds lines and not paragraphs. The file opens with its own title, "SUPPLEMENTAL ADMIRALTY RULES", which is no unit: the document''s title carries those words. In two places the file gives an equals sign where an apostrophe belongs, on page 4 in "five days= written notice" and on page 7 in "marshal=s". The page itself shows an equals sign at each, and the text is held with the equals signs. The file prints the heading of one range of reserved rules without a space, as "LAR102 THROUGH 104", and the document''s heading for it reads "LAR 102 THROUGH 104". The other four sets are not held. Each is one PDF file, read on 2026-12-20, that the library''s PDF reader cannot take as it stands. The reader reads a file with two libraries and takes it only when both give the same text. The Local Civil Rules, marked "Effective 1/13/2026." on the page, have 157 pages, and the two readings differ on 151 of them. The Local Criminal Rules, also marked "Effective 1/13/2026.", have 131 pages, and the two readings differ on 126 of them. The Local Supplemental Patent Rules, which carry no date on the page, have 12 pages, and the two readings differ on all 12. The Local Magistrate Judge Rules, marked "Effective 12/04/2018.", have 13 pages, and the two readings agree, but the file calls some glyphs by wrong characters: on pages 1 to 4 the page shows a section sign where the file gives an apostrophe, and an apostrophe where it gives an equals sign, so the text the file gives is not the text on the page. No puller has been written for these four files. The page also links a comparison chart of proposed amendments to the civil rules, proposed amendments to a model agreement, and a redline of the patent rules. Those three files were not opened.'
+unit_heading: ^LAR \d+( THROUGH \d+)?\. .+$
+markup:
+  symbol: 'Two glyphs that the file takes from another face than the rest of its text (CourierNewPSMT) and gives as an equals sign (=): one on page 4 in "five days= written notice" and one on page 7 in "marshal=s". The page shows an equals sign at each, as the file says. Kept as the file gives them.'
+documents:
+- admiralty-rules.md

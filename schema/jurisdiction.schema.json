@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codearranger/lawlibrary/schema/jurisdiction.schema.json",
+  "title": "Jurisdiction",
+  "description": "Metadata for one jurisdiction directory (library/<id>/jurisdiction.yaml). The id is the directory path under library/.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "level",
+    "parent",
+    "legal_system",
+    "languages",
+    "official_sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/jurisdiction_id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Display name, as the place calls itself (King County)."
+    },
+    "official_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "description": "What this entry covers in the library. Not a statement of law; statements of law go in notes with sources."
+    },
+    "level": {
+      "description": "Normalized level, comparable across countries.",
+      "enum": [
+        "international",
+        "supranational",
+        "country",
+        "state",
+        "province",
+        "territory",
+        "region",
+        "county",
+        "municipality",
+        "township",
+        "special-district",
+        "tribal"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "description": "The jurisdiction's own term for what it is (home rule charter county, parish, Land, autonomous community)."
+    },
+    "parent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The one jurisdiction that always wholly contains this one's type: the containing directory, or int for a top-level directory. null only for int."
+    },
+    "within": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/jurisdiction_id"
+      },
+      "description": "Jurisdictions this one lies inside without being their child (a city's county or counties). Their law can apply here."
+    },
+    "member_of": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/jurisdiction_id"
+      },
+      "description": "Supranational bodies this jurisdiction belongs to, whose law can apply here."
+    },
+    "iso_code": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 or ISO 3166-2 code, uppercase (US, US-WA)."
+    },
+    "ocd_id": {
+      "type": "string",
+      "pattern": "^ocd-division/"
+    },
+    "fips_code": {
+      "type": "string"
+    },
+    "legal_system": {
+      "enum": [
+        "common-law",
+        "civil-law",
+        "mixed",
+        "religious",
+        "customary",
+        "international-law"
+      ]
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "BCP 47 language tags of official law text."
+    },
+    "notes": {
+      "type": "array",
+      "description": "Our own statements about this jurisdiction's law. Each one is sourced and dated; none is law text.",
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    },
+    "official_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "kind": {
+            "enum": [
+              "constitution",
+              "legislation",
+              "regulations",
+              "courts",
+              "court-rules",
+              "gazette",
+              "treaties",
+              "charter",
+              "code",
+              "portal",
+              "other"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "case_law_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "children_planned": {
+      "type": "array",
+      "description": "Jurisdictions that belong beneath this one and are not in the library yet.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "level"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/jurisdiction_id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "jurisdiction_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$"
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "topic",
+        "text",
+        "sources",
+        "verified"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "enum": [
+            "overview",
+            "lawmaking",
+            "hierarchy",
+            "courts",
+            "placement",
+            "other"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What supports the statement: a library reference that resolves (a document ID with #anchor, or a corpus, court or jurisdiction ID) or an https URL."
+        },
+        "verified": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date the statement was last checked against its sources."
+        }
+      }
+    }
+  }
+}

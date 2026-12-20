@@ -1,0 +1,25 @@
+id: int/corpora/un-charter
+title: Charter of the United Nations
+jurisdiction: int
+type: treaty
+authority: United Nations Conference on International Organization (San Francisco, 1945)
+description: 'Founding treaty of the United Nations: Preamble, Chapters I-XIX, Articles 1-111, and the UN''s note on amendments. English text.'
+source_urls:
+- https://www.un.org/en/about-us/un-charter/full-text
+license:
+  status: unknown
+  basis: unknown
+  terms_url: https://www.un.org/en/about-us/terms-of-use
+  needs_review: true
+  notes: The text is a multilateral treaty, but this copy was taken from un.org, whose terms of use permit copying 'for the User's personal, non-commercial use, without any right to resell or redistribute them or to compile or create derivative works therefrom', and whose copyright page reserves all rights. Whether treaty text can be restricted that way has not been reviewed by a lawyer for this project. Until it is, do not redistribute this file as cleared content. Taking the text from a publication without such terms (for example a government printing of the treaty) would settle it.
+text_status: consolidated
+source_updated: null
+currency_note: The page states no revision date. Its closing note records amendments to Articles 23, 27, 61 and 109, the latest in force from 24 September 1973; the article text shown includes them. The server's Last-Modified header only records when the page was generated.
+retrieved: '2026-12-19'
+puller: pullers/int/un_charter.py
+status: complete
+coverage_notes: Full Charter text in English. The Statute of the International Court of Justice, which Article 92 makes an integral part of the Charter, is not included. The other authentic languages (Article 111) are not included.
+unit_heading: ^Article \d+$
+markup: {}
+documents:
+- charter.md

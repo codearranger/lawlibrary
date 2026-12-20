@@ -1,0 +1,24 @@
+id: us/wa/king-county/courts/district-court/corpora/local-rules
+title: King County District Court Local Rules
+jurisdiction: us/wa/king-county
+court: us/wa/king-county/courts/district-court
+type: court-rule
+authority: Judges of the King County District Court
+description: 'The local rules of the King County District Court: its administrative, civil, criminal, general, infraction, judicial information system and small claims rules.'
+source_urls:
+- https://kingcounty.gov/en/court/district-court/about-king-county/about-district-court/local-rules
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: Court rules adopted by the judges of the court.
+text_status: consolidated
+source_updated: null
+currency_note: The page states no date for when the rules were last updated. Each rule closes with a bracketed history of its adoption and amendments, kept under the rule's notes heading.
+retrieved: '2026-12-20'
+puller: pullers/us/wa/king-county/courts/district-court/local_rules.py
+status: complete
+coverage_notes: 'All 7 sets of rules on the page and all 63 rules under them, in one document. Not reproduced: the notice at the top of the page about the Auburn courthouse, the navigation and the footer.'
+unit_heading: ^(L[A-Za-z]+ \d+(\.\d+)?(\([a-z0-9]+\))*|Local Judicial Information System Rules, Rule \d+)\. .+$
+markup: {}
+documents:
+- local-rules.md

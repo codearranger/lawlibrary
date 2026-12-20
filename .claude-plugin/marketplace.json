@@ -1,0 +1,31 @@
+{
+  "name": "lawlibrary",
+  "owner": {
+    "name": "codearranger",
+    "url": "https://github.com/codearranger"
+  },
+  "metadata": {
+    "description": "A law library for AI agents: verbatim primary law and court records filed by jurisdiction (international, country, state, county, city), with machine-readable metadata at every level and a generated index.",
+    "version": "2026.1220.5"
+  },
+  "plugins": [
+    {
+      "name": "lawlibrary",
+      "source": "./plugins/lawlibrary",
+      "description": "Reference library of verbatim primary law and court records filed by jurisdiction (international, United States, Washington, King County to start), with a law-library skill that resolves a place to the layers of law and the courts that apply there and quotes the text with its source. Full detail in the README.",
+      "category": "legal",
+      "keywords": [
+        "legal",
+        "law-library",
+        "primary-law",
+        "jurisdiction",
+        "courts",
+        "court-rules",
+        "constitution",
+        "charter",
+        "treaty",
+        "reference"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+id: us/courts/ca9
+name: United States Court of Appeals for the Ninth Circuit
+description: Federal court of appeals for the circuit that includes Washington.
+jurisdiction: us
+system: us
+kind: appellate
+territory:
+- us/wa
+territory_complete: false
+territory_note: >-
+  28 U.S.C. 41 also places Alaska, Arizona, California, Idaho, Montana, Nevada, Oregon, Guam, and
+  Hawaii in the Ninth Circuit. None of them is in the library yet.
+appeals_to:
+- court: us/courts/scotus
+  route: >-
+    Writ of certiorari on the petition of a party, or certification of a question of law by the
+    court of appeals (28 U.S.C. 1254).
+rules:
+- ref: us/courts/ca9/corpora/circuit-rules
+  scope: The court's own rules, which add to the Federal Rules of Appellate Procedure.
+- ref: us/corpora/frap
+  scope: Procedure in the federal courts of appeals.
+official_sources:
+- name: United States Court of Appeals for the Ninth Circuit
+  url: https://www.ca9.uscourts.gov/
+  kind: site
+- name: Rules of Practice and Procedure
+  url: https://www.ca9.uscourts.gov/rules/
+  kind: rules
+- name: Opinions
+  url: https://www.ca9.uscourts.gov/decisions/opinions/
+  kind: opinions
+authority:
+- supports: [system, kind]
+  sources:
+  - us/corpora/constitution/constitution#article-iii-section-1
+  - https://www.govinfo.gov/link/uscode/28/43?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/28/1291?type=usc&year=mostrecent&link-type=html
+  note: >-
+    28 U.S.C. 43 creates a court of appeals in each circuit. 28 U.S.C. 1291 gives the courts of
+    appeals jurisdiction of appeals from final decisions of the district courts.
+- supports: [territory]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/41?type=usc&year=mostrecent&link-type=html
+  note: 28 U.S.C. 41 lists the states and territories that make up each circuit.
+- supports: [appeals_to]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/1254?type=usc&year=mostrecent&link-type=html
+- supports: [rules]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/2072?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/28/2071?type=usc&year=mostrecent&link-type=html
+  note: >-
+    28 U.S.C. 2072: the Supreme Court prescribes general rules of practice and procedure for the
+    district courts and courts of appeals. 28 U.S.C. 2071: each court may prescribe rules for the
+    conduct of its own business, consistent with those general rules.
+verified: '2026-12-19'

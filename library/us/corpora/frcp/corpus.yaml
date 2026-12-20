@@ -1,0 +1,15 @@
+id: us/corpora/frcp
+title: Federal Rules of Civil Procedure
+jurisdiction: us
+type: court-rule
+authority: Supreme Court of the United States, under 28 U.S.C. 2072
+description: Procedure in civil actions in the United States district courts.
+source_urls:
+- https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: 'Holds no text yet. The Administrative Office of the U.S. Courts links the rules from its page as a PDF, "Federal Rules of Civil Procedure Pamphlet, Dec. 1, 2025": https://www.uscourts.gov/sites/default/files/document/federal-rules-of-civil-procedure.pdf. As read on 2026-12-20 the page says "The Civil Rules were last amended in 2025." and "The Federal Rules of Civil Procedure were not amended in 2026", and the file has 142 pages. Its cover is dated "DECEMBER 1, 2025" and says "Printed for the use of THE COMMITTEE ON THE JUDICIARY HOUSE OF REPRESENTATIVES". The library''s PDF reader cannot take this file as it stands. The reader reads a file with two libraries and takes it only when both give the same text: here they differ on 132 of the 142 pages. The file holds more than the rules: a cover, a title page, the members of the committee, a "FOREWORD", an "AUTHORITY FOR PROMULGATION OF RULES", a "HISTORICAL NOTE" and a "TABLE OF CONTENTS" come before the rules, which begin on page 20 and run to Rule 87 on page 122. After them come an "APPENDIX OF FORMS", which the file marks "[Abrogated (Apr. 29, 2015, eff. Dec. 1, 2015).]", the "SUPPLEMENTAL RULES FOR ADMIRALTY OR MARITIME CLAIMS AND ASSET FORFEITURE ACTIONS" from page 125 and the "SUPPLEMENTAL RULES FOR SOCIAL SECURITY ACTIONS UNDER 42 U.S.C. § 405(g)" from page 140. 1,181 of its 7,215 lines end in a letter and a hyphen, more than one in fifty, so words are broken at the ends of lines. And the file calls 316 glyphs by wrong characters: on the title page it gives a quotation mark and an exclamation mark where the page shows two braces, on page 26, in the forms printed with Rule 4, it gives the letter l 313 times where the page shows ruled lines to write on, and after the last rule it gives the letter Æ where the page shows a small ring. No puller has been written for it yet.'
+documents: []
