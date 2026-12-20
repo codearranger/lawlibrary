@@ -96,7 +96,9 @@ Work in this order, every time:
 
 2. **Copy the passage into the evidence file.** One unbroken passage of 30 characters or
    more, exactly as printed: the same words, capitals and punctuation. No "..." in the middle.
-   Two passages are two entries.
+   Two passages are two entries. Copy it from the probe's output, character for character.
+   Do not type it from what you remember of the page: one changed character fails the check,
+   and a passage you shortened to fit your statement is no longer the source's.
 3. **Write the statement last**, so that it says no more than the passage says.
 
 Rules:
@@ -116,8 +118,9 @@ Rules:
   and it covers nothing else.
 - An address that the probe will not read can still be recorded as an official source, so that
   a person can follow it, but only when an official page that the probe does read links to it.
-  Prove the link with an entry of this form, and give the same reason in the record's `notes`
-  for that source:
+  Prove the link with an entry of this form, and say in the record that the address was not
+  read and which page links to it: in the `note` of that official source, or for a corpus in
+  `license.notes` or `coverage_notes`:
 
   ```yaml
   - source: <the address the probe will not read>

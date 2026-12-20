@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.4.1
+version: 0.5.0
 ---
 
 # Add a Corpus
@@ -151,6 +151,8 @@ This writes `library/<owner>/corpora/<name>/corpus.yaml` with `status: stub`, an
 skeleton from `tools/templates/puller.py.tmpl` at the path the naming rule fixes: `pullers/`,
 then the owner's path, then the corpus name with hyphens turned into underscores and `.py`.
 `--no-puller` writes the stub only. A `restricted-pointer-only` corpus never gets a puller.
+Pass `--description` (the tool writes none by itself) and `--license-notes` with what the
+terms page says. The tool leaves a TODO in `coverage_notes`: step 7 replaces it.
 
 When the corpus already exists as a stub, do not scaffold it again and do not delete it. Give
 the stub its skeleton with the corpus ID:
@@ -183,6 +185,7 @@ The constants at the top of the skeleton are the puller's contract:
 |---|---|
 | `START_MARKER`, `END_MARKER` | The bounds of the law text. `between()` requires both, so a page that loses its end marker stops the puller instead of pulling in the footer. Choose structure (an `id`, a class, a tag), not wording. |
 | `HANDLED` | One sentence per meaningful tag the source uses, saying what the tag marks here and what the puller does with it. `require_handled()` stops the puller on a tag that is not listed. The sentences are written to `markup` in `corpus.yaml`, where readers see them, so each must be true. |
+| `VOLATILE` | Values inside the markup that the server writes anew on each request, as regular expressions. Leave the list empty unless the `steady` check of step 8 asks for an entry. Each value is left out of `source_sha256` and of nothing else. A pattern matches one generated value (`accordion-[0-9a-f]{32}`), never a word of the text and never a whole attribute. |
 | `UNIT_HEADING` | The regular expression every `###` heading must match. The validator holds the documents to it. |
 | `MIN_UNITS` | The structural count the parse must reach. Use the number you counted in step 2, or a floor for a code that grows. Never 1. |
 | `FIRST_WORDS`, `LAST_WORDS` | How the text must begin and end |
@@ -287,9 +290,10 @@ Run both with `LAWLIBRARY_HTTP_CACHE` still set to the cache you used. The last 
 
 | Check | What it proves | When it fails |
 |---|---|---|
-| `from source` | The puller, run again in a scratch copy, writes exactly the files in the library | The text was touched after the pull, or the puller's output is not stable. Run the puller again and change nothing by hand. If the HTTP validators change on every run, pass `record_validators=False` to `build_document()`. |
+| `from source` | The puller, run again in a scratch copy, writes exactly the files in the library | The text was touched after the pull, or the puller's output is not stable. Run the puller again and change nothing by hand. If the HTTP validators change on every run, pass `record_validators=False` to `build_document()`. When only `source_sha256` differs, the check says so: see `steady` below. |
 | `from source`, "holds pages fetched on" another day | The text is what the publisher served on its `retrieved` date | Run the puller once more with `LAWLIBRARY_HTTP_CACHE` set to a new, empty directory, and use that directory from then on |
 | `cut short` | Fed its pages cut off at four points, the puller refuses every time | The puller wrote part of a text. Bound the text with both markers, check `FIRST_WORDS` and `LAST_WORDS`, and set `MIN_UNITS` to the real count. |
+| `steady` | A second copy of the first source pages, fetched now, gives the same files | The page holds a value its server writes anew on each request, so `source_sha256` would change on every run. Run `python3 tools/probe.py <url> --between <start> <end> --twice`, read the values it shows, put the pattern it proposes in `VOLATILE`, and run the puller again. When the check says the text differs, the changing part is inside your markers: bound the text more closely. Never take such a value out of the page before the rails see it. |
 | `no TODO` | The scaffold is finished | Replace or delete what the line names |
 
 Then finish as `expand-library` section 5 says: a worker with a brief writes its report and
@@ -306,7 +310,10 @@ script, or PDF only:
 2. Delete the puller skeleton and the `puller` line in `corpus.yaml`. A puller stays in the
    repository only once it has produced its corpus.
 3. Leave the corpus as a stub. In `coverage_notes` say what the corpus will hold, what blocked
-   it, in the probe's own words, and the date you tried.
+   it, in the probe's own words, and the date you tried. Begin with "Holds no text yet.", which
+   stays true until the text lands, and give the record a `description` of what the body of
+   law is. The licence fields are filled from the publisher's terms page all the same: a stub
+   is not a reason to copy them from a neighbouring record.
 4. When robots.txt is the reason, record it in the licence fields as
    `references/license-checklist.md` says (step 4 there): the publisher reserved something,
    and a person decides what follows.

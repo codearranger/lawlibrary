@@ -69,6 +69,14 @@ extractor counts from the source's list. Compare a few numbered lists with the p
   `currency_note`.
 - Some servers stamp every response with the current time. Recording that ETag or
   Last-Modified would change the file on every run: pass `record_validators=False`.
+- Some pages are not the same twice. The King County pages build an id for each folding
+  section on every request (`accordion-` and 32 hex digits), about 380 of them on the district
+  court's rules page. The words are the same, and `source_sha256` is not. Nothing shows it
+  while you work, because the cache holds one copy: the `steady` check fetches a second one.
+  `python3 tools/probe.py <url> --between <start> <end> --twice` lists the values and proposes
+  the `VOLATILE` pattern. Declare the value. Do not cut it out of the page yourself: a puller
+  that edits the page before `require_handled()` and `build_document()` see it has stepped
+  off the rails.
 - A run from the cache still stamps `retrieved` with today's date. So the cache must hold
   today's pages: start every corpus, and every refresh, with `LAWLIBRARY_HTTP_CACHE` set to a
   new, empty directory. The unit check fails a corpus whose cache holds pages from another

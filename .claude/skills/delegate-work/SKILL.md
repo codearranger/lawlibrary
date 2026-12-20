@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.1.2
+version: 0.2.0
 ---
 
 # Delegate Library Work
@@ -106,6 +106,13 @@ one when you start the worker.
 Start lower when in doubt, and read the result. A unit that comes back wrong costs one review.
 Move a kind of unit up a tier when the same tier has failed it twice.
 
+What the first two batches showed: a worker of either tier finishes a unit in two to four
+minutes, and three run side by side without getting in each other's way. The small tier
+writes a stub or a jurisdiction record that passes the check, and words its statements and
+notes more loosely than the quotes allow, so read those line by line. The mid tier finds the
+provisions for a court record and gets a puller's text right. What a unit costs is the
+review, so brief well and keep each unit small.
+
 ## 5. Prepare a worktree and a work directory
 
 From the branch the units will land on:
@@ -143,6 +150,9 @@ Read these first, in this order, in the worktree:
 FACTS (found on 2026-12-20; check each before you rely on it)
 - ...
 
+DECISIONS ALREADY MADE (do not reopen them)
+- ...
+
 LEAVE OUT
 - ...
 
@@ -151,7 +161,9 @@ describes, with every heading.
 ```
 
 Write facts as facts with their source ("the City Clerk's page links the code at ..."), and
-leave out what you only believe. Under `LEAVE OUT`, name the neighbouring units by ID, so the
+leave out what you only believe. Under `DECISIONS ALREADY MADE` put what is settled and not
+the worker's to change: the ID, the licence fields of a stub that is getting its text, a
+heading form the neighbouring corpora use. Under `LEAVE OUT`, name the neighbouring units by ID, so the
 worker does not wander into them: the place's courts, its corpora, its children.
 
 ## 7. Start the workers

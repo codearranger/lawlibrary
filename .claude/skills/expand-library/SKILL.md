@@ -15,7 +15,7 @@ description: >
   in its own voice stands on a quote from its source, and each unit ends
   with tools/check_unit.py. Project-scoped maintainer skill; not shipped
   in the plugin.
-version: 0.3.0
+version: 0.3.1
 ---
 
 # Expand the Library
@@ -96,7 +96,7 @@ Two tools serve every skill:
 | Tool | Use |
 |---|---|
 | `tools/probe.py` | Look at a source the way a puller will: what its robots.txt says, whether the page may be read, its headings, links and text. Every page is read with it, or by a puller. |
-| `tools/check_unit.py` | Prove a finished unit: only a unit's files changed, the text is what its puller writes, the puller refuses a page cut short, every new address answers, and every new statement stands on a quote from its source |
+| `tools/check_unit.py` | Prove a finished unit: only a unit's files changed, the text is what its puller writes, the puller refuses a page cut short, a second copy of a source page gives the same files, every new address answers, and every new statement stands on a quote from its source |
 
 ## 4. Rules every change follows
 

@@ -14,7 +14,7 @@ description: >
   changed provisions with a quote for each, and proves the result with
   tools/check_unit.py. Project-scoped maintainer skill; not shipped in
   the plugin.
-version: 0.3.0
+version: 0.4.0
 ---
 
 # Refresh a Corpus
@@ -58,7 +58,7 @@ The puller either writes the corpus or prints `REFUSING TO WRITE:` and leaves it
 | What changed | Meaning | Do |
 |---|---|---|
 | Only `retrieved` (and the "Retrieved" line under the title) | The source is byte for byte what it was: `source_sha256` is the same | Go to section 7. The change records that the text was checked. |
-| `source_sha256`, and no text | The publisher changed its markup, not its words | Go to section 7 |
+| `source_sha256`, and no text | The publisher changed its markup, not its words. Or the page carries a value its server writes anew on each request, and the fingerprint changes on every run | Run `python3 tools/probe.py <url> --between <start> <end> --twice` on a source page. When the two copies differ, declare the value in the puller's `VOLATILE` list and run the puller again: the refresh then also makes the fingerprint steady. Go to section 7. |
 | Text, where the source shows an amendment | A real amendment | Confirm it on the live page: the new wording, and the amendment or ordinance the source cites for it. Go on to section 5. |
 | Text, with the same words differently split or spaced | Parser drift | Fix the puller so that its output is stable, rerun, and confirm the drift is gone |
 | Text missing or cut short | Lost text | Treat it as a failure. Restore that corpus's directory with `git checkout --` and fix the puller, adding the guard that would have caught it. |
@@ -146,6 +146,7 @@ line must be `UNIT OK`.
 | `from source` | The text was touched after the pull, or the puller's output is not stable. Run the puller again and change nothing by hand. |
 | `from source`, "holds pages fetched on" another day | The cache was not empty when you began. Run the puller once more with `LAWLIBRARY_HTTP_CACHE` set to a new, empty directory, and use that directory from then on. |
 | `cut short` | The puller wrote part of a text from a page cut short. Give it the guard it lacks. |
+| `steady` | A second copy of a source page gives another `source_sha256`, or another text. The check says which. For the fingerprint, declare the generated value in the puller's `VOLATILE` list as the check describes. For the text, the publisher changed it between two requests or the markers take in something generated: look with the probe's `--twice`. |
 | `sources` | A statement has no quote, or the quote is not in its source word for word. Read the source again and copy the passage exactly. |
 
 Then finish as `expand-library` section 5 says. A worker with a brief writes its report and

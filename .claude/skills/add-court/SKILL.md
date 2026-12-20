@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. The court's own rules, orders and fee
   schedules are corpora added with add-corpus. Project-scoped maintainer
   skill; not shipped in the plugin.
-version: 0.4.0
+version: 0.5.0
 ---
 
 # Add a Court
@@ -158,8 +158,9 @@ that the next unit will make untrue ("not yet in the library", "will be added").
 
 **`official_sources`**. The scaffold holds the court's site. Add the pages a litigant needs,
 each opened with the probe today: `kind` is one of `site`, `rules`, `orders`, `efiling`,
-`forms`, `fees`, `calendar`, `directory`, `opinions`, `other`. Find them from the court's own
-site:
+`forms`, `fees`, `calendar`, `directory`, `opinions`, `other`. `calendar` is the court's
+hearing calendar. A page of court holidays or opening hours is `other`. Find them from the
+court's own site:
 
 ```bash
 python3 tools/probe.py --links 'rule|order|form|fee|filing|calendar' https://kingcounty.gov/en/court/superior-court
@@ -172,6 +173,12 @@ Give `seat` only with a source in `authority` or a note.
 **`appeals_to`**. Where review is sought, most usual first. Each entry has `court` (an ID in
 the library) and `route`: the kind of review and its limits, with the citation in words
 ("Petition for review, granted at the discretion of the supreme court (RCW 2.06.030)").
+A provision often names the reviewing court by class ("the superior court of the county in
+which the city is located"). The `authority` entry for `appeals_to` then needs a second source
+that puts this court's place in that court's territory, such as the county's own list of its
+cities, with a quote that names the place. Do not leave `appeals_to` out because the
+provision names no court: find that second source. The record of
+`us/wa/seattle/courts/municipal-court` shows the form.
 
 **`rules`**. The rule sets that govern practice in the court, most specific first: its own
 local rules, then the statewide or national sets. Each entry has `ref` (a corpus ID) and
@@ -187,7 +194,26 @@ python3 tools/new_corpus.py us/courts/wawd local-rules --type court-rule \
 ```
 
 Replace the TODO that the tool leaves in the stub's `coverage_notes` with what the corpus will
-hold and why it holds no text yet. A corpus of type `court-rule` filed under a court must be
+hold and why it holds no text yet, in words that stay true once the text is pulled ("Holds no
+text yet." and never "Not pulled yet."). Three things are read from the page before the stub
+is written, not taken from another court's stub:
+
+- **The licence.** Find the publisher's terms page in the footer of the rules page, open it,
+  and work through `.claude/skills/add-corpus/references/license-checklist.md`. Pass
+  `--license-terms-url` and `--license-notes` with what that page says and the date you
+  read it.
+
+  ```bash
+  python3 tools/probe.py --links 'terms|copyright|polic|legal' https://www.seattle.gov/courts/for-attorneys/local-court-rules
+  ```
+
+- **What the court calls its rules.** A court can number its rules with more than one prefix
+  (the Seattle Municipal Court uses SMCLR and SMCLIR). List the headings of the rules page
+  with `--find` and name every prefix in the stub's `--description` and in the `scope` of the
+  court's `rules` entry.
+- **The description.** Pass `--description`: the tool writes none by itself.
+
+ A corpus of type `court-rule` filed under a court must be
 listed in that court's `rules`, or validation fails. Pulling the text is `add-corpus`, a unit
 of its own.
 

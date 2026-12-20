@@ -118,6 +118,12 @@ Keep the heading and print what the source prints: "[Repealed.]", "Reserved", "(
 A reader who looks for the unit should find it and learn its status. Do not drop the unit, and
 do not write a status the source does not state.
 
+A bracketed line is a note when it follows operative text ("[Adopted effective September 1,
+2020.]" goes under the notes heading). When a bracketed line is all the source prints under a
+unit ("[Repealed effective September 1, 2012.]"), it is the unit's text: put it directly under
+the `###` heading and open no notes block, so that the unit is never an empty heading
+followed by notes.
+
 ## Inside the text
 
 The extractor in `tools/lib/pull.py` writes these the same way in every corpus:
