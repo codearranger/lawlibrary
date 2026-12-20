@@ -36,9 +36,14 @@ def test_a_puller_agrees_with_its_corpus(rel):
     # The pattern the puller writes is the one the validator holds its headings to.
     assert meta["unit_heading"] == module.UNIT_HEADING
     re.compile(module.UNIT_HEADING)
-    # Every kind of markup the corpus records was one the puller had declared.
-    assert set(meta.get("markup") or {}) <= set(module.HANDLED)
-    assert all(isinstance(v, str) and v.endswith(".") for v in module.HANDLED.values())
+    # Every kind of markup the corpus records was one the puller had declared: the tags of a
+    # page in HANDLED, the marks of a PDF in PDF_HANDLED. The two name different things (a tag
+    # such as "a", a mark such as "link"), so one puller can hold both tables.
+    assert hasattr(module, "HANDLED") or hasattr(module, "PDF_HANDLED"), f"{rel} declares neither HANDLED nor PDF_HANDLED"
+    tags, marks = getattr(module, "HANDLED", {}), getattr(module, "PDF_HANDLED", {})
+    assert not set(tags) & set(marks)
+    assert set(meta.get("markup") or {}) <= set(tags) | set(marks)
+    assert all(isinstance(v, str) and v.endswith(".") for v in [*tags.values(), *marks.values()])
 
 
 @pytest.mark.parametrize("rel", PULLERS)
