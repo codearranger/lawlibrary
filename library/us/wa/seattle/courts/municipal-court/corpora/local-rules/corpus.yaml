@@ -1,0 +1,17 @@
+id: us/wa/seattle/courts/municipal-court/corpora/local-rules
+title: Seattle Municipal Court Local Rules
+jurisdiction: us/wa/seattle
+court: us/wa/seattle/courts/municipal-court
+type: court-rule
+authority: Judges of the Seattle Municipal Court
+description: The local rules of the Seattle Municipal Court, which the court numbers SMCLR and SMCLIR.
+source_urls:
+- https://www.seattle.gov/courts/for-attorneys/local-court-rules
+license:
+  status: government-open
+  basis: edict-of-government
+  terms_url: https://www.seattle.gov/digital/terms-of-use
+  notes: Court rules adopted by the judges of the court and published on the City of Seattle's site. The City's Terms of Use page deals with posted content and commentary, a translation disclaimer, links and historical content, and says nothing about copying the City's own pages (read 2026-12-20). robots.txt on www.seattle.gov allows this client and reserves no use (read 2026-12-20).
+status: stub
+coverage_notes: Holds no text yet. It is to hold the local rules that the court publishes on the page named in source_urls. The court's general administrative orders, forms and fees are not part of it.
+documents: []

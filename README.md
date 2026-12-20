@@ -51,6 +51,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/wa/courts/supreme-court` | Washington Supreme Court | last-resort |
 | `us/wa/king-county/courts/district-court` | King County District Court | trial-limited |
 | `us/wa/king-county/courts/superior-court` | King County Superior Court | trial-general |
+| `us/wa/seattle/courts/municipal-court` | Seattle Municipal Court | trial-limited |
 
 | Corpus | Title | Status | Units |
 |---|---|---|---|
@@ -70,6 +71,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/wa/king-county/courts/superior-court/corpora/local-rules` | King County Superior Court Local Rules | partial | 170 |
 | `us/wa/seattle/corpora/charter` | Seattle City Charter | stub | 0 |
 | `us/wa/seattle/corpora/municipal-code` | Seattle Municipal Code | stub | 0 |
+| `us/wa/seattle/courts/municipal-court/corpora/local-rules` | Seattle Municipal Court Local Rules | stub | 0 |
 
 <!-- end of coverage tables -->
 

@@ -230,6 +230,38 @@
       "verified": "2026-12-19",
       "path": "library/us/wa/king-county/courts/superior-court",
       "record": "library/us/wa/king-county/courts/superior-court/court.yaml"
+    },
+    {
+      "id": "us/wa/seattle/courts/municipal-court",
+      "name": "Seattle Municipal Court",
+      "official_name": null,
+      "jurisdiction": "us/wa/seattle",
+      "system": "us/wa",
+      "kind": "trial-limited",
+      "territory": [
+        "us/wa/seattle"
+      ],
+      "territory_complete": true,
+      "divisions": [],
+      "appeals_to": [
+        "us/wa/king-county/courts/superior-court"
+      ],
+      "rules": [
+        {
+          "ref": "us/wa/seattle/courts/municipal-court/corpora/local-rules",
+          "status": "stub"
+        },
+        {
+          "ref": "us/wa/corpora/court-rules",
+          "status": "stub"
+        }
+      ],
+      "corpora": [
+        "us/wa/seattle/courts/municipal-court/corpora/local-rules"
+      ],
+      "verified": "2026-12-20",
+      "path": "library/us/wa/seattle/courts/municipal-court",
+      "record": "library/us/wa/seattle/courts/municipal-court/court.yaml"
     }
   ]
 }

@@ -175,6 +175,7 @@
       ],
       "courts_within": [
         "us/wa/king-county/courts/district-court",
+        "us/wa/seattle/courts/municipal-court",
         "us/wa/king-county/courts/superior-court",
         "us/courts/wawd"
       ],
@@ -258,7 +259,9 @@
           "via": "us"
         }
       ],
-      "courts_within": [],
+      "courts_within": [
+        "us/wa/seattle/courts/municipal-court"
+      ],
       "path": "library/us/wa/king-county",
       "record": "library/us/wa/king-county/jurisdiction.yaml",
       "catalog": "index/catalog/us/wa/king-county.json"
@@ -309,8 +312,14 @@
         "us/wa/seattle/corpora/charter",
         "us/wa/seattle/corpora/municipal-code"
       ],
-      "courts": [],
+      "courts": [
+        "us/wa/seattle/courts/municipal-court"
+      ],
       "courts_serving": [
+        {
+          "court": "us/wa/seattle/courts/municipal-court",
+          "via": "us/wa/seattle"
+        },
         {
           "court": "us/wa/king-county/courts/district-court",
           "via": "us/wa/king-county"

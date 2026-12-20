@@ -46,6 +46,28 @@
       "path": "library/us/wa/seattle/corpora/municipal-code",
       "record": "library/us/wa/seattle/corpora/municipal-code/corpus.yaml",
       "documents": []
+    },
+    {
+      "id": "us/wa/seattle/courts/municipal-court/corpora/local-rules",
+      "jurisdiction": "us/wa/seattle",
+      "court": "us/wa/seattle/courts/municipal-court",
+      "title": "Seattle Municipal Court Local Rules",
+      "type": "court-rule",
+      "authority": "Judges of the Seattle Municipal Court",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.seattle.gov/courts/for-attorneys/local-court-rules"
+      ],
+      "path": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules",
+      "record": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules/corpus.yaml",
+      "documents": []
     }
   ]
 }

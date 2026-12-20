@@ -1,0 +1,119 @@
+id: us/wa/seattle/courts/municipal-court
+name: Seattle Municipal Court
+description: The municipal court of the City of Seattle, a court of limited jurisdiction.
+jurisdiction: us/wa/seattle
+system: us/wa
+kind: trial-limited
+territory:
+- us/wa/seattle
+territory_complete: true
+appeals_to:
+- court: us/wa/king-county/courts/superior-court
+  route: >-
+    Review in the superior court "by writ of review or on appeal" (RCW 35.20.030). An appeal
+    from a determination or order in a traffic infraction proceeding may be taken only in
+    accordance with RCW 46.63.090(5).
+rules:
+- ref: us/wa/seattle/courts/municipal-court/corpora/local-rules
+  scope: The court's own local rules, which it numbers SMCLR and SMCLIR.
+- ref: us/wa/corpora/court-rules
+  scope: >-
+    Statewide rules that the court's local rules name: the rules for courts of limited
+    jurisdiction (CRLJ, CrRLJ, IRLJ) and the general rules (GR).
+official_sources:
+- name: Seattle Municipal Court
+  url: https://www.seattle.gov/courts
+  kind: site
+- name: Local Court Rules
+  url: https://www.seattle.gov/courts/for-attorneys/local-court-rules
+  kind: rules
+- name: General Administrative Orders
+  url: https://www.seattle.gov/courts/for-attorneys/local-court-rules/general-administrative-orders
+  kind: orders
+- name: Court Forms
+  url: https://www.seattle.gov/courts/for-attorneys/court-forms
+  kind: forms
+- name: Civil Cases
+  url: https://www.seattle.gov/courts/for-attorneys/civil-cases
+  kind: other
+- name: Case Information and Records
+  url: https://www.seattle.gov/courts/for-attorneys/case-information-and-records
+  kind: other
+- name: Contact Information and Hours
+  url: https://www.seattle.gov/courts/about-us/contact-information-and-hours
+  kind: directory
+- name: Court Holidays
+  url: https://www.seattle.gov/courts/about-us/contact-information-and-hours/court-holidays
+  kind: other
+- name: About Us
+  url: https://www.seattle.gov/courts/about-us
+  kind: other
+  notes: >-
+    The court's own account of what it handles and of its history. The first authority entry
+    quotes it and names it as the court's words.
+authority:
+- supports: [system, kind, territory]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-1
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.010
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.030
+  - https://www.seattle.gov/courts/about-us
+  note: >-
+    Article IV, section 1 vests the judicial power in "such inferior courts as the legislature
+    may provide". RCW 35.20.010 creates a municipal court in "each incorporated city of this
+    state having a population of more than four hundred thousand inhabitants". It names no
+    city. That this court is the court of that class rests on the court's own words and on the
+    section's history note: the court's About Us page says that the "currently constituted
+    Municipal Court was created in 1955 under Chapter 290 of Washington State laws", and the
+    history note of RCW 35.20.010 closes with "Prior: 1955 c 290 s 1". RCW 35.20.030 gives a
+    municipal court of that class "jurisdiction to try violations of all city ordinances",
+    which is why the court is filed as a trial court of limited jurisdiction whose territory
+    is the city.
+- supports: [appeals_to]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.030
+  - us/wa/corpora/constitution/constitution#article-iv-section-6
+  - https://kingcounty.gov/en/dept/dph/about-king-county/about-public-health/jurisdictions/king-county-cities-towns
+  note: >-
+    RCW 35.20.030 makes all civil and criminal proceedings in a municipal court of that class,
+    and the judgments rendered in them, "subject to review in the superior court by writ of
+    review or on appeal", and lets an appeal in a traffic infraction proceeding be taken "only
+    in accordance with RCW 46.63.090 (5)". Article IV, section 6 gives the superior courts
+    "such appellate jurisdiction in cases arising in justices' and other inferior courts in
+    their respective counties as may be prescribed by law". The superior court named here is
+    King County's because King County lists Seattle on its page "King County cities, towns and
+    unincorporated areas".
+- supports: [rules]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.140
+  - https://www.seattle.gov/courts/for-attorneys/local-court-rules
+  note: >-
+    RCW 35.20.140 gives the judges of a municipal court of that class the power and the duty
+    "to adopt, or cause to be adopted, rules and regulations for the proper administration of
+    justice in said court". The rules the court publishes say of themselves that they "may be
+    known and cited as Seattle Municipal Court Local Rules, and shall be referred to as SMCLR"
+    and that they "are adopted pursuant to CrRLJ 1.7". They name the statewide rules they
+    apply: a civil complaint is "signed as required under CRLJ 11", a defendant asks for a
+    hearing to explain mitigating circumstances "per IRLJ 2.4", and probable cause documents
+    are filed electronically "following the procedure established by GR 30".
+notes:
+- topic: jurisdiction
+  text: >-
+    A municipal court of the class that RCW 35.20.010 creates has "jurisdiction to try violations
+    of all city ordinances". For a violation of a criminal ordinance, RCW 35.20.030 allows
+    "no greater punishment" than "a fine of five thousand dollars or imprisonment in the city
+    jail for up to three hundred sixty-four days, or both".
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.030
+  verified: '2026-12-20'
+- topic: jurisdiction
+  text: >-
+    RCW 35.20.250 gives a municipal court of that class "concurrent jurisdiction with the
+    superior court and district court in all civil and criminal matters as now provided by law
+    for district judges". The same section says that appeals from its judgments or orders in
+    those cases "shall be governed by the law pertaining to appeals from judgments or orders of
+    district judges".
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=35.20.250
+  verified: '2026-12-20'
+verified: '2026-12-20'
