@@ -310,20 +310,20 @@
       "title": "King County District Court Local Rules",
       "type": "court-rule",
       "authority": "Judges of the King County District Court",
-      "status": "stub",
-      "text_status": null,
+      "status": "complete",
+      "text_status": "consolidated",
       "license": {
         "status": "government-open",
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": null,
+      "retrieved": "2026-12-20",
       "source_urls": [
         "https://kingcounty.gov/en/court/district-court/about-king-county/about-district-court/local-rules"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 1,
+      "units": 63,
+      "bytes": 74428,
       "path": "library/us/wa/king-county/courts/district-court/corpora/local-rules",
       "record": "library/us/wa/king-county/courts/district-court/corpora/local-rules/corpus.yaml",
       "catalog": "index/catalog/us/wa/king-county.json"

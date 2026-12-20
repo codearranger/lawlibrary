@@ -184,7 +184,7 @@
       "rules": [
         {
           "ref": "us/wa/king-county/courts/district-court/corpora/local-rules",
-          "status": "stub"
+          "status": "complete"
         },
         {
           "ref": "us/wa/corpora/court-rules",
