@@ -31,12 +31,15 @@ place.
 
 - The rule sets that are stubs today: the Federal Rules of Civil Procedure, Evidence,
   Appellate Procedure and Criminal Procedure; the rules of the three federal courts in the
-  chain; the Washington State Court Rules; the King County District Court local rules.
+  chain; the Washington State Court Rules. The local rules of the King County Superior Court,
+  the King County District Court and the Seattle Municipal Court are held.
 - Statutes and regulations: the United States Code and the Code of Federal Regulations, the
   Revised Code of Washington and the Washington Administrative Code, the King County Code.
-- Seattle: the city, its charter and municipal code, and its municipal court. On 2026-12-20
-  the charter and the code were published through a codifier whose robots.txt reserves its
-  pages, so they enter as stubs until a person decides whether and how the text may be held.
+- Seattle: the city, its municipal court and the court's local rules are held. On 2026-12-20
+  the charter and the municipal code were published through a codifier whose robots.txt
+  reserves its pages, so they are stubs until a person decides whether and how the text may
+  be held.
+- The other counties of Washington, starting with the records: Pierce County is the first.
 - A court's other procedures: general and standing orders, fee schedules, form indexes.
 
 ### 2. Registry breadth
@@ -90,7 +93,9 @@ whole publisher.
 | The library holds no case law | Each jurisdiction's `case_law_sources` points to where decisions are published. Whether to hold decisions is an open question. |
 | The Washington State Court Rules are a stub | The publisher's list pages answered the generic client with a redirect to an error page (2026-12-19 and 2026-12-20), and each rule is a PDF. A person decides whether to identify the client to the publisher, and the PDF adapter comes first. |
 | A statement's quote is checked when its unit lands, and is not kept | The evidence file lives outside the repository. Keeping each quote in the record would let a refresh check every statement again without an agent. That is a schema change. |
-| Publishers that reserve their pages in robots.txt | A `Content-Signal` that says no to a use, or a door closed to AI readers, stops the puller, and four codifiers of municipal codes carried one on 2026-12-20. Each such corpus stays a stub with `needs_review` until a person decides, for example by asking the publisher or the city for a copy that may be held. |
+| A charter that only a reserved site publishes is described from the place's own page | Where a charter or code cannot be read, a note may quote the place's own official page about its own institutions, names the speaker, and says the instrument was not read (`docs/conventions.md`, section 8). Pierce County's lawmaking note is the first. Reading the instrument itself closes the gap. |
+| Pierce County's record has no `kind`, OCD ID or FIPS code | No source this client could read gave them on 2026-12-20. A readable official listing, or a person, supplies them. |
+| Publishers that reserve their pages in robots.txt | A `Content-Signal` that says no to a use, or a door closed to AI readers, stops the puller, and five sites that publish city or county codes carried one on 2026-12-20. Each such corpus stays a stub with `needs_review` until a person decides, for example by asking the publisher or the city for a copy that may be held. |
 | The verbatim check does not compare white space or list numbers | Spacing next to punctuation, and the numbers the extractor gives to the items of a list, are not checked against the source (`docs/conventions.md`, section 7). A check of list numbers needs the page as a browser renders it. |
 
 ## Not planned
