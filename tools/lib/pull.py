@@ -10,9 +10,11 @@ The rails exist because a puller can pass a structural count and still produce u
   require_handled()  links, strike-through, insertions, italics, footnote marks and tables
                      often carry legal meaning (superseded or amended text). A puller must
                      say how it treats each kind that occurs, or it refuses to run.
-  verbatim_check()   the document's words must be an in-order subsequence of the source
-                     fragment's words, with no long passage left out. It reads the source
-                     through a different code path from the one that builds the document.
+  verbatim_check()   every paragraph must be one unbroken run of the source, character for
+                     character (only white space is not compared), and source text the
+                     document passes over must have become a heading or be named by the
+                     puller. It reads the source through a different code path from the
+                     one that builds the document.
   build_document()   runs the check, counts headings, fingerprints the source, and writes.
 """
 
@@ -20,11 +22,13 @@ from __future__ import annotations
 
 import hashlib
 import html
+import itertools
 import json
 import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,7 +38,7 @@ from datetime import date, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Sequence
 
 import yaml
 
@@ -296,6 +300,31 @@ LinkFn = Callable[[str, str], "str | None"]
 _INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\ufeff"))
 
 
+def _list_kind(attrs: dict) -> str:
+    """How an ``<ol>`` is numbered: ``num`` (1, 2, 3) or ``alpha`` (a, b, c).
+
+    The numbers are written by the extractor. They are not in the source text, so no later
+    check can catch a wrong one, and a list numbered any other way is refused here.
+    """
+    cls = (attrs.get("class") or "").lower()
+    kind = attrs.get("type")
+    odd = []
+    if (attrs.get("start") or "1").strip() != "1":
+        odd.append(f'start="{attrs["start"]}"')
+    if "reversed" in attrs:
+        odd.append("reversed")
+    if kind not in (None, "1", "a"):
+        odd.append(f'type="{kind}"')
+    if any(word in cls for word in ("roman", "upper", "greek")):
+        odd.append(f'class="{cls}"')
+    if odd:
+        raise LayoutError(
+            "an ordered list is numbered in a way the extractor does not reproduce (" + ", ".join(odd) + "); "
+            "the numbers a reader of the source sees would differ from ours"
+        )
+    return "alpha" if kind == "a" or "latin" in cls or "alpha" in cls else "num"
+
+
 class _TextExtractor(HTMLParser):
     """Convert an HTML fragment into paragraphs of plain text.
 
@@ -339,16 +368,19 @@ class _TextExtractor(HTMLParser):
                 self.parts.append(" | ")
             self.cells += 1
         elif tag == "ol":
-            cls = dict(attrs).get("class") or ""
-            self.lists.append(["alpha" if "latin" in cls or "alpha" in cls else "num", 0])
+            self.lists.append([_list_kind(dict(attrs)), 0])
         elif tag == "ul":
             self.lists.append(["bullet", 0])
         elif tag == "li" and self.lists:
             lst = self.lists[-1]
             lst[1] += 1
+            if lst[0] != "bullet" and dict(attrs).get("value") is not None:
+                raise LayoutError("a list item sets its own number (<li value>), which the extractor does not reproduce")
             if lst[0] == "num":
                 self.parts.append(f"{lst[1]}. ")
             elif lst[0] == "alpha":
+                if lst[1] > 26:
+                    raise LayoutError("a lettered list has more than 26 items; the extractor does not know what follows z")
                 self.parts.append(f"{chr(ord('a') + lst[1] - 1)}. ")
             else:
                 self.parts.append("- ")
@@ -536,12 +568,18 @@ def plain_text(fragment: str) -> str:
     return re.sub(r"\s+", " ", text).replace("\xa0", " ").strip()
 
 
+_WORD = re.compile(r"[^\W_]+", flags=re.UNICODE)
+
+
 def _words(text: str) -> list[str]:
-    return re.findall(r"[^\W_]+", text.lower(), flags=re.UNICODE)
+    return _WORD.findall(text.lower())
 
 
 _LIST_MARKER = re.compile(r"^(?:\d+|[a-z])\. |^- ")
 _LINK_TARGET = re.compile(r"\]\([^)\s]*\)")
+_LINK = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\([^)\s]*\)")
+_HEADING_LINE = re.compile(r"#{1,4} \S")
+_SOURCE_HEADING = re.compile(r"#{1,3} \S")  # a #### heading is ours alone and restates nothing
 
 
 def _content_words(paragraph: str) -> list[str]:
@@ -551,23 +589,258 @@ def _content_words(paragraph: str) -> list[str]:
     return _words(paragraph)
 
 
+def _squeeze(text: str) -> tuple[str, list[int]]:
+    """``text`` without white space, and the place in ``text`` of each character that is left."""
+    index = [n for n, ch in enumerate(text) if not ch.isspace()]
+    return "".join(text[n] for n in index), index
+
+
+def _source_forms(paragraph: str) -> list[str]:
+    """The ways the source can hold a document paragraph.
+
+    The paragraph as written comes first. The rest take out, fewest first, the things the
+    extractor adds: a list marker, table cell separators, link targets and strike marks.
+    """
+    forms: list[str] = []
+    for marker, table, strike, link in sorted(itertools.product((False, True), repeat=4), key=sum):
+        text = paragraph
+        if link:
+            text = _LINK.sub(r"\1", text)
+        if strike:
+            text = text.replace("~~", "")
+        if table:
+            text = " ".join(piece for piece in text.split(" ") if piece != "|")
+        if marker:
+            text = _LIST_MARKER.sub("", text, count=1)
+        if text not in forms:
+            forms.append(text)
+    return forms
+
+
+def _in_order(words, hay: list[str]) -> tuple[list[int], str | None]:
+    """Read ``words`` while ``hay`` holds them in order.
+
+    Returns where in ``hay`` each word read was found, and the first word that was missing.
+    """
+    where: list[int] = []
+    pos = 0
+    for word in words:
+        try:
+            pos = hay.index(word, pos) + 1
+        except ValueError:
+            return where, word
+        where.append(pos - 1)
+    return where, None
+
+
+def _heading_words(line: str) -> list[tuple[str, str, str]]:
+    """Each word of a heading line with the marks that stand right before and right after it."""
+    text = line.lstrip("#").lower()
+    spans = [m.span() for m in _WORD.finditer(text)]
+    out = []
+    for n, (start, end) in enumerate(spans):
+        before = text[spans[n - 1][1] if n else 0 : start]
+        after = text[end : spans[n + 1][0] if n + 1 < len(spans) else len(text)]
+        out.append((text[start:end], "".join(before.split()), "".join(after.split())))
+    return out
+
+
+def _ends_a_paragraph(ch: str) -> bool:
+    """A mark a paragraph can end with, so one that a heading should not begin with."""
+    return ch in ".,;:!?%*\"'\u2026" or unicodedata.category(ch) in ("Pe", "Pf", "Pd")
+
+
+def _starts_a_paragraph(ch: str) -> bool:
+    """A mark a paragraph can begin with, so one that a heading should not end with."""
+    return ch in "\"'*#\u00a7\u00b6\u2022" or unicodedata.category(ch) in ("Ps", "Pi", "Pd", "Sc")
+
+
+def _find_run(words: list[str], run: list[str]) -> int:
+    """Where ``run`` starts as consecutive items of ``words``, or -1."""
+    for at in range(len(words) - len(run) + 1):
+        if words[at : at + len(run)] == run:
+            return at
+    return -1
+
+
+def _clip(text: str, limit: int = 160) -> str:
+    return text if len(text) <= limit else text[:limit] + "..."
+
+
+def _exact_check(source_text: str, lines: list[str], left_out: Sequence[str]) -> dict:
+    """Parts 2 and 3 of ``verbatim_check``: character by character, with nothing passed over."""
+    src, index = _squeeze(source_text)
+
+    def source(a: int, b: int) -> str:
+        """Source text, spaces and all, between two places in ``src``."""
+        return source_text[index[a] : index[b - 1] + 1] if b > a else ""
+
+    declared = [(entry, _words(entry)) for entry in left_out]
+    for entry, entry_words in declared:
+        if not entry_words:
+            raise LayoutError(f"verbatim check: left_out entry {entry!r} has no words in it")
+    spent: set[int] = set()
+
+    def explain(a: int, b: int, headings: list[tuple[str, str, str]]) -> tuple[list[int], int] | str:
+        """How the source between two places is accounted for: the ``left_out`` entries needed
+        besides the headings, and the number of words there. When something there is neither
+        heading text nor named, the reason as a string."""
+        if a == b:
+            return [], 0
+        unspent = [n for n in range(len(declared)) if n not in spent]
+        if not headings and not unspent:
+            return "there is no heading there"
+        gap = source(a, b).lower()
+        hay = [word for word, _, _ in headings]
+        spans = (m.span() for m in _WORD.finditer(gap))
+        where, missing = _in_order((gap[start:end] for start, end in spans), hay)
+        used: list[int] = []
+        total = len(where)
+        if missing is not None:
+            # The headings alone do not account for it. Take out what the puller named.
+            words = _WORD.findall(gap)
+            total = len(words)
+            while _in_order(words, hay)[1] is not None:
+                for n in unspent:
+                    at = -1 if n in used else _find_run(words, declared[n][1])
+                    if at >= 0:
+                        del words[at : at + len(declared[n][1])]
+                        used.append(n)
+                        break
+                else:
+                    return f"{missing!r} is not in the headings there ({'; '.join(shown)})" if shown else (
+                        f"{missing!r} is not named in left_out and there is no heading there"
+                    )
+        elif not where:
+            return "it has no words, so it is not a heading"
+        # The marks at its two edges must be a heading's, not the end of the paragraph before
+        # or the start of the one after.
+        found = [m.span() for m in _WORD.finditer(gap)]
+        lead = "".join(gap[: found[0][0]].split())
+        trail = "".join(gap[found[-1][1] :].split())
+        ours = not used and bool(where)
+        if any(map(_ends_a_paragraph, lead)) and not (ours and headings[where[0]][1].endswith(lead)):
+            return f"it begins with {lead!r}, which reads as the end of the paragraph before it"
+        if any(map(_starts_a_paragraph, trail)) and not (ours and headings[where[-1]][2].startswith(trail)):
+            return f"it ends with {trail!r}, which reads as the start of the paragraph after it"
+        return used, total
+
+    pos = held = 0
+    headings: list[tuple[str, str, str]] = []  # words of the headings since the last paragraph
+    shown: list[str] = []  # the same headings as written, for messages
+
+    def left_out_error(a: int, b: int, where: str) -> LayoutError:
+        return LayoutError(
+            f"verbatim check: the source has text that the document leaves out: {_clip(source(a, b))!r}, {where}; "
+            f"{explain(a, b, headings)}. Only text that became a heading may be left out: keep the rest "
+            "as text, or name it in left_out if leaving it out is intended"
+        )
+
+    for line in lines:
+        if _HEADING_LINE.match(line):
+            if _SOURCE_HEADING.match(line):
+                headings += _heading_words(line)
+                shown.append(line)
+            continue
+        forms = [(text, *_squeeze(text)) for text in _source_forms(line)]
+        hollow = any(not form[1] for form in forms)  # nothing but separators: a row of empty cells
+        forms = [form for form in forms if form[1]]
+        found = None
+        for _, form, _ in forms:
+            # The paragraph starts where the source text before it is accounted for. Text that
+            # repeats the end of its own heading ("Repealed.") is there twice, so of the places
+            # that qualify take the one with the most heading words before it, and of equals
+            # the first, which keeps a run of identical lines in step.
+            at, tries, most = src.find(form, pos), 0, -1
+            while at >= 0 and tries < 100:
+                answer = explain(pos, at, headings)
+                if isinstance(answer, str):
+                    break
+                if answer[1] > most:
+                    found, most = (at, form, answer[0]), answer[1]
+                at, tries = src.find(form, at + 1), tries + 1
+            if found:
+                break
+        if found is None and hollow:
+            continue  # it holds no text of the source, so there is nothing to compare
+        if found is None:
+            ahead = [at for at in (src.find(form, pos) for _, form, _ in forms) if at >= 0]
+            if ahead:
+                raise left_out_error(pos, min(ahead), f"before the paragraph {_clip(line, 60)!r}")
+            # Not there as written: show where the closest form stops agreeing with the source.
+            best = (-1, 0, "", "", [])
+            for text, form, places in forms:
+                low, high = 0, len(form)
+                while low < high:
+                    mid = (low + high + 1) // 2
+                    if src.find(form[:mid], pos) >= 0:
+                        low = mid
+                    else:
+                        high = mid - 1
+                if low > best[0]:
+                    best = (low, src.find(form[:low], pos) if low else pos, text, form, places)
+            agree, at, text, form, places = best
+            before = text[places[max(0, agree - 30)] : places[agree - 1] + 1] if agree else ""
+            after = text[places[agree] : places[agree] + 30]
+            theirs = source(at + agree, min(len(src), at + agree + 30))
+            raise LayoutError(
+                f"verbatim check: a paragraph is not the source's text at this point: {_clip(line, 70)!r}. "
+                + (f"After {before!r} the" if agree else "The")
+                + f" document has {after!r} where the source has {theirs!r}. Punctuation, symbols and capital "
+                "letters count; text was altered, invented or moved"
+            )
+        at, form, used = found
+        spent.update(used)
+        pos = at + len(form)
+        held += len(form)
+        headings, shown = [], []
+
+    if pos < len(src):
+        answer = explain(pos, len(src), headings)
+        if isinstance(answer, str):
+            raise left_out_error(pos, len(src), "after the last paragraph")
+        spent.update(answer[0])
+    idle = [entry for n, (entry, _) in enumerate(declared) if n not in spent]
+    if idle:
+        raise LayoutError(
+            f"verbatim check: left_out names {idle[0]!r}, but the document does not pass over that text in the source"
+        )
+    return {"source_characters": len(src), "exact_characters": held}
+
+
 def verbatim_check(
     source_text: str,
-    paragraphs: list[str],
+    lines: list[str],
     *,
+    left_out: Sequence[str] = (),
     min_coverage: float = 0.9,
     max_gap: int = 40,
 ) -> dict:
     """Check that the document text is the source text and nothing else.
 
-    1. Nothing invented or reordered: every word of ``paragraphs`` appears in ``source_text``
-       in the same order.
-    2. Nothing dropped: no run of more than ``max_gap`` consecutive source words is missing,
-       and at least ``min_coverage`` of the source words are present. Source headings that
-       became our headings are the expected short gaps.
+    ``lines`` is the document body in order: heading lines (one to four ``#``) and text
+    paragraphs. Headings are ours and are not compared as text.
 
-    Raises LayoutError on failure. Returns the measured figures on success.
+    1. Words. Every word of the paragraphs appears in ``source_text`` in the same order. No
+       run of more than ``max_gap`` consecutive source words is missing, and the paragraphs
+       hold at least ``min_coverage`` of the source words. Source headings that became our
+       headings are the expected short gaps.
+    2. Characters. Every paragraph, without what the extractor itself adds (a list marker,
+       table cell separators, link targets, strike marks), is one unbroken run of the source.
+       Letters, digits, punctuation, symbols and capitals all count; only white space does
+       not. The paragraphs follow one another in the source.
+    3. Nothing passed over. Source text between two paragraphs must have become the headings
+       the document puts there: it has words, and they are, in order, among theirs. A mark at
+       either edge of it that could be the end of the paragraph before or the start of the
+       one after must stand at that place in our heading too. Anything else the document
+       leaves out on purpose is named in ``left_out``, and every entry must be used.
+
+    White space is not compared in part 2, so a space added or lost next to punctuation goes
+    unseen; part 1 sees one added or lost between two words. Inside a source heading only the
+    words are compared. Raises LayoutError on failure. Returns the measured figures on
+    success.
     """
+    paragraphs = [line for line in lines if not _HEADING_LINE.match(line)]
     src = _words(source_text)
     doc = [w for p in paragraphs for w in _content_words(p)]
     if not src:
@@ -604,7 +877,14 @@ def verbatim_check(
         )
     if coverage < min_coverage:
         raise LayoutError(f"verbatim check: document holds {coverage:.1%} of the source words (minimum {min_coverage:.0%})")
-    return {"source_words": len(src), "document_words": len(doc), "coverage": round(coverage, 4), "longest_gap": longest}
+    exact = _exact_check(source_text, lines, left_out)
+    return {
+        "source_words": len(src),
+        "document_words": len(doc),
+        "coverage": round(coverage, 4),
+        "longest_gap": longest,
+        **exact,
+    }
 
 
 # --------------------------------------------------------------------------------------
@@ -680,6 +960,7 @@ def build_document(
     currency_note: str | None = None,
     notes: str | None = None,
     verify_text: str | None = None,
+    left_out: Sequence[str] = (),
     min_coverage: float = 0.9,
     max_gap: int = 40,
     record_validators: bool = True,
@@ -690,20 +971,19 @@ def build_document(
     ``lines`` are the body: heading lines (``## ``, ``### ``, ``#### ``) and verbatim
     paragraphs. ``fragments`` are the bounded pieces of source HTML the text came from; they
     are what the verbatim check reads and what ``source_sha256`` fingerprints. Pass
-    ``verify_text`` when the comparison text has to be bounded some other way. Set
+    ``verify_text`` when the comparison text has to be bounded some other way. ``left_out``
+    names source text the document leaves out on purpose and that is not a heading; the
+    check refuses anything else it finds passed over, and any entry that is not used. Set
     ``record_validators`` to False when the server's ETag and Last-Modified only say when the
     page was generated, so recording them would change the file on every run.
     """
-    content = []
     for line in lines:
-        if re.match(r"#{2,4} \S", line):
-            continue
-        if line.startswith("#"):
+        if line.startswith("#") and not re.match(r"#{2,4} \S", line):
             raise LayoutError(f"a text paragraph starts with '#', which would read as a heading: {line[:60]!r}")
-        content.append(line)
     stats = verbatim_check(
         verify_text if verify_text is not None else " ".join(plain_text(f) for f in fragments),
-        content,
+        [f"# {title}", *lines],  # a source that prints the title has it accounted for by ours
+        left_out=left_out,
         min_coverage=min_coverage,
         max_gap=max_gap,
     )

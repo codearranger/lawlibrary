@@ -47,10 +47,18 @@ Habit: a structural count is necessary and never enough. Read the output against
 | "document word ... is not in the source at this point" | The parser reordered text, invented a word (a label, a number it generated) or put heading text into a paragraph. The check needs the source's order: mark blocks with the notes and text headings where they stand, and do not move them. |
 | "N consecutive source words are missing" | A block was dropped (a table, a nested list, a second column), or the markers take in page furniture. Fix the parser or tighten the markers. |
 | "document holds X% of the source words" | Many small omissions, or a short text whose headings are a large part of it. Only the second is a reason to lower `MIN_COVERAGE`. |
+| "a paragraph is not the source's text at this point" | A character differs. The parser changed punctuation, a capital or a symbol (a quotation mark "tidied", a section sign stripped), or joined two pieces. The message shows where document and source part. Fix the parser; never normalize characters. |
+| "the source has text that the document leaves out" | The message gives the reason. A word "is not in the headings there": a paragraph was dropped, or the source's heading has a word that yours lacks. "It has no words": a line of asterisks or rules was dropped; keep it as text. "It begins with" or "it ends with" a mark: the paragraph next to the heading lost its last or first character, or your heading dropped a mark the source's heading has at that edge. Name text in `left_out` only when leaving it out is the decision, as with a heading the source prints twice. |
+| "left_out names ... but the document does not pass over that text" | The entry is stale or misspelled. Remove it. |
+| "an ordered list is numbered in a way the extractor does not reproduce" | The list sets `start`, `type`, `reversed` or an item `value`, so the numbers a reader of the page sees differ from the ones the extractor would write. This needs support in `tools/lib/pull.py`; do not number by hand. |
 
 The check reads the source through a different code path from the one that builds the
 document, so a bug in the extractor shows up as a disagreement. Do not pass it `verify_text`
 that you built from the document.
+
+Three things the check cannot see, so look at them yourself: white space next to punctuation,
+the capitals and punctuation of headings (they are ours), and list numbers, which the
+extractor counts from the source's list. Compare a few numbered lists with the page.
 
 ## Currency
 

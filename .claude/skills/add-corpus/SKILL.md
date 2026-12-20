@@ -14,7 +14,7 @@ description: >
   stop the puller when the page changes. Then it verifies the output
   against the live source. When the source cannot be read, it leaves an
   honest stub. Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.2.0
+version: 0.3.0
 ---
 
 # Add a Corpus
@@ -184,10 +184,12 @@ In `main()`:
   (original text, later changes held separately) or `historical` (no longer in force).
 - `source_updated` is the date the publisher states, parsed from the page, or `None` when it
   states none. It is never today's date.
-- `build_document()` runs the verbatim check: the document's words must be the source's words
-  in the same order, with no passage of more than 40 words missing. It also counts the
-  headings and fingerprints the source. Nothing is written until `write_corpus()`, which is
-  called once, after every document has been built.
+- `build_document()` runs the verbatim check: every paragraph must match the source character
+  for character (white space aside) in the source's order, and source text the document
+  passes over must have become a heading. When the puller leaves something else out on
+  purpose, such as a heading the source prints twice, it names it in `left_out`. It also
+  counts the headings and fingerprints the source. Nothing is written until `write_corpus()`,
+  which is called once, after every document has been built.
 - `status` is `complete`, or `partial` with `coverage_notes` saying exactly what is left out.
 
 For a source of many pages, fetch them one after another with `fetch_source(url, delay=...)`,

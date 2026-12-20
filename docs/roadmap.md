@@ -82,6 +82,7 @@ whole publisher.
 | The seat of each court division is not recorded | Read it from the provision or order that fixes it |
 | Three courts serve places the library does not hold | Each `territory_note` names them. Adding those jurisdictions closes the gap. |
 | The library holds no case law | Each jurisdiction's `case_law_sources` points to where decisions are published. Whether to hold decisions is an open question. |
+| The verbatim check does not compare white space or list numbers | Spacing next to punctuation, and the numbers the extractor gives to the items of a list, are not checked against the source (`docs/conventions.md`, section 7). A check of list numbers needs the page as a browser renders it. |
 
 ## Not planned
 

@@ -297,6 +297,35 @@ normalized, because they are layout and not text:
 - The soft hyphen, the zero width space and the byte order mark are removed.
 - Markup is dropped, except the kinds a puller declares it keeps.
 
+**What the check compares.** Before a document is written, `verbatim_check()` reads the source
+a second time, through different code from the code that built the document, and compares:
+
+- Each paragraph, character for character. Letters, digits, punctuation, symbols and capital
+  letters must be the source's, in one unbroken run. The marks described above (list markers,
+  cell separators, link targets, strike marks) are set aside first.
+- The order. Paragraphs follow one another as they do in the source.
+- What is passed over. Source text that lies between two paragraphs must have become the
+  headings the document puts there: it has words, and they are, in order, among theirs. A
+  line of asterisks is text, not a heading. A mark at either edge of the passage that could
+  belong to a neighbouring paragraph, such as a full stop before a heading or an opening
+  bracket after one, is refused unless our heading keeps it at that place. Anything else a
+  puller leaves out on purpose it names in `left_out`, and an entry that is not used is an
+  error. The Washington Constitution names one: the source prints the heading "Certificate"
+  twice.
+
+**What the check does not compare.** Three things, so that nobody reads more into "verbatim"
+than was tested:
+
+- White space. A space added or lost next to punctuation goes unseen. A space added or lost
+  between two words changes the words, and that is caught.
+- Headings. They are ours. The check asks that their words account for the source's heading,
+  not that capitals agree or that punctuation inside the heading does.
+- What the extractor adds. A list number is counted from the source's list; it is not text of
+  the source. An ordered list that sets a start value, a numbering type other than `1` or
+  `a`, a reversed order or an item value is refused, because the extractor would number it
+  differently from a browser. Numbering set only by a style sheet cannot be seen, so compare
+  a few lists with the page when writing a puller.
+
 A document never holds leftover HTML tags or entities, control characters, or the replacement
 character. The validator rejects each of them.
 
@@ -346,7 +375,7 @@ one way of doing that.
 | `fetch_source()` | Reading an error page as the source, or a page the site asked not to be fetched |
 | `between()` | A missing end marker pulling in the rest of the page. Both markers must be present. |
 | `require_handled()` | Dropping markup that carries legal meaning. Links, struck text, insertions, underlining, italics, superscripts and subscripts, tables and images are counted, and the puller must say how it treats each kind that occurs. |
-| `verbatim_check()` | Invented, reordered or dropped text. The document's words must appear in the source in the same order, with no long passage missing. |
+| `verbatim_check()` | Altered, invented, reordered or dropped text. Every paragraph must be one unbroken run of the source, character for character apart from white space, and source text the document passes over must have become a heading or be named in `left_out`. |
 | `expect_edges()` | A boundary that moved. The text must begin and end with the words the puller expects. |
 | `build_document()` | A document that skipped the checks. It runs them, counts the headings and fingerprints the source. |
 | `write_corpus()` | Stale files. It writes the documents and the record together and removes documents no longer produced. |

@@ -73,9 +73,10 @@ def _section_heading(article: str, number: str, *catch: str) -> str:
     return f"### {article}, Section {number}" + (f". {rest}" if rest else "")
 
 
-def parse(fragment: str) -> tuple[list[str], int]:
-    """Return (lines, number of articles)."""
+def parse(fragment: str) -> tuple[list[str], int, list[str]]:
+    """Return (lines, number of articles, source headings left out on purpose)."""
     lines: list[str] = []
+    left_out: list[str] = []
     articles = 0
     article = ""       # "Article IV", or "" in the preamble and certificate
     top = ""           # the source's own name for the current ## division
@@ -124,7 +125,7 @@ def parse(fragment: str) -> tuple[list[str], int]:
             elif _ORDINAL.match(ident) and article:
                 lines.append(f"### {article}, {ident}")
             elif ident.lower() == top.lower() and not title:
-                pass  # "Certificate" printed again under CERTIFICATE: one heading is enough
+                left_out.append(ident)  # "Certificate" printed again under CERTIFICATE: one heading is enough
             else:
                 raise LayoutError(f"unexpected section heading {ident!r}")
 
@@ -151,7 +152,7 @@ def parse(fragment: str) -> tuple[list[str], int]:
                         f"{stray[0][:80]!r}"
                     )
             lines.append(text)
-    return lines, articles
+    return lines, articles, left_out
 
 
 def main() -> int:
@@ -162,7 +163,7 @@ def main() -> int:
         '<h3 class="title"><span class="section-number">CONSTITUTIONAL AMENDMENTS',
     )
     markup = require_handled(fragment, HANDLED)
-    lines, articles = parse(fragment)
+    lines, articles, left_out = parse(fragment)
     units = sum(1 for line in lines if line.startswith("### "))
     if articles < 32 or units < 270:
         raise LayoutError(f"parsed only {articles} articles and {units} sections")
@@ -199,6 +200,7 @@ def main() -> int:
         sources=[source],
         fragments=[fragment],
         lines=lines,
+        left_out=left_out,
         header=[f"Source: {URL}", f"Articles: {articles}; sections: {units}; sections with notes: {notes_blocks}"],
         notice=verbatim_notice(
             "the Washington State Legislature (leg.wa.gov)",

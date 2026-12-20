@@ -182,7 +182,10 @@ out. When you are asked about history, say that the passage comes from the notes
 
 **What verbatim means here.** The words, spelling and punctuation are the source's. White space
 is normalized to single spaces and paragraph breaks, and invisible formatting characters are
-removed. Nothing is paraphrased, summarized, translated or corrected.
+removed. Nothing is paraphrased, summarized, translated or corrected. Before a document is
+written, every paragraph is compared with the source character for character, white space
+aside. Headings, list markers and cell separators are the library's own and are not part of
+that comparison.
 
 ## Currency
 

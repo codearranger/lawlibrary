@@ -14,9 +14,12 @@ format contract: what is here, how it is named, and how to read it safely.
 
 ## What a reader can rely on
 
-- **The text is the source's.** Pullers fetch it from the official publisher and a check
-  refuses to write anything whose words are not the source's words in the source's order.
-  Nothing is typed in, paraphrased or filled from memory.
+- **The text is the source's.** Pullers fetch it from the official publisher, and a check
+  refuses to write a document unless every paragraph matches the source character for
+  character: letters, digits, punctuation, symbols and capitals. Nothing in the source may be
+  passed over except what became a heading. Nothing is typed in, paraphrased or filled from
+  memory. The check does not compare white space, and headings and list numbers are the
+  library's own (`docs/conventions.md`, section 7).
 - **The library says what it does not hold.** A gap is a `stub` record that points to the
   official source, a `partial` corpus says what it leaves out, and every document carries its
   source, retrieval date and what the publisher says about currency.

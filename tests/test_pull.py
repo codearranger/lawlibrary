@@ -134,6 +134,26 @@ def test_lists_keep_their_numbering():
     assert html_to_paragraphs(html) == ["1. first", "2. second", "a. x", "b. y", "- dot"]
 
 
+def test_lists_numbered_another_way_are_refused():
+    # The extractor writes the numbers itself, so no check against the source can catch a
+    # wrong one. A list it cannot number as a browser would is refused.
+    for html in (
+        '<ol start="4"><li>x</li></ol>',
+        '<ol type="i"><li>x</li></ol>',
+        '<ol type="A"><li>x</li></ol>',
+        "<ol reversed><li>x</li></ol>",
+        '<ol class="upper-roman"><li>x</li></ol>',
+    ):
+        with pytest.raises(LayoutError, match="numbered in a way the extractor does not reproduce"):
+            html_to_paragraphs(html)
+    with pytest.raises(LayoutError, match="sets its own number"):
+        html_to_paragraphs('<ol><li>a</li><li value="7">b</li></ol>')
+    with pytest.raises(LayoutError, match="more than 26 items"):
+        html_to_paragraphs('<ol type="a">' + "<li>x</li>" * 27 + "</ol>")
+    assert html_to_paragraphs('<ol type="a" start="1"><li>x</li></ol><ol type="1"><li>y</li></ol>') == ["a. x", "1. y"]
+    assert html_to_paragraphs('<ul><li value="3">dot</li></ul>') == ["- dot"]
+
+
 def test_a_table_row_is_one_paragraph():
     html = "<table><tr><td><p>Filing</p><p>of complaint</p></td><td>Fee<br>due</td></tr><tr><td>A</td><td>B</td></tr></table>"
     assert html_to_paragraphs(html) == ["Filing of complaint | Fee due", "A | B"]
@@ -186,14 +206,20 @@ SOURCE_TEXT = plain_text(FRAGMENT)
 BODY = [p for p in PARAGRAPHS if not p.startswith(("Example Code", "Chapter", "Section"))]
 
 
+def _document() -> list[str]:
+    """The fixture as a document body: our headings, and the source's paragraphs under them."""
+    return ["# Example Code", *LINES]
+
+
 def test_verbatim_check_passes_for_faithful_text():
-    stats = verbatim_check(SOURCE_TEXT, BODY, min_coverage=0.6)
+    stats = verbatim_check(SOURCE_TEXT, _document(), min_coverage=0.6)
     assert stats["document_words"] < stats["source_words"]  # headings were left out
+    assert stats["exact_characters"] < stats["source_characters"]
     # The longest run of source words not in the document is the three headings at the top:
     # "Example Code", "Chapter 1 General Provisions", "Section 1. Short title".
     assert stats["longest_gap"] == 10
     with pytest.raises(LayoutError, match="10 consecutive source words are missing.*example code chapter 1"):
-        verbatim_check(SOURCE_TEXT, BODY, min_coverage=0.6, max_gap=9)
+        verbatim_check(SOURCE_TEXT, _document(), min_coverage=0.6, max_gap=9)
 
 
 def test_verbatim_check_ignores_what_the_extractor_adds():
@@ -201,6 +227,157 @@ def test_verbatim_check_ignores_what_the_extractor_adds():
     paras = ['1. "Court" means a court of record.', '2. "Person" includes a [corporation](https://law.example/codes/3#corp).']
     source = '"Court" means a court of record. "Person" includes a corporation.'
     assert verbatim_check(source, paras)["coverage"] == 1.0
+
+
+def test_every_kind_of_added_syntax_is_set_aside_and_a_printed_number_is_not():
+    source = (
+        '"Court" means a court of record. "Person" includes a corporation. '
+        "Filing Fee A fee of $20 $25. 3. Third, as printed."
+    )
+    paras = [
+        '1. "Court" means a court of record.',
+        '2. "Person" includes a [corporation](https://law.example/codes/3#corp).',
+        "Filing | Fee",
+        "| |",  # a row of empty cells holds no text
+        "A fee of ~~$20~~ $25.",
+        "3. Third, as printed.",  # this number is in the source, so it is compared
+    ]
+    stats = verbatim_check(source, paras)
+    assert stats["exact_characters"] == stats["source_characters"]
+    # Renumber it and the document's "4." reads as an added marker, with the source's "3." left out.
+    with pytest.raises(LayoutError, match=r"leaves out: '3\.', before the paragraph '4\. Third, as printed\.'"):
+        verbatim_check(source, [*paras[:-1], "4. Third, as printed."])
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("Answer & counterclaim", "Answer counterclaim"),  # a mark lost inside a paragraph
+        ("In this code:", "In this code;"),  # one mark for another
+        ("$240", "240"),  # a symbol lost
+        ('"Person"', "'Person'"),  # quotation marks changed
+        ("The clerk collects", "The Clerk collects"),  # a capital letter added
+    ],
+)
+def test_punctuation_symbols_and_capitals_count(old, new):
+    altered = [line.replace(old, new) for line in _document()]
+    assert altered != _document()
+    with pytest.raises(LayoutError, match="not the source's text at this point.*Punctuation, symbols and capital"):
+        verbatim_check(SOURCE_TEXT, altered, min_coverage=0.6)
+
+
+def test_a_full_stop_lost_at_the_end_of_a_paragraph_is_left_out_text():
+    clipped = [line.replace("a court of record.", "a court of record") for line in _document()]
+    with pytest.raises(LayoutError, match=r"leaves out: '\.', before the paragraph '2\. \"Person\" includes"):
+        verbatim_check(SOURCE_TEXT, clipped, min_coverage=0.6)
+
+
+def test_marks_next_to_a_heading_belong_to_the_paragraphs():
+    # The end of the paragraph before a heading, and the start of the one after it, are the
+    # places where a lost mark could pass for part of the heading the document rewrote.
+    before = [line.replace("History: Amended 1999.", "History: Amended 1999") for line in _document()]
+    with pytest.raises(LayoutError, match=r"leaves out: '\. Chapter 2 Fees Section 3\. Filing fees'.*it begins with '\.'"):
+        verbatim_check(SOURCE_TEXT, before, min_coverage=0.6)
+    source = "Section 1. Scope. (a) This rule applies. Section 2. [Reserved]"
+    lines = ["### Section 1. Scope", "(a) This rule applies.", "### Section 2. [Reserved]"]
+    assert verbatim_check(source, lines, min_coverage=0.4)
+    after = [lines[0], "a) This rule applies.", lines[2]]
+    with pytest.raises(LayoutError, match=r"leaves out: 'Section 1\. Scope\. \('.*it ends with '\.\('"):
+        verbatim_check(source, after, min_coverage=0.4)
+
+
+def test_a_heading_accounts_for_the_marks_it_keeps():
+    source = 'Definition of "court" "Court" means a court of record. * Note * Not operative.'
+    lines = ['### Definition of "court"', '"Court" means a court of record.', "### * Note *", "Not operative."]
+    assert verbatim_check(source, lines, min_coverage=0.5)
+    # Write the headings without those marks and the marks are unaccounted for.
+    with pytest.raises(LayoutError, match="it ends with '\"', which reads as the start of the paragraph after it"):
+        verbatim_check(source, ["### Definition of court", *lines[1:]], min_coverage=0.5)
+    with pytest.raises(LayoutError, match=r"it begins with '\*', which reads as the end of the paragraph before it"):
+        verbatim_check(source, [*lines[:2], "### Note", lines[3]], min_coverage=0.5)
+
+
+def test_white_space_is_not_compared_but_word_boundaries_are():
+    # The source is read with every tag turned into a space, so a space next to punctuation
+    # cannot be compared. A space lost between two words changes the words, which is caught.
+    loose = [line.replace("the table.1", "the table. 1") for line in _document()]
+    assert loose != _document()
+    assert verbatim_check(SOURCE_TEXT, loose, min_coverage=0.6)
+    joined = [line.replace("on request", "onrequest") for line in _document()]
+    with pytest.raises(LayoutError, match="'onrequest'.*invented, altered or reordered"):
+        verbatim_check(SOURCE_TEXT, joined, min_coverage=0.6)
+
+
+def test_a_short_paragraph_left_out_fails():
+    # A few words are far inside max_gap, so the word limits alone let this through.
+    short = [line for line in _document() if line != "Copies are certified on request."]
+    with pytest.raises(LayoutError, match=r"leaves out: 'Copies are certified on request\.', after the last paragraph"):
+        verbatim_check(SOURCE_TEXT, short, min_coverage=0.6)
+    middle = [line for line in _document() if line != "In this code:"]
+    with pytest.raises(
+        LayoutError,
+        match=r"leaves out: 'Section 2\. Definitions In this code:', before the paragraph '1\. \"Court\".*"
+        r"'in' is not in the headings there \(### Section 2\. Definitions\)",
+    ):
+        verbatim_check(SOURCE_TEXT, middle, min_coverage=0.6)
+
+
+def test_source_text_is_left_out_only_as_a_heading_or_by_name():
+    source = SOURCE_TEXT + " Back to top"
+    with pytest.raises(LayoutError, match="leaves out: 'Back to top', after the last paragraph; there is no heading there"):
+        verbatim_check(source, _document(), min_coverage=0.6)
+    assert verbatim_check(source, _document(), left_out=["Back to top"], min_coverage=0.6)
+    with pytest.raises(LayoutError, match="left_out names 'Back to top', but the document does not pass over"):
+        verbatim_check(SOURCE_TEXT, _document(), left_out=["Back to top"], min_coverage=0.6)
+    with pytest.raises(LayoutError, match="has no words in it"):
+        verbatim_check(SOURCE_TEXT, _document(), left_out=["* * *"], min_coverage=0.6)
+    # A heading we did not write does not account for the source's heading.
+    renamed = [line.replace("## Chapter 2 Fees", "## Part 2 Fees") for line in _document()]
+    with pytest.raises(LayoutError, match="leaves out: 'Chapter 2 Fees Section 3. Filing fees'"):
+        verbatim_check(SOURCE_TEXT, renamed, min_coverage=0.6)
+
+
+def test_a_heading_the_source_prints_twice_has_to_be_named():
+    source = "CERTIFICATE. Certificate. We, the undersigned, do declare."
+    lines = ["## Certificate", "We, the undersigned, do declare."]
+    with pytest.raises(LayoutError, match="leaves out: 'CERTIFICATE. Certificate.'"):
+        verbatim_check(source, lines, min_coverage=0.5)
+    assert verbatim_check(source, lines, left_out=["Certificate."], min_coverage=0.5)
+
+
+def test_text_that_repeats_its_heading_is_found_after_it():
+    source = "Section 1. Repealed. Repealed. Section 2. Reserved. Reserved."
+    lines = ["### Section 1. Repealed", "Repealed.", "### Section 2. Reserved", "Reserved."]
+    assert verbatim_check(source, lines, min_coverage=0.2)["exact_characters"] == len("Repealed.Reserved.")
+    # Leave the second body out and its words are not all in the heading: one is there twice.
+    with pytest.raises(LayoutError, match=r"leaves out: 'Section 2\. Reserved\. Reserved\.', after the last paragraph"):
+        verbatim_check(source, lines[:-1], min_coverage=0.1)
+
+
+def test_identical_lines_after_a_heading_keep_their_places():
+    source = "Signatures ____ ____ ____ Done."
+    lines = ["## Signatures", "____", "____", "____", "Done."]
+    assert verbatim_check(source, lines, min_coverage=0.4)["exact_characters"] == 17
+    with pytest.raises(LayoutError, match="leaves out: '____', before the paragraph 'Done.'"):
+        verbatim_check(source, [*lines[:3], lines[4]], min_coverage=0.4)
+
+
+def test_punctuation_on_its_own_is_text_too():
+    with pytest.raises(LayoutError, match=r"leaves out: '\* \* \*', before the paragraph 'Two\.'"):
+        verbatim_check("One. * * * Two.", ["One.", "Two."])
+    assert verbatim_check("One. * * * Two.", ["One.", "* * *", "Two."])["exact_characters"] == 11
+    # A heading of ours does not turn a line of asterisks into heading text.
+    with pytest.raises(LayoutError, match=r"leaves out: '\* \* \*'.*it has no words, so it is not a heading"):
+        verbatim_check("One. * * * Two.", ["One.", "## Part Two", "Two."])
+    with pytest.raises(LayoutError, match=r"leaves out: '\* \* \* Part Two'.*it begins with '\*\*\*'"):
+        verbatim_check("One. * * * Part Two Two.", ["One.", "## Part Two", "Two."], min_coverage=0.4)
+
+
+def test_a_minor_heading_of_ours_accounts_for_nothing():
+    source = "One. Notes Two."
+    with pytest.raises(LayoutError, match="leaves out: 'Notes', before the paragraph 'Two.'; there is no heading there"):
+        verbatim_check(source, ["One.", "#### Notes (not operative text)", "Two."], min_coverage=0.5)
+    assert verbatim_check(source, ["One.", "### Notes", "Two."], min_coverage=0.5)
 
 
 def test_an_altered_sentence_fails():
@@ -225,7 +402,9 @@ def test_a_dropped_passage_fails():
     kept = [" ".join(f"word{n}" for n in range(200) if not 60 <= n < 110)]
     with pytest.raises(LayoutError, match="50 consecutive source words are missing.*word60"):
         verbatim_check(source, kept)
-    assert verbatim_check(source, kept, max_gap=50, min_coverage=0.7)["longest_gap"] == 50
+    # Raising the word limits does not let a hole in a paragraph through.
+    with pytest.raises(LayoutError, match="word59 word' the document has '110 .* where the source has '60 "):
+        verbatim_check(source, kept, max_gap=50, min_coverage=0.7)
 
 
 def test_low_coverage_fails_even_without_one_long_gap():
@@ -400,11 +579,11 @@ LINES = [
 ]
 
 
-def _draft(lib, corpus_id="xx/corpora/code", lines=LINES, sources=None, **kwargs):
+def _draft(lib, corpus_id="xx/corpora/code", lines=LINES, sources=None, title="Example Code", **kwargs):
     return build_document(
         lib / corpus_id,
         "code",
-        title="Example Code",
+        title=title,
         citation="Ex. Code",
         doc_type="code",
         text_status="consolidated",
@@ -462,6 +641,21 @@ def test_build_document_runs_the_verbatim_check(tmp_path):
         _draft(lib, lines=altered)
     with pytest.raises(LayoutError, match="would read as a heading"):
         _draft(lib, lines=[*LINES, "#1 is the first item"])
+    with pytest.raises(LayoutError, match="not the source's text at this point"):
+        _draft(lib, lines=[line.replace("In this code:", "In this code.") for line in LINES])
+    with pytest.raises(LayoutError, match="leaves out: 'Copies are certified on request.'"):
+        _draft(lib, lines=LINES[:-1])
+
+
+def test_build_document_accounts_for_the_title_and_for_named_omissions(tmp_path):
+    lib = build_tree(tmp_path)
+    # The fixture prints "Example Code" above the first chapter. Our title accounts for it.
+    with pytest.raises(LayoutError, match="leaves out: 'Example Code Chapter 1 General Provisions"):
+        _draft(lib, title="Model Code")
+    longer = SOURCE_TEXT + " Back to top"
+    with pytest.raises(LayoutError, match="leaves out: 'Back to top'"):
+        _draft(lib, verify_text=longer)
+    assert _draft(lib, verify_text=longer, left_out=["Back to top"]).frontmatter["units"] == 3
 
 
 def test_write_corpus_writes_everything_or_nothing(tmp_path):
