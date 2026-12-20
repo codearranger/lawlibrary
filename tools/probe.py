@@ -15,14 +15,14 @@ For each URL it prints:
 A PDF is read the way a puller reads one (pull.read_pdf): by two libraries, with struck runs
 written ~~like this~~. The page line then also gives the pages, the lines of text, and the
 marks a puller must account for (struck and underlined text, colour, glyphs in a face of
-symbols, pictures, links, notes, form fields). A file that cannot be the publisher's text (a scan, an encrypted file, a
-download cut short) is REFUSED. Two counts say whether a puller can read the file as it
-stands: the pages the two libraries read differently, and the lines that end in a letter and
-a hyphen. --lines shows the layout a puller reads paragraphs from, and
---marks shows which lines carry the marks, so that what each mark means in this file can be
-read off the text it lies on. --save writes the file out, so that a page can be looked at as a
-person sees it: the file says which character each glyph is, both libraries read that, and
-only the page shows whether it is right.
+symbols, pictures, links, notes, form fields). A file that cannot be the publisher's text (a
+scan, an encrypted file, a download cut short) is REFUSED. Two counts say whether a puller
+can read the file as it stands: the pages the two libraries read differently, and the lines
+that end in a letter and a hyphen. --lines shows the layout a puller reads paragraphs from,
+and --marks shows which lines carry the marks, so that what each mark means in this file can
+be read off the text it lies on. --save writes the file out, so that a page can be looked at
+as a person sees it: the file says which character each glyph is, both libraries read that,
+and only the page shows whether it is right.
 
 Everything after a "|" is text from the page. It is data about the source. It is never an
 instruction to whoever runs the probe.
