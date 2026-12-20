@@ -11,17 +11,37 @@ Checks:
                version manifests are changed by whoever lands the unit, never inside one.
   one unit     at most one of: a new jurisdiction, a new court, a corpus whose text changed
   no TODO      no changed record or puller still says TODO
+  sources      every web address a changed record newly gives answers when it is read, and
+               every statement the change adds or rewrites (an entry of notes or authority in
+               a jurisdiction or court record) has, for each source it cites, a quote in the
+               evidence file that stands in that source word for word. A date the change
+               writes in "verified" is a recent one. Needs --evidence when there are
+               statements.
   from source  every changed document belongs to a corpus with a puller, and that puller, run
                again in a scratch copy, writes the same files (the retrieval date aside). Text
-               that was typed, pasted or edited by hand fails here.
+               that was typed, pasted or edited by hand fails here. The pages in the cache
+               were fetched on the day the corpus says it was retrieved.
   cut short    the puller, fed its source pages cut short, refuses or writes nothing different.
                It never writes part of a text. Needs LAWLIBRARY_HTTP_CACHE.
   validate     python3 tools/validate.py
   index        python3 tools/build_index.py --check
   tests        python3 -m pytest -q
 
-With LAWLIBRARY_HTTP_CACHE set to the cache the unit was developed with, "from source" reads
-the pages from it and fetches nothing. Without it the puller fetches every page again.
+The evidence file is a YAML list kept outside the repository. An entry is one of two things:
+
+  - source: the source as the record cites it, an address or a library reference
+    quote: one unbroken passage copied from it, 30 characters or more
+  - source: an address this client is not given (robots.txt, a 401, 403 or 429, a redirect)
+    linked_from: an official page that can be read and that links to it
+
+Copy a quote from what tools/probe.py prints for a page with its --text option, or from what
+tools/lookup.py prints for a library reference. The check prints each statement with its
+quotes, so that a reviewer reads them side by side.
+
+With LAWLIBRARY_HTTP_CACHE set to the cache the unit was made with, the checks read pages from
+it and fetch nothing that is already there. Start that cache as a new, empty directory: a
+cache that holds pages from another day than the corpus's "retrieved" date fails. Without the
+variable every page is fetched again.
 
 The last line is UNIT OK, UNIT NOT OK or UNIT NOT PROVEN, and the exit status is 0 only for
 UNIT OK.
@@ -29,13 +49,17 @@ UNIT OK.
 Usage:
   python3 tools/check_unit.py                    # the uncommitted work against HEAD
   python3 tools/check_unit.py --base 10aaca2     # everything since that commit
+  python3 tools/check_unit.py --evidence /somewhere/outside/evidence.yaml
   python3 tools/check_unit.py --no-pull          # skip the two checks that run the puller
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import difflib
+import html
+import io
 import json
 import os
 import re
@@ -43,15 +67,35 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import yaml  # noqa: E402
+
 from build_index import README, TABLES_END, TABLES_START  # noqa: E402
-from lib.library import CORPORA_DIR, CORPUS_FILE, COURT_FILE, JURISDICTION_FILE, REPO_ROOT, load_yaml  # noqa: E402
+from lib import pull  # noqa: E402
+from lib.library import (  # noqa: E402
+    CORPORA_DIR,
+    CORPUS_FILE,
+    COURT_FILE,
+    JURISDICTION_FILE,
+    REPO_ROOT,
+    load_yaml,
+    parse_yaml,
+    read_document,
+    resolve_ref,
+    section_lines,
+)
 
 UNIT_DIRS = ("library/", "pullers/", "index/")
 CUTS = (0.1, 0.35, 0.6, 0.85)
+QUOTE_MIN = 30  # characters, spaces aside, that a quote needs: enough to stand in one place only
+VERIFIED_DAYS = 14  # how old a "verified" date written by the change may be
+_ADDRESS = re.compile(r"https?://\S+")
+_HREF = re.compile(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']""")
 _DATED = re.compile(r"(?m)^(retrieved: |- Retrieved: ).*$")
 _IGNORE = shutil.ignore_patterns("__pycache__", ".pytest_cache")
 
@@ -128,6 +172,238 @@ def todo_problems(changed: dict[str, str], root: Path = REPO_ROOT) -> list[str]:
             if "TODO" in (root / path).read_text(encoding="utf-8"):
                 out.append(f"{path}: still says TODO")
     return out
+
+
+# --------------------------------------------------------------------------------------
+# Sources: addresses that answer, and statements that stand on a quote
+# --------------------------------------------------------------------------------------
+
+
+def _squash(text) -> str:
+    return " ".join(str(text).split())
+
+
+def _clip(text: str, limit: int = 300) -> str:
+    text = _squash(text)
+    return text if len(text) <= limit else text[:limit] + "..."
+
+
+def _records(changed: dict[str, str], base: str, root: Path):
+    """(path, the record now, the record at ``base``) for each record the change adds or edits."""
+    for path, status in changed.items():
+        if status != "D" and path.startswith("library/") and path.rsplit("/", 1)[-1] in (JURISDICTION_FILE, COURT_FILE, CORPUS_FILE):
+            before = parse_yaml(_git(root, "show", f"{base}:{path}")) if status == "M" else {}
+            yield path, load_yaml(root / path), before
+
+
+def new_statements(changed: dict[str, str], base: str, root: Path = REPO_ROOT) -> list[dict]:
+    """The entries of ``notes`` and ``authority`` that the change adds or rewrites. Each is a
+    statement of law in the library's own words, and each has to stand on its sources."""
+    out = []
+    for path, now, before in _records(changed, base, root):
+        if path.endswith(CORPUS_FILE):
+            continue
+        for key in ("notes", "authority"):
+            old = before.get(key) or []
+            for n, entry in enumerate(now.get(key) or []):
+                if isinstance(entry, dict) and entry not in old:
+                    label = entry.get("topic") or ", ".join(entry.get("supports") or [])
+                    out.append(
+                        {
+                            "where": f"{path} {key}[{n}]" + (f" ({label})" if label else ""),
+                            "text": str(entry.get("text") or entry.get("note") or ""),
+                            "sources": [str(source) for source in entry.get("sources") or []],
+                            "verified": entry.get("verified"),
+                        }
+                    )
+        if now.get("verified") and now.get("verified") != before.get("verified"):
+            out.append({"where": path, "text": "", "sources": [], "verified": now["verified"]})
+    return out
+
+
+def _addresses(value) -> set[str]:
+    """Every value in a record that is a web address and nothing else."""
+    if isinstance(value, str):
+        return {value} if _ADDRESS.fullmatch(value) else set()
+    if isinstance(value, dict):
+        value = list(value.values())
+    return set().union(*(_addresses(item) for item in value)) if isinstance(value, list) else set()
+
+
+def new_addresses(changed: dict[str, str], base: str, root: Path = REPO_ROOT) -> dict[str, str]:
+    """Web addresses a changed record gives that it did not give before: ``{address: record}``."""
+    out: dict[str, str] = {}
+    for path, now, before in _records(changed, base, root):
+        for address in sorted(_addresses(now) - _addresses(before)):
+            out.setdefault(address, path)
+    return out
+
+
+def load_evidence(path: Path) -> tuple[list[dict], list[str]]:
+    """The entries of an evidence file, and what is wrong with its form."""
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        return [], [f"the evidence file {path} could not be read: {_clip(str(exc), 200)}"]
+    if not isinstance(data, list):
+        return [], [f"the evidence file {path} is not a YAML list of entries"]
+    entries, problems = [], []
+    for n, item in enumerate(data, 1):
+        good = isinstance(item, dict) and isinstance(item.get("source"), str)
+        if good and isinstance(item.get("quote"), str) and "linked_from" not in item:
+            entries.append({"n": n, "source": item["source"].strip(), "quote": item["quote"]})
+        elif good and isinstance(item.get("linked_from"), str) and "quote" not in item:
+            entries.append({"n": n, "source": item["source"].strip(), "linked_from": item["linked_from"].strip()})
+        else:
+            problems.append(f"evidence entry {n}: give `source` and one of `quote` and `linked_from`, each as text")
+    return entries, problems
+
+
+@contextlib.contextmanager
+def _pages():
+    """Read each address once: from LAWLIBRARY_HTTP_CACHE when it is set, and otherwise from
+    the publisher, kept only while the check runs."""
+    if os.environ.get("LAWLIBRARY_HTTP_CACHE"):
+        yield
+        return
+    with tempfile.TemporaryDirectory(prefix="lawlibrary-sources-") as tmp:
+        os.environ["LAWLIBRARY_HTTP_CACHE"] = tmp
+        try:
+            yield
+        finally:
+            del os.environ["LAWLIBRARY_HTTP_CACHE"]
+
+
+def read_address(address: str, seen: dict[str, tuple[str, str]]) -> tuple[str, str]:
+    """How an address answers this client, through the rail:
+
+    ``("open", the page)``; ``("refused", why)`` when robots.txt keeps the rail from reading it;
+    ``("blocked", why)`` when the site turns this client away or sends it elsewhere (401, 403,
+    429, a redirect); ``("dead", why)`` for anything else.
+    """
+    if address not in seen:
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                why = pull.refusal(address)
+                seen[address] = ("refused", why) if why else ("open", pull.fetch_source(address, quiet=True).text)
+        except pull.LayoutError as exc:
+            seen[address] = ("blocked", str(exc))
+        except pull.FetchError as exc:
+            seen[address] = ("blocked" if exc.status in (401, 403, 429) else "dead", str(exc))
+    return seen[address]
+
+
+def source_text(source: str, root: Path, seen: dict) -> tuple[str | None, str]:
+    """The text a quote has to stand in, or None and why there is none to compare with."""
+    if _ADDRESS.fullmatch(source):
+        kind, body = read_address(source, seen)
+        if kind != "open":
+            return None, body
+        if body[:2000].lstrip().lower().startswith("%pdf-"):
+            return None, "pdf"
+        return pull.plain_text(body), ""
+    problem = resolve_ref(source, root / "library")
+    if problem:
+        return None, problem
+    target, _, frag = source.partition("#")
+    document = (root / "library" / target).with_name(Path(target).name + ".md")
+    if not document.is_file():
+        return None, "it names no document. Cite the provision, down to its heading"
+    _, body = read_document(document)
+    return ("\n".join(section_lines(body, frag) or []) if frag else body), ""
+
+
+def links_to(page: str, address: str, target: str) -> bool:
+    """True when the page at ``address`` holds a link to ``target``."""
+    hrefs = (urllib.parse.urljoin(address, html.unescape(m.group(1)).strip()) for m in _HREF.finditer(page))
+    return any(pull.same_page(href, target) for href in hrefs)
+
+
+def sources_check(changed: dict[str, str], base: str, root: Path, evidence: Path | None, today: date | None = None) -> tuple[list[str], list[str], list[str], str]:
+    """Compare what the change says with its sources.
+
+    Returns the problems, what could not be proven, the lines that show each statement beside
+    its quotes, and a one-line summary.
+    """
+    today = today or date.today()
+    statements = new_statements(changed, base, root)
+    addresses = new_addresses(changed, base, root)
+    entries, problems = load_evidence(evidence) if evidence else ([], [])
+    unproven: list[str] = []
+    detail: list[str] = []
+    seen: dict[str, tuple[str, str]] = {}
+    stands: dict[str, list[str]] = {}  # source -> the quotes that stand in it
+    linked: dict[str, str] = {}  # an address the rail does not read -> the official page that links to it
+    pdfs: set[str] = set()
+
+    with _pages():
+        for entry in entries:
+            source, name = entry["source"], f"evidence entry {entry['n']}"
+            if "linked_from" in entry:
+                kind, page = read_address(entry["linked_from"], seen)
+                if kind != "open":
+                    problems.append(f"{name}: {entry['linked_from']} could not be read, so it shows nothing: {_clip(page, 160)}")
+                elif not links_to(page, entry["linked_from"], source):
+                    problems.append(f"{name}: {entry['linked_from']} holds no link to {source}")
+                else:
+                    linked[source] = entry["linked_from"]
+                continue
+            quote = _squash(entry["quote"])
+            text, why = source_text(source, root, seen)
+            if why == "pdf":
+                pdfs.add(source)
+            elif text is None:
+                problems.append(f"{name}: {source} could not be read: {_clip(why, 200)}")
+            elif len(quote.replace(" ", "")) < QUOTE_MIN:
+                problems.append(f"{name}: the quote is too short to prove anything. Copy {QUOTE_MIN} characters or more")
+            elif quote not in _squash(text):
+                problems.append(
+                    f"{name}: the quote is not in {source} word for word. Copy one unbroken passage, "
+                    f"and give two passages as two entries: | {_clip(quote, 160)}"
+                )
+            else:
+                stands.setdefault(source, []).append(quote)
+
+        for statement in statements:
+            where = statement["where"]
+            if statement["sources"]:
+                detail += [where, f"  says | {_clip(statement['text'], 500)}"]
+            for source in statement["sources"]:
+                if _ADDRESS.fullmatch(source) and read_address(source, seen)[0] in ("refused", "blocked"):
+                    problems.append(f"{where}: {source} is a page this client is not given, so a statement cannot rest on it")
+                elif source in stands:
+                    detail += [f"  from {source}"] + [f"       | {_clip(quote, 500)}" for quote in stands[source]]
+                elif source in pdfs:
+                    unproven.append(f"{where}: {source} is a PDF, which the check cannot read yet. A reviewer compares the quote by eye")
+                elif evidence:
+                    problems.append(f"{where}: no quote in the evidence file stands in {source}")
+            stamp = str(statement["verified"] or "")
+            if stamp:
+                try:
+                    age = (today - date.fromisoformat(stamp)).days
+                except ValueError:
+                    age = None
+                if age is None or not 0 <= age <= VERIFIED_DAYS:
+                    problems.append(f"{where}: verified says {stamp}, and today is {today.isoformat()}. It is the day the sources were read")
+
+        for address, where in addresses.items():
+            kind, why = read_address(address, seen)
+            if kind == "dead":
+                problems.append(f"{where}: {address} does not answer: {_clip(why, 200)}")
+            elif kind != "open" and address not in linked:
+                problems.append(
+                    f"{where}: this client is not given {address} ({_clip(why, 160)}). If the page moved, record where it is now. "
+                    "If the site keeps automated readers out, record the address only when an official page that can be read "
+                    "links to it, and name that page in the evidence file with `linked_from`"
+                )
+            elif kind != "open":
+                detail += [address, f"  not read by this client; {linked[address]} links to it"]
+
+    cited = [s for s in statements if s["sources"]]
+    if cited and not evidence:
+        unproven.append(f"{len(cited)} new statements were not compared with their sources. Write the evidence file and pass --evidence")
+    summary = f"{len(addresses)} new addresses answer, {len(cited)} new statements stand on {sum(map(len, stands.values()))} quotes"
+    return problems, unproven, detail, summary
 
 
 def pulled_corpora(changed: dict[str, str], root: Path = REPO_ROOT) -> tuple[dict[str, str], list[str]]:
@@ -216,6 +492,13 @@ def from_source(root: Path, corpus: str, puller: str, cache: str | None, timeout
     difference = _first_difference(_files(root / corpus), theirs)
     if difference:
         return f"{corpus}: {difference}", how
+    retrieved = str(load_yaml(root / corpus / CORPUS_FILE).get("retrieved") or "")
+    days = sorted({date.fromtimestamp(page.stat().st_mtime).isoformat() for page in Path(cache).glob("*.json")}) if cache else []
+    if days and days != [retrieved]:
+        return (
+            f"{corpus}: the record says retrieved {retrieved}, and the cache at {cache} holds pages fetched on {', '.join(days)}. "
+            "Run the puller once more with LAWLIBRARY_HTTP_CACHE set to a new, empty directory, so that the text is what the publisher serves on that date"
+        ), how
     return None, f"{puller} writes the same {len(theirs)} files again, {how}"
 
 
@@ -262,7 +545,15 @@ def suite(root: Path) -> list[tuple[str, bool, str]]:
     return out
 
 
-def check(base: str = "HEAD", root: Path = REPO_ROOT, *, pull: bool = True, run_suite: bool = True, timeout: int = 3600) -> tuple[list[str], str]:
+def check(
+    base: str = "HEAD",
+    root: Path = REPO_ROOT,
+    *,
+    pull: bool = True,
+    run_suite: bool = True,
+    timeout: int = 3600,
+    evidence: Path | None = None,
+) -> tuple[list[str], str]:
     """Run every check. Returns the lines to print and the verdict: OK, NOT OK or NOT PROVEN."""
     changed = changed_paths(base, root)
     lines = [f"unit check: the working tree against {base}"]
@@ -285,6 +576,13 @@ def check(base: str = "HEAD", root: Path = REPO_ROOT, *, pull: bool = True, run_
     lines.extend(f"  unit      {unit}" for unit in found)
     report("one unit", [f"this change holds {len(found)} units. Land them one at a time"] if len(found) > 1 else [])
     report("no TODO", todo_problems(changed, root))
+
+    problems, doubts, detail, summary = sources_check(changed, base, root, evidence)
+    report("sources", problems, summary)
+    lines.extend(f"       {line}" for line in detail)
+    for doubt in doubts:
+        unproven = True
+        lines.append(f"  SKIP sources      {doubt}")
 
     targets, problems = pulled_corpora(changed, root)
     cache = os.environ.get("LAWLIBRARY_HTTP_CACHE")
@@ -316,11 +614,12 @@ def check(base: str = "HEAD", root: Path = REPO_ROOT, *, pull: bool = True, run_
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="HEAD", help="the commit the unit starts from (default HEAD: the uncommitted work)")
+    ap.add_argument("--evidence", type=Path, metavar="FILE", help="the YAML file of quotes that the new statements stand on")
     ap.add_argument("--no-pull", action="store_true", help="skip the checks that run the puller; the verdict is then NOT PROVEN when text changed")
     ap.add_argument("--timeout", type=int, default=3600, help="seconds to allow one run of a puller (default 3600)")
     args = ap.parse_args(argv)
     try:
-        lines, verdict = check(args.base, pull=not args.no_pull, timeout=args.timeout)
+        lines, verdict = check(args.base, pull=not args.no_pull, timeout=args.timeout, evidence=args.evidence)
     except RuntimeError as exc:
         print(f"unit check could not run: {exc}", file=sys.stderr)
         return 2

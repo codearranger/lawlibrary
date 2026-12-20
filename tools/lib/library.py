@@ -58,10 +58,14 @@ def _plain(value):
     return value
 
 
-def load_yaml(path: Path) -> dict:
-    with path.open(encoding="utf-8") as fh:
-        data = yaml.safe_load(fh)
+def parse_yaml(text: str) -> dict:
+    """A record from its YAML text. Anything that is not a mapping reads as an empty record."""
+    data = yaml.safe_load(text)
     return _plain(data) if isinstance(data, dict) else {}
+
+
+def load_yaml(path: Path) -> dict:
+    return parse_yaml(path.read_text(encoding="utf-8"))
 
 
 def split_frontmatter(text: str) -> tuple[dict | None, str]:

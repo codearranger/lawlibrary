@@ -24,7 +24,8 @@ Usage:
   python3 tools/probe.py --rules https://www.example.gov/code            # robots.txt only
   python3 tools/probe.py --links 'chapter' https://www.example.gov/code  # links that match
   python3 tools/probe.py --headings https://www.example.gov/code         # h1 to h6, in order
-  python3 tools/probe.py --find 'Section 1\\b' https://www.example.gov/code
+  python3 tools/probe.py --find 'Section 1\\b' https://www.example.gov/code            # in the HTML
+  python3 tools/probe.py --text 'Section 1\\b' --context 1500 https://www.example.gov/code  # in the text
   python3 tools/probe.py --between '<div id="content">' '<footer' https://www.example.gov/code
 """
 
@@ -121,6 +122,13 @@ def page_lines(source: pull.Source, args: argparse.Namespace) -> list[str]:
             a, b = max(0, m.start() - args.context), min(len(text), m.end() + args.context)
             lines.append(f"            at {m.start():,} | {' '.join(text[a:b].split())}")
 
+    if args.text:
+        hits = list(re.finditer(args.text, plain))
+        lines.append(f"  in text   {len(hits)} places match {args.text!r}" + (f", the first {args.limit}" if len(hits) > args.limit else ""))
+        for m in hits[: args.limit]:
+            a, b = max(0, m.start() - args.context), min(len(plain), m.end() + args.context)
+            lines.append(f"            | {plain[a:b]}")
+
     if args.between:
         start, end = args.between
         try:
@@ -170,15 +178,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--links", nargs="?", const="", metavar="REGEX", help="list links whose address or text matches (all links without REGEX)")
     ap.add_argument("--headings", action="store_true", help="list the heading tags h1 to h6 in order")
     ap.add_argument("--find", metavar="REGEX", help="show each place the page's HTML matches")
+    ap.add_argument("--text", metavar="REGEX", help="show each place the page's text matches, tags left out: read a provision here, and copy a quote from here")
     ap.add_argument("--between", nargs=2, metavar=("START", "END"), help="bound a fragment as a puller will and report on it")
     ap.add_argument("--show", type=int, default=400, help="characters of text to show (default 400)")
     ap.add_argument("--limit", type=int, default=40, help="most links, headings or places to list (default 40)")
-    ap.add_argument("--context", type=int, default=120, help="characters to show around each --find match (default 120)")
+    ap.add_argument("--context", type=int, default=120, help="characters to show around each --find or --text match (default 120)")
     ap.add_argument("--encoding", help="decode the page with this encoding, e.g. cp1252, when the text comes out garbled")
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests to one site (default 2)")
     ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
     args = ap.parse_args(argv)
-    for name in ("links", "find"):
+    for name in ("links", "find", "text"):
         try:
             re.compile(getattr(args, name) or "")
         except re.error as exc:

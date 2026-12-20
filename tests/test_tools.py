@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+import yaml
 from conftest import FakeResponse
 from helpers import build_tree, corpus, edit_yaml, read_yaml
 
@@ -588,9 +589,10 @@ def test_the_probe_reports_what_a_puller_will_get(web, tmp_path, monkeypatch, ca
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
     web[ROBOTS] = "User-agent: *\nCrawl-delay: 3\nDisallow: /search\n"
     web[URL] = PAGE
-    args = [URL, "--headings", "--links", "", "--find", "Section 1", "--between", '<div id="content">', "<footer>"]
+    args = [URL, "--headings", "--links", "", "--find", "Section 1", "--text", "court of record", "--between", '<div id="content">', "<footer>"]
     assert probe.main(args) == 0
     out = capsys.readouterr().out
+    assert "in text   1 places match 'court of record'" in out and "means a court of record." in out
     assert "rules     robots.txt allows this client (lawlibrary-puller/0.2)" in out
     assert "crawl delay: 3; content signals: none" in out and "AI readers turned away: none" in out
     assert "verdict   OPEN\n" in out and "page      html, " in out and "title | Example Code" in out
@@ -822,3 +824,118 @@ def test_nothing_to_check_is_not_a_pass(unit):
     assert result == "NOT OK" and "nothing differs from HEAD" in out
     lines, result = check_unit.check("HEAD~1", unit, run_suite=False, timeout=120)
     assert result == "OK", lines
+
+
+# ----------------------------------------------------------------------------- the unit check: sources
+
+ACT = "https://law.example.gov/acts/courts"
+CODE = "https://codes.example.com/north"
+QUOTE = "The trial court of each county has original jurisdiction in all civil cases."
+ACT_PAGE = (
+    "<html><body><h1>Courts Act</h1>\n<p>Section 4. The trial court of each county has original\n"
+    f'jurisdiction in all civil cases.</p><p>See <a href="{CODE}">the code at its publisher</a>.</p></body></html>'
+)
+SECTION = "xx/corpora/constitution/constitution#article-i-section-2"
+
+
+@pytest.fixture
+def stated(unit, web, tmp_path_factory):
+    """The unit, a way to add a statement to a jurisdiction record, and a way to write the
+    evidence file for it."""
+    web[ACT] = ACT_PAGE
+    record = unit / "library/xx/north/jurisdiction.yaml"
+
+    def say(sources=(ACT,), verified=None, **more):
+        data = read_yaml(record)
+        note = {"topic": "courts", "text": "Each county's trial court hears every civil case.", "sources": list(sources)}
+        data["notes"] = [*(data.get("notes") or []), {**note, "verified": verified or date.today().isoformat()}]
+        data.update(more)
+        record.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8")
+
+    def proof(*entries):
+        path = tmp_path_factory.mktemp("work") / "evidence.yaml"
+        path.write_text(yaml.safe_dump(list(entries), sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8")
+        return path
+
+    return unit, say, proof
+
+
+def test_a_statement_stands_on_a_quote_from_each_source(stated):
+    root, say, proof = stated
+    say(sources=[ACT, SECTION])
+    result, out = verdict(root)
+    assert result == "NOT PROVEN" and "1 new statements were not compared with their sources" in out
+    result, out = verdict(root, evidence=proof({"source": ACT, "quote": QUOTE}, {"source": SECTION, "quote": "The judicial power is vested in the courts."}))
+    assert result == "OK", out
+    assert "1 new addresses answer, 1 new statements stand on 2 quotes" in out
+    assert "(courts)" in out and "says | Each county's trial court hears every civil case." in out
+    assert f"from {ACT}" in out and f"| {QUOTE}" in out  # the reviewer reads statement and quote together
+
+
+@pytest.mark.parametrize(
+    ("entry", "message"),
+    [
+        ({"source": ACT, "quote": "The trial court of each county has jurisdiction in all civil cases."}, f"the quote is not in {ACT} word for word"),
+        ({"source": ACT, "quote": "The trial court of each county ... in all civil cases."}, f"the quote is not in {ACT} word for word"),
+        ({"source": ACT, "quote": "original jurisdiction"}, "the quote is too short to prove anything"),
+        ({"source": ACT + "/gone", "quote": QUOTE}, f"{ACT}/gone could not be read"),
+        ({"source": ACT}, "evidence entry 1: give `source` and one of `quote` and `linked_from`"),
+        ({"source": "xx/north", "quote": QUOTE}, "it names no document"),
+    ],
+)
+def test_a_quote_that_is_not_the_words_of_the_source_proves_nothing(stated, entry, message):
+    root, say, proof = stated
+    say()
+    result, out = verdict(root, evidence=proof(entry))
+    assert result == "NOT OK" and message in out
+    assert f"no quote in the evidence file stands in {ACT}" in out
+
+
+def test_every_new_address_answers_or_is_linked_from_a_page_that_does(stated, web):
+    root, say, proof = stated
+    gazette = "https://law.example.gov/gazette"
+    web["https://codes.example.com/robots.txt"] = "User-agent: *\nContent-Signal: ai-train=no\nAllow: /\n"
+    say(official_sources=[{"name": "Code", "url": CODE, "kind": "code"}, {"name": "Gazette", "url": gazette, "kind": "gazette"}])
+    good = {"source": ACT, "quote": QUOTE}
+    result, out = verdict(root, evidence=proof(good))
+    assert result == "NOT OK"
+    assert f"{gazette} does not answer: could not fetch" in out
+    assert f"this client is not given {CODE} (robots.txt on codes.example.com reserves a use of its pages" in out
+    web[gazette] = "<html><body><p>The gazette.</p></body></html>"
+    result, out = verdict(root, evidence=proof(good, {"source": CODE, "linked_from": ACT}))
+    assert result == "OK", out
+    assert f"not read by this client; {ACT} links to it" in out
+    result, out = verdict(root, evidence=proof(good, {"source": CODE, "linked_from": gazette}))
+    assert result == "NOT OK" and f"{gazette} holds no link to {CODE}" in out
+    assert CODE not in web.fetched  # a page the publisher reserves is never fetched, not even to check it
+
+
+def test_a_statement_cannot_rest_on_a_page_this_client_is_not_given(stated, web):
+    root, say, proof = stated
+    web["https://codes.example.com/robots.txt"] = "User-agent: GPTBot\nDisallow: /\n"
+    say(sources=[CODE])
+    result, out = verdict(root, evidence=proof({"source": CODE, "linked_from": ACT}))
+    assert result == "NOT OK" and f"{CODE} is a page this client is not given, so a statement cannot rest on it" in out
+
+
+def test_verified_is_the_day_the_sources_were_read(stated):
+    root, say, proof = stated
+    say(verified="2025-06-01")
+    result, out = verdict(root, evidence=proof({"source": ACT, "quote": QUOTE}))
+    assert result == "NOT OK" and "verified says 2025-06-01, and today is " in out
+
+
+def test_a_pdf_source_is_left_to_the_reviewer(stated, web):
+    root, say, proof = stated
+    web[ACT + ".pdf"] = "%PDF-1.7 binary"
+    say(sources=[ACT + ".pdf"])
+    result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": QUOTE}))
+    assert result == "NOT PROVEN" and "is a PDF, which the check cannot read yet" in out
+
+
+def test_the_cache_holds_pages_from_the_day_of_retrieval(unit):
+    for page in (unit / "cache").glob("*.json"):
+        os.utime(page, (page.stat().st_atime, page.stat().st_mtime - 2 * 86400))
+    result, out = verdict(unit)
+    assert result == "NOT OK" and "holds pages fetched on" in out and "a new, empty directory" in out
+
