@@ -8,13 +8,13 @@ source_urls:
 - https://www.un.org/en/about-us/un-charter/full-text
 license:
   status: public-domain
-  basis: edict-of-government
+  basis: publisher-permission
   terms_url: https://www.un.org/en/about-us/terms-of-use
-  notes: The text is a multilateral treaty, and this copy was taken from un.org, whose terms of use permit copying 'for the User's personal, non-commercial use, without any right to resell or redistribute them or to compile or create derivative works therefrom', and whose copyright page reserves all rights. On 2026-12-20 a person reviewed this position and decided that the text of the Charter, as law, is in the public domain, and that the rights the terms reserve are in the publication, not in the text of the law.
+  notes: 'The text is a multilateral treaty. This copy was taken from un.org, whose terms of use permit copying ''for the User''s personal, non-commercial use, without any right to resell or redistribute them or to compile or create derivative works therefrom''. The basis for holding the treaty text is the United Nations'' own publications policy. Section 5.36 of the United Nations Policy Manual for Publications says: ''With regards to treaties and conventions, while each individual text is in the public domain, the online UN Treaty Collection is proprietary and cannot be reproduced, translated, distributed, sold or otherwise used without a prior written permission.'' It was read on 2026-12-20 in the copy at https://uncitral.un.org/sites/default/files/media-documents/uncitral/en/policy_manual_rev_sept_2020.pdf, whose first page leaves its ST/AI number and date blank. That section covers treaty texts only, not United Nations content in general, so only the Charter text is held: the UN''s Note on Amendments, which follows the Charter on the page, is commentary and is left out. On 2026-12-20 a person reviewed this position.'
 text_status: consolidated
 source_updated: null
-currency_note: The page states no revision date. Its closing note records amendments to Articles 23, 27, 61 and 109, the latest in force from 24 September 1973; the article text shown includes them. The server's Last-Modified header only records when the page was generated.
-retrieved: '2026-12-19'
+currency_note: The page states no revision date. Its closing note, which is not held, records amendments to Articles 23, 27, 61 and 109, the latest in force from 24 September 1973; the article text shown includes them. The server's Last-Modified header only records when the page was generated.
+retrieved: '2026-12-20'
 puller: pullers/int/un_charter.py
 status: complete
 coverage_notes: Full Charter text in English. The Statute of the International Court of Justice, which Article 92 makes an integral part of the Charter, is not included. The other authentic languages (Article 111) are not included.
