@@ -40,8 +40,9 @@ place.
   Held so far: chapter 5 of Title 28 of the United States Code, and Titles 2 and 3 of the
   RCW. The other chapters of Title 28 that the court records cite are not held, because on
   2026-12-20 no page of govinfo.gov that was read linked their pages. The Legislature's
-  disclaimer says the Statute Law Committee claims copyright in the RCW; a person decided
-  that the claim covers the publication, not the text of the law.
+  disclaimer says the Statute Law Committee claims copyright in the RCW. The enacted text
+  is held on the government edicts doctrine (Georgia v. Public.Resource.Org); any valid
+  copyright in additional material does not extend to it.
 - The other counties of Washington: Pierce, Snohomish and Spokane are held.
 - Seattle: the city, its municipal court and the court's local rules are held. On 2026-12-20
   the charter and the municipal code were published through a codifier whose robots.txt
