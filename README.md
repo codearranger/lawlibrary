@@ -183,6 +183,16 @@ See what is missing:
 python3 tools/coverage_report.py
 ```
 
+Look at a source the way a puller will, and prove a finished unit of growth:
+
+```bash
+python3 tools/probe.py https://www.un.org/en/about-us/un-charter/full-text
+```
+
+```bash
+python3 tools/check_unit.py
+```
+
 Refresh a corpus by running its puller, for example:
 
 ```bash
@@ -210,6 +220,8 @@ Agents working in this repository pick these up from `.claude/skills/`:
 | `add-court` | Adds a court with the law behind each field: system, kind, territory, appeals, rules |
 | `add-corpus` | Adds a body of law: settles the licence, probes the source, writes and verifies a puller |
 | `refresh-corpus` | Pulls a corpus again and separates real amendments from parser drift |
+| `delegate-work` | Splits growth into units that several agents, also cheaper models, make at the same time, each in its own worktree |
+| `review-unit` | Reviews one unit before it lands: reruns the unit check and judges what no check can |
 
 Try "expand the library", "add Seattle", "add the Seattle Municipal Court", "add the Revised
 Code of Washington" or "refresh stale corpora".

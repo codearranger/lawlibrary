@@ -7,26 +7,35 @@ description: >
   "pull the statewide court rules", "add the Vienna Convention", "add this
   court's local rules", "add the general orders", "write a puller for
   <source>", "fill in this stub". It settles the licence before any text
-  is fetched, probes the official source, scaffolds corpus.yaml and a
-  puller with tools/new_corpus.py, and writes the puller on the rails in
-  tools/lib/pull.py: bounded text, a markup census, qualified headings,
-  notes kept apart from operative text, a verbatim check, and guards that
-  stop the puller when the page changes. Then it verifies the output
-  against the live source. When the source cannot be read, it leaves an
-  honest stub. Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.3.0
+  is fetched, looks at the official source with tools/probe.py, scaffolds
+  corpus.yaml and a puller with tools/new_corpus.py, and writes the
+  puller on the rails in tools/lib/pull.py: bounded text, a markup
+  census, qualified headings, notes kept apart from operative text, a
+  verbatim check, and guards that stop the puller when the page changes.
+  Then it reads the output against the live source and proves the unit
+  with tools/check_unit.py. When the source cannot be read, or its
+  publisher reserved it, it leaves an honest stub. Project-scoped
+  maintainer skill; not shipped in the plugin.
+version: 0.4.0
 ---
 
 # Add a Corpus
 
-> Project-scoped maintainer skill. The document format is defined in `docs/conventions.md` and
-> explained for readers in `library/README.md`. Read both before writing your first puller.
+> Project-scoped maintainer skill. The document format is defined in `docs/conventions.md`
+> (sections 6, 7 and 9) and explained for readers in `library/README.md`. Read both before
+> writing your first puller.
 
 A corpus is one body of text from one publisher: a constitution, a code, a rule set, a treaty,
 a court's general orders. Text enters the library only through a puller, a script that fetches
 the text from its publisher, adds headings, and refuses to write when anything looks wrong.
 
+If you were given a brief, read `.claude/skills/delegate-work/references/worker-contract.md`
+first. It tells you where you work and how you finish.
+
 ## 1. Define the corpus
+
+If your brief gives the owner, the name, the type and the documents, check them against this
+section, and stop if one breaks a rule.
 
 **Owner.** The jurisdiction whose law it is, or the court that issued it. A court owns its own
 local rules, orders, practice guides, form index and fee schedule. Rules a higher court makes
@@ -62,58 +71,62 @@ whose it is, so do not repeat that: `constitution`, `charter`, `rcw`, `court-rul
 1,048,576 bytes. A larger body is split at its top division, one document per title, chapter or
 rule set, named by that division's own short name (`lcr`, `title-15`).
 
-## 2. Settle the licence before fetching the text
+## 2. Look at the source first
+
+The probe reads a page through the same rail as a puller, so what it reports is what a puller
+will get. It keeps each page in `LAWLIBRARY_HTTP_CACHE`. Point that at a new, empty directory
+outside the repository when you start a corpus (a worker's `PREFIX` line already does), and
+keep it for the whole unit: the puller and the unit check read the same pages from it.
+
+```bash
+python3 tools/probe.py https://www.un.org/en/about-us/un-charter/full-text
+```
+
+Read the `verdict` and `page` lines before anything else:
+
+| The probe says | Meaning | Do |
+|---|---|---|
+| `verdict   OPEN` and `page      html` | A puller can read the page | Go on |
+| `verdict   REFUSED: robots.txt ...` | The site disallows the page, reserves a use of its pages (`Content-Signal`), or closes it to AI readers | "When the source cannot be read", below. Fetch nothing from that site. |
+| `verdict   REFUSED: ... redirects to ...` | The page moved, or the site answers this client with an error page | Find the page's present address on the publisher's site. If it leads to an error page, the site is refusing: "When the source cannot be read". |
+| `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
+| `page      pdf` | The text is a PDF, which the helpers cannot read yet | "When the source cannot be read" |
+| `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, "When the source cannot be read". |
+
+Then find out, with these:
+
+```bash
+python3 tools/probe.py --headings https://www.un.org/en/about-us/un-charter/full-text
+python3 tools/probe.py --links 'chapter' https://www.un.org/en/about-us/un-charter/full-text
+python3 tools/probe.py --find 'heading-underlined-blue' https://www.un.org/en/about-us/un-charter/full-text
+python3 tools/probe.py --between '<h2 class="heading-underlined-blue">Preamble' '<div id="sharing_widget"' https://www.un.org/en/about-us/un-charter/full-text
+```
+
+1. **One page or many?** For many, find the index page that lists them and count them
+   (`--links`). Fetch a few of them, not all: the puller fetches the rest.
+2. **What bounds the law text?** Two literal strings: one where the text starts and one right
+   after it ends. `--between` says how often each occurs. Both must occur exactly once.
+3. **Which tags hold the structure?** `--headings` lists them in order. Which are divisions
+   and which are units? Count the units.
+4. **What markup carries meaning?** `--between` lists every tag inside the bounded text. For
+   each one, look at a place where it occurs (`--find`) and learn what it marks in this
+   source: links, struck text, insertions, italics, footnote marks, tables. Publishers use
+   them for amended, repealed and superseded text.
+5. **What does the page say about currency?** An "updated" line, a "current through" line, an
+   effective date. Note the Last-Modified the probe prints, and whether the signals agree.
+6. **How does the text begin and end?** `--between` shows the first and last paragraphs.
+
+Never trust a URL pattern, a numbering scheme or a page layout from memory. Print it.
+
+## 3. Settle the licence before fetching the whole text
 
 Work through `references/license-checklist.md`. It ends in four values for the scaffold:
 `--license-status`, `--license-basis`, and where they apply `--license-terms-url` and
 `--needs-review`.
 
-If the answer is `restricted-pointer-only`, scaffold the stub (step 4), write `coverage_notes`
-saying where the text is published and why it is not held, and stop. That corpus never gets
-text.
-
-## 3. Probe the source
-
-Set a development cache outside the repository, so that each page is fetched once while you
-work on the parser:
-
-```bash
-export LAWLIBRARY_HTTP_CACHE=/path/outside/the/repository/httpcache
-```
-
-Then look at the page the way a puller will. This is the UN Charter's page with the two
-markers its puller uses:
-
-```bash
-python3 - <<'EOF'
-import sys
-sys.path.insert(0, "tools")
-from lib.pull import between, fetch_source, markup_census
-
-page = fetch_source("https://www.un.org/en/about-us/un-charter/full-text").text
-fragment = between(page, '<h2 class="heading-underlined-blue">Preamble', '<div id="sharing_widget"')
-print(len(page), len(fragment), markup_census(fragment))
-EOF
-```
-
-`fetch_source` asks the site's robots.txt, keeps to its crawl delay, and stops on a redirect to
-a different page. If it refuses, do not work around it: go to "When the source cannot be read"
-below.
-
-Read the page source and find out:
-
-1. **Is the text in the HTML the server sends?** The helpers read HTML. Text that a script
-   builds in the browser, or that exists only as PDF, cannot be pulled yet.
-2. **One page or many?** For many, find the index page that lists them and count them.
-3. **What bounds the law text?** Two literal strings: one where the text starts and one right
-   after it ends. Both must be in the page exactly once at those places.
-4. **Which tags hold the structure?** Which heading tags are divisions and which are units.
-5. **What markup carries meaning?** For every tag `markup_census` reports inside the bounded
-   text, look at what it marks in this source: links, struck text, insertions, italics,
-   footnote marks, tables. Publishers use them for amended, repealed and superseded text.
-6. **What does the page say about currency?** An "updated" line, a "current through" line, an
-   effective date. Note the HTTP Last-Modified too, and whether the signals agree.
-7. **How does the text begin and end, and how many units does it hold?**
+If the answer is `restricted-pointer-only`, scaffold the stub with `--no-puller` (step 4),
+write `coverage_notes` saying where the text is published and why it is not held, and go to
+step 8. That corpus never gets text.
 
 ## 4. Scaffold
 
@@ -138,10 +151,23 @@ skeleton from `tools/templates/puller.py.tmpl` at the path the naming rule fixes
 then the owner's path, then the corpus name with hyphens turned into underscores and `.py`.
 `--no-puller` writes the stub only. A `restricted-pointer-only` corpus never gets a puller.
 
+When the corpus already exists as a stub, do not scaffold it again and do not delete it. Give
+the stub its skeleton with the corpus ID:
+
+```bash
+python3 tools/new_puller.py us/wa/corpora/court-rules
+```
+
+This writes the same skeleton at the same path and adds the `puller` line to `corpus.yaml`.
+The title, the type and the address come from the record. The puller reads the first of the
+record's `source_urls`; `--source-url` picks another one of them. When the page you need is
+not among them, add it to `source_urls` in `corpus.yaml` first, after the probe says it is
+OPEN.
+
 ## 5. Write the puller
 
-Replace every TODO in the skeleton. It will not run until you do. Model it on the existing
-puller closest to your source:
+Replace every TODO in the skeleton. Model it on the existing puller closest to your source,
+and read that puller in full first:
 
 | Source shape | Model |
 |---|---|
@@ -154,13 +180,13 @@ The constants at the top of the skeleton are the puller's contract:
 
 | Constant | What it fixes |
 |---|---|
-| `START_MARKER`, `END_MARKER` | The bounds of the law text. `between()` requires both, so a page that loses its end marker stops the puller instead of pulling in the footer. |
-| `HANDLED` | One sentence per meaningful tag the source uses, saying what the tag marks here and what the puller does with it. `require_handled()` stops the puller on a tag that is not listed. The sentences are written to `markup` in `corpus.yaml`, where readers see them. |
+| `START_MARKER`, `END_MARKER` | The bounds of the law text. `between()` requires both, so a page that loses its end marker stops the puller instead of pulling in the footer. Choose structure (an `id`, a class, a tag), not wording. |
+| `HANDLED` | One sentence per meaningful tag the source uses, saying what the tag marks here and what the puller does with it. `require_handled()` stops the puller on a tag that is not listed. The sentences are written to `markup` in `corpus.yaml`, where readers see them, so each must be true. |
 | `UNIT_HEADING` | The regular expression every `###` heading must match. The validator holds the documents to it. |
-| `MIN_UNITS` | The structural count the parse must reach. Use the real number, or a floor for a code that grows. |
-| `FIRST_WORDS`, `LAST_WORDS` | How the text must begin and end. |
+| `MIN_UNITS` | The structural count the parse must reach. Use the number you counted in step 2, or a floor for a code that grows. Never 1. |
+| `FIRST_WORDS`, `LAST_WORDS` | How the text must begin and end |
 | `MIN_COVERAGE` | The share of the source's words the document must hold (0.9). Lower it only for a short text whose headings are a large part of it, never to get a failing run through. |
-| `CURRENCY_NOTE` | What the source says about how current the text is, and any signals that disagree. |
+| `CURRENCY_NOTE` | What the source says about how current the text is, and any signals that disagree |
 
 In `parse()`:
 
@@ -176,7 +202,7 @@ In `parse()`:
   number that goes backwards, text before the first heading. A puller that stops is doing its
   job.
 - Never change the words. No corrections, no modernized spelling, no joined or reordered
-  paragraphs.
+  paragraphs. No law text or heading text is typed into the script.
 
 In `main()`:
 
@@ -196,32 +222,43 @@ For a source of many pages, fetch them one after another with `fetch_source(url,
 never in parallel, and guard the totals: the number of pages, the number of units, the share
 of units that end the way they should.
 
-`references/puller-lessons.md` collects what has gone wrong before. If you are adapting a
-scraper from another project, read `references/porting-an-existing-puller.md`.
+When the puller is finished, the word TODO appears nowhere in it. Delete the two lines at the
+top of `main()` that stop a scaffold from running, and the comments that say TODO. The unit
+check fails a puller or a record that still says it.
 
-## 6. Run it and verify the output
+`references/puller-lessons.md` collects what has gone wrong before. Read it before your first
+puller, and again when a run refuses. If you are adapting a scraper from another project,
+read `references/porting-an-existing-puller.md`.
 
-Run the puller. On success it prints the measured coverage and the longest gap. On any problem
-it prints `REFUSING TO WRITE:` with the reason, exits 1, and leaves the corpus untouched. Fix
-the parser. Do not loosen the check.
+## 6. Run it, and read the output against the page
+
+Run the puller:
+
+```bash
+python3 pullers/us/wa/king-county/charter.py
+```
+
+On success it prints the measured coverage and the longest gap. On any problem it prints
+`REFUSING TO WRITE:` with the reason, exits 1, and leaves the corpus untouched. Fix the
+parser. Do not loosen the check. `references/puller-lessons.md` lists what each message
+usually means.
 
 Then, in this order:
 
 1. `python3 tools/validate.py` must print `OK`.
-2. **Read three units against the live page**: one near the start, one in the middle, the
-   last. Compare the words and punctuation, and check that each unit ends where the source's
-   does.
+2. **Read three units against the page**: one near the start, one in the middle, the last.
+   Compare the words and punctuation, and check that each unit ends where the source's does.
+
+   ```bash
+   python3 tools/lookup.py us/wa/king-county/corpora/charter/charter#section-110
+   python3 tools/probe.py --text 'Section 110' --context 1500 https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm
+   ```
+
 3. **Read a unit that has a notes block.** Nothing operative may sit under the notes heading,
    and nothing superseded above it.
 4. **Search the document for page furniture**: navigation labels, "Back to top", a footer.
-5. **Prove the guard.** Copy the cache directory. In the copy, delete the end marker from the
-   cached page (the cache holds one JSON file per URL; `grep -l` for the marker finds it).
-   Point `LAWLIBRARY_HTTP_CACHE` at the copy and run the puller. It must refuse, and
-   `git status --short library/` must show nothing new.
-6. **Run it twice.** The second run must leave every file unchanged. If the HTTP validators
-   change on each run, pass `record_validators=False` to `build_document()`.
-7. **Make the final run live.** Unset `LAWLIBRARY_HTTP_CACHE` and run once more, so that
-   `retrieved` is the day the text was really fetched.
+5. **Compare two numbered lists with the page.** The extractor writes list numbers by
+   counting, and the verbatim check does not see them.
 
 ## 7. Finish the record
 
@@ -230,21 +267,47 @@ Then, in this order:
 - A rule corpus owned by a court must be listed in that court's `rules`, with a `scope` and an
   `authority` entry that supports `rules` (`add-court`, step 5). Validation fails otherwise.
 - Where a jurisdiction's or a court's notes cite a URL for a provision the library now holds,
-  change the source to the library reference.
-- `tests/test_pullers.py` checks every puller in the repository against its corpus record. Add
-  tests there for any parsing helper of your own that holds real logic. They must not touch
-  the network.
+  name them in your report. Changing those sources to library references is a small unit of
+  its own, with its own evidence.
+- `tests/test_pullers.py` checks every puller in the repository against its corpus record,
+  with no change from you. If your puller has a parsing helper of its own with real logic,
+  say so in your report: it needs a test that does not touch the network, and a worker with a
+  brief does not edit `tests/`.
 
-Then finish as `expand-library` section 5 describes.
+## 8. Check the unit
+
+```bash
+python3 tools/build_index.py
+python3 tools/check_unit.py
+```
+
+Run both with `LAWLIBRARY_HTTP_CACHE` still set to the cache you used. The last line must be
+`UNIT OK`.
+
+| Check | What it proves | When it fails |
+|---|---|---|
+| `from source` | The puller, run again in a scratch copy, writes exactly the files in the library | The text was touched after the pull, or the puller's output is not stable. Run the puller again and change nothing by hand. If the HTTP validators change on every run, pass `record_validators=False` to `build_document()`. |
+| `from source`, "holds pages fetched on" another day | The text is what the publisher served on its `retrieved` date | Run the puller once more with `LAWLIBRARY_HTTP_CACHE` set to a new, empty directory, and use that directory from then on |
+| `cut short` | Fed its pages cut off at four points, the puller refuses every time | The puller wrote part of a text. Bound the text with both markers, check `FIRST_WORDS` and `LAST_WORDS`, and set `MIN_UNITS` to the real count. |
+| `no TODO` | The scaffold is finished | Replace or delete what the line names |
+
+Then finish as `expand-library` section 5 says: a worker with a brief writes its report and
+does not commit; someone working alone commits the unit.
 
 ## When the source cannot be read
 
-A refusal by robots.txt, a 403, a challenge page, a login, text built by script, or PDF only:
+A refusal by robots.txt (a disallowed path, a `Content-Signal` that says no, a page closed to
+AI readers), a 403, a challenge page, a login, a redirect to an error page, text built by
+script, or PDF only:
 
-1. Do not work around it, and do not type or paste the text.
+1. Do not work around it: no other tool, no other client name, no mirror, no copy from a
+   search result. Do not type or paste the text.
 2. Delete the puller skeleton and the `puller` line in `corpus.yaml`. A puller stays in the
    repository only once it has produced its corpus.
 3. Leave the corpus as a stub. In `coverage_notes` say what the corpus will hold, what blocked
-   it, and the date you tried.
-4. Tell the user. A person may be able to get permission, or a bulk download the publisher
-   offers.
+   it, in the probe's own words, and the date you tried.
+4. When robots.txt is the reason, record it in the licence fields as
+   `references/license-checklist.md` says (step 4 there): the publisher reserved something,
+   and a person decides what follows.
+5. Check the unit (step 8) and report. A person may be able to get permission, or a bulk
+   download the publisher offers.

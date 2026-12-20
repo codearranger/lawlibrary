@@ -6,15 +6,17 @@ description: >
   Pierce County", "add the Oregon Supreme Court", "add the Eastern
   District of Washington", "which courts serve <place> and are they in
   the library", "add this court's rules", "update the court's territory".
-  It decides where the court is filed, finds the law that establishes the
-  court, its kind, its territory, its divisions and where its decisions
-  are reviewed, scaffolds court.yaml with tools/new_court.py, and
-  completes the record: official sources (site, rules, orders, e-filing,
-  forms, fees, calendars), routes of appeal, the rule sets that govern
-  practice there, and an authority entry behind every statement. The
-  court's own rules, orders and fee schedules are corpora added with
-  add-corpus. Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.2.0
+  It decides where the court is filed, finds and reads the law that
+  establishes the court, its kind, its territory, its divisions and where
+  its decisions are reviewed, scaffolds court.yaml with
+  tools/new_court.py, and completes the record: official sources (site,
+  rules, orders, e-filing, forms, fees, calendars), routes of appeal, the
+  rule sets that govern practice there, and an authority entry behind
+  every statement, each standing on a quote from the provision. It ends
+  with tools/check_unit.py. The court's own rules, orders and fee
+  schedules are corpora added with add-corpus. Project-scoped maintainer
+  skill; not shipped in the plugin.
+version: 0.3.0
 ---
 
 # Add a Court
@@ -25,8 +27,12 @@ version: 0.2.0
 A court record states law: whose judicial power the court exercises, what kind of court it
 is, which places it serves, where its decisions are reviewed, and which rules govern practice
 there. An agent will use it to tell a person where to file and what rules to follow. So every
-one of those statements is backed by an `authority` entry that cites the provision, and a
-statement you cannot source is left out.
+one of those statements is backed by an `authority` entry that cites the provision, every
+entry stands on words copied from that provision, and a statement you cannot source is left
+out.
+
+If you were given a brief, read `.claude/skills/delegate-work/references/worker-contract.md`
+first. It tells you where you work and how you finish.
 
 ## 1. Where the court goes
 
@@ -56,7 +62,11 @@ uses, such as the one in the court's own web address (`wawd`, `ca9`).
 - Every corpus named in `rules`. A rule set the library does not hold yet goes in as a stub
   (step 5).
 
-## 3. Find the law first
+Check each with `python3 tools/lookup.py us/wa/courts`, which lists what is filed there. A
+missing jurisdiction or court is its own unit, done first: if you have a brief, stop and
+report it.
+
+## 3. Find the law first, and keep the words
 
 Open the official text of each provision (`../add-jurisdiction/references/source-discovery.md`
 says what counts). You need:
@@ -68,6 +78,33 @@ says what counts). You need:
 | `divisions` | The provision that divides the court and assigns places to each division |
 | `appeals_to` | The provision that says which court reviews its decisions, and by what kind of review |
 | `rules` | The provision that gives the rule-making power, or that applies a rule set to this court |
+
+Read each provision where it is published. For text the library holds:
+
+```bash
+python3 tools/lookup.py us/wa/corpora/constitution/constitution#article-iv-section-5
+```
+
+For a page:
+
+```bash
+python3 tools/probe.py --text 'original jurisdiction' --context 800 "https://app.leg.wa.gov/RCW/default.aspx?cite=2.08.010"
+```
+
+As you read, copy the passage that carries each statement into your evidence file, one entry
+for each source:
+
+```yaml
+- source: us/wa/corpora/constitution/constitution#article-iv-section-5
+  quote: There shall be in each of the organized counties of this state a superior court
+- source: https://app.leg.wa.gov/RCW/default.aspx?cite=2.08.010
+  quote: The superior court shall have original jurisdiction in all cases in equity
+```
+
+A quote is one unbroken passage of 30 characters or more, exactly as printed. If you find no
+provision for a statement, the statement does not go in the record. The first three (`system`,
+`kind`, `territory`) are required: without a provision for each, the court cannot be added
+yet, and you stop and say what you looked for.
 
 `kind` is the library's own classification, so that courts can be compared across systems:
 
@@ -96,6 +133,7 @@ python3 tools/new_court.py us/wa/king-county superior-court \
 
 - `--authority` is repeatable and required. Each value is a library reference that resolves,
   or the https URL of the official text. The tool checks library references before it writes.
+- `--site-url` is the court's own site, opened with the probe today.
 - `--territory` lists the jurisdictions served (default: the one the court is filed under).
   List only jurisdictions the library holds. When the court also serves places the library
   does not hold, name them with `--territory-note`, citing the provision; the record then gets
@@ -106,13 +144,18 @@ python3 tools/new_court.py us/wa/king-county superior-court \
 ## 5. Complete the record
 
 Open `library/<court id>/court.yaml`. The records under `library/us/courts/` and
-`library/us/wa/` show every field in use.
+`library/us/wa/` show every field in use. No field may still say TODO when you finish.
 
 **`description`** (replace the TODO). What the entry covers. No statement of law.
 
 **`official_sources`**. The scaffold holds the court's site. Add the pages a litigant needs,
-each opened today: `kind` is one of `site`, `rules`, `orders`, `efiling`, `forms`, `fees`,
-`calendar`, `directory`, `opinions`, `other`.
+each opened with the probe today: `kind` is one of `site`, `rules`, `orders`, `efiling`,
+`forms`, `fees`, `calendar`, `directory`, `opinions`, `other`. Find them from the court's own
+site:
+
+```bash
+python3 tools/probe.py --links 'rule|order|form|fee|filing|calendar' https://kingcounty.gov/en/court/superior-court
+```
 
 **`divisions`**. For a court that sits in divisions with their own areas: `name`, `territory`
 (jurisdictions the library holds, possibly an empty list) and `territory_note` for the rest.
@@ -135,8 +178,10 @@ python3 tools/new_corpus.py us/courts/wawd local-rules --type court-rule \
     --license-status public-domain --license-basis us-federal-work --no-puller
 ```
 
-A corpus of type `court-rule` filed under a court must be listed in that court's `rules`, or
-validation fails. Pulling the text is `add-corpus`.
+Replace the TODO that the tool leaves in the stub's `coverage_notes` with what the corpus will
+hold and why it holds no text yet. A corpus of type `court-rule` filed under a court must be
+listed in that court's `rules`, or validation fails. Pulling the text is `add-corpus`, a unit
+of its own.
 
 **`authority`**. One entry per group of statements that share their sources:
 
@@ -153,18 +198,22 @@ authority:
 
 `supports` takes `system`, `kind`, `territory`, `divisions`, `appeals_to` and `rules`. The
 first three must always be covered, and the other three whenever the record has that field.
-Replace the scaffold's TODO note with what each source establishes.
+Replace the scaffold's TODO note with what each source establishes, in words your quotes
+carry. Every source listed needs a quote in the evidence file.
 
 **`notes`**. Other sourced statements a litigant needs, with `topic` (`overview`,
 `jurisdiction`, `procedure`, `filing`, `other`), `text`, `sources` and `verified`: mandatory
 e-filing, appeals the court itself hears, a monetary limit. The sourcing rule is the same as
-for a jurisdiction's notes: read it today, cite the provision, or leave it out.
+for `authority`: read it today, copy the passage, cite the provision, or leave it out. A page
+about the court (an "about us" page, a guide for the public) does not support a statement of
+law.
 
-**`identifiers`**. The court's ID in other systems. Add a value only after checking it against
-that system's own listing today. A guessed identifier sends a reader to the wrong court's
+**`identifiers`**. The court's ID in other systems. Add a value only after finding it in that
+system's own listing today. A guessed identifier sends a reader to the wrong court's
 decisions, so an absent one is better.
 
-**`verified`**. The date you last checked the whole record against its sources.
+**`verified`**. The date you checked the whole record against its sources: today, from
+`date +%F`.
 
 ## 6. Validate, index, and read the result
 
@@ -184,10 +233,32 @@ means the record does not say which division serves the place: fix the division 
 court", and lists the court under "rules not all in the library" until its rule sets hold
 text.
 
-## 7. The court's own procedures
+## 7. Check the unit
+
+```bash
+python3 tools/check_unit.py --evidence /somewhere/outside/the/repository/evidence.yaml
+```
+
+Pass your own evidence file. The last line must be `UNIT OK`. The `sources` check opens every
+address the record gives, looks for every quote in its source, and prints each authority entry
+and note beside its quotes. Read that part yourself: does each quote carry what the entry
+says, and nothing less?
+
+| The check says | Do |
+|---|---|
+| an address "does not answer" | Open the right page with the probe and record that address |
+| "this client is not given" an address | The site turns automated readers away. It cannot support a statement. As an official source it needs a `linked_from` entry in the evidence file (`../add-jurisdiction/references/source-discovery.md`). |
+| "no quote in the evidence file stands in" a source | Add the passage, or remove the source and whatever rested on it alone |
+| "the quote is not in ... word for word" | Copy the passage again from what the probe or `tools/lookup.py` prints. Do not retype it. |
+| "is a PDF, which the check cannot read yet" | Say so in your report. A reviewer compares it by eye. |
+
+Then finish as `expand-library` section 5 says: a worker with a brief writes its report and
+does not commit; someone working alone commits the unit.
+
+## 8. The court's own procedures
 
 A court's own rules, orders and schedules are corpora owned by the court, added with
-`add-corpus` using the court as owner:
+`add-corpus` using the court as owner. Each is a unit of its own:
 
 | What | Corpus type |
 |---|---|
@@ -197,7 +268,7 @@ A court's own rules, orders and schedules are corpora owned by the court, added 
 | The court's list of forms | `form-index` |
 | Its fee schedule | `fee-schedule` |
 
-## 8. Keeping a record true
+## 9. Keeping a record true
 
 When a jurisdiction the court serves is added to the library:
 
@@ -205,7 +276,8 @@ When a jurisdiction the court serves is added to the library:
 2. Take the place out of the `territory_note` it was named in.
 3. When no note names a missing place any more, set `territory_complete: true` and remove the
    empty notes.
-4. Re-check the record against its sources, update `verified`, and run step 6 again.
+4. Re-check the record against its sources, update `verified`, and run steps 6 and 7 again.
 
 When the coverage report lists the court under stale records, re-read every source in
-`authority` and `notes`, correct what has changed, and update the `verified` dates.
+`authority` and `notes`, correct what has changed, and update the `verified` dates. An entry
+you rewrite needs its quotes in the evidence file like a new one.

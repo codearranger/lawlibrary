@@ -29,12 +29,16 @@ adapter that ships the `law-library` skill with links to `library/` and `index/`
    a `status: stub` corpus that points to it.
 4. **Our own statements cite law.** `description` fields state no law. `notes`, and every
    `authority` entry of a court record, carry sources that the validator resolves. Read the
-   provision before writing the note, and leave out what you cannot source.
+   provision before writing the note, keep a quote from each source, and leave out what you
+   cannot source. Nothing is written from memory: not an address, a code, a date or a
+   citation.
 5. **Records are honest about gaps.** Licence, currency and `coverage_notes` say what is known
    and what is not. Only a person clears `license.needs_review`.
-6. **Fetch as a guest.** Pullers use only `tools/lib/pull.py`, which asks robots.txt, paces
-   requests and refuses redirects. When a site refuses automated readers, do not work around
-   it.
+6. **Fetch as a guest.** A publisher's page is read only by a puller or by `tools/probe.py`.
+   Both go through `tools/lib/pull.py`, which asks robots.txt, paces requests, refuses
+   redirects, and stops when a publisher disallows a page, reserves a use of it with a
+   `Content-Signal`, or closes it to AI readers. When a site refuses automated readers, do not
+   work around it, and never set `LAWLIBRARY_USER_AGENT`: only a person does.
 7. **The index is generated and committed.** CI fails when `index/` is stale, and when
    `library/` or `index/` changed without a plugin version bump.
 8. **Do not weaken a check to get green.** A failing validator, verbatim check or test means
@@ -56,6 +60,10 @@ python3 tools/plugin_version.py --bump    # after library/, index/ or plugins/la
 python3 tools/new_jurisdiction.py <id> --name <Name> --level <level>
 python3 tools/new_court.py <jurisdiction> <slug> --name <Name> --system <id> --kind <kind> --site-url <url> --authority <source>
 python3 tools/new_corpus.py <owner> <name> --title <Title> --type <type> --authority <Body> --source-url <url> --license-status <status> --license-basis <basis>
+python3 tools/new_puller.py <corpus id>   # a puller skeleton for a corpus that is already a stub
+python3 tools/probe.py <url>              # look at a source the way a puller will; --help lists the views
+python3 tools/check_unit.py               # prove the uncommitted unit: must end in UNIT OK
+python3 tools/check_unit.py --evidence <file>   # when the unit adds notes or authority entries
 ```
 
 Each tool's `--help` has worked examples. The pullers:
@@ -69,8 +77,9 @@ python3 pullers/us/wa/king-county/courts/superior-court/local_rules.py
 ```
 
 A puller run stamps today's date into `retrieved`, so run one only to add or refresh a corpus.
-Set `LAWLIBRARY_HTTP_CACHE` to a directory while developing a puller, and run the final pull
-with it unset.
+Start each corpus or refresh with `LAWLIBRARY_HTTP_CACHE` set to a new, empty directory
+outside the repository. The puller, the probe and the unit check then read the same pages,
+all fetched that day. The unit check fails a cache that holds pages from another day.
 
 ## Maintainer skills
 
@@ -84,14 +93,21 @@ working on this repository and do not ship in the plugin.
 | `add-court` | Add a court, with the law behind each of its fields, and its rule sets |
 | `add-corpus` | Add a body of law: licence first, probe, scaffold, write the puller, verify |
 | `refresh-corpus` | Pull a corpus again and separate real amendments from parser drift |
+| `delegate-work` | Hand units to other agents, also cheaper models, in parallel: units, tiers, worktrees, briefs, landing |
+| `review-unit` | Review one unit someone else made before it lands: rerun the check, judge what no check can |
 
 ## When changing things
 
-- After running a puller or editing anything under `library/`: run `tools/validate.py`, then
-  `tools/build_index.py`, then `python3 -m pytest -q`, then `tools/plugin_version.py --bump`.
-  Commit `index/` and both manifests with the change.
-- Keep the three tables in `README.md` ("What is in it") equal to `index/`. A test compares
-  them.
+- After running a puller or editing anything under `library/`: run `tools/build_index.py`,
+  then `tools/check_unit.py`, which also runs the validator, the index check and the tests.
+  It must end in `UNIT OK`. Commit the unit with its `index/` change. After the last unit of
+  a pull request run `tools/plugin_version.py --bump` and commit both manifests.
+- The three tables in `README.md` ("What is in it") are written by `tools/build_index.py`.
+  Never edit them by hand. A test compares them with `index/`.
+- Several units at once, or units for a cheaper model: follow `delegate-work`. Each worker
+  gets a worktree under `.worktrees/` and a brief, never commits, and ends with a report.
+  Every unit is reviewed with `review-unit` before it lands. Tools, tests, schemas, docs and
+  skills are not delegated.
 - New jurisdiction, court or corpus: use the scaffolding tool and the matching skill. Follow
   `CONTRIBUTING.md`.
 - A court's own `court-rule` corpus must be listed in that court's `rules`.

@@ -69,8 +69,10 @@ extractor counts from the source's list. Compare a few numbered lists with the p
   `currency_note`.
 - Some servers stamp every response with the current time. Recording that ETag or
   Last-Modified would change the file on every run: pass `record_validators=False`.
-- A run from the development cache still stamps `retrieved` with today's date. The run you
-  commit must be live.
+- A run from the cache still stamps `retrieved` with today's date. So the cache must hold
+  today's pages: start every corpus, and every refresh, with `LAWLIBRARY_HTTP_CACHE` set to a
+  new, empty directory. The unit check fails a corpus whose cache holds pages from another
+  day than its `retrieved` date.
 
 ## Encodings and characters
 
@@ -88,9 +90,17 @@ extractor counts from the source's list. Compare a few numbered lists with the p
   archives.gov ask for 10 seconds between requests, so a three-page puller takes half a
   minute. That is the right speed.
 - For many pages pass `delay=` and fetch one page after another. Never fetch in parallel.
-- The default client name is `lawlibrary-puller/0.2`. Set `LAWLIBRARY_USER_AGENT` only to
-  identify yourself to a publisher that asks automated clients to. Never use it to pose as a
-  browser.
+  Every process on the machine takes its turn at a site, so two pullers on one site only wait
+  for each other.
+- robots.txt stops a fetch in three ways: the path is disallowed, a `Content-Signal` line says
+  no to a use (`ai-train=no` is the common one), or the page is closed to an AI reader by
+  name. On 2026-12-20 four publishers of municipal codes carried such a signal:
+  library.municode.com, codelibrary.amlegal.com, ecode360.com and bellevue.municipal.codes.
+  Run the probe on a codifier's page before planning a puller for it. None of the three is
+  worked around: the corpus stays a stub and a person decides.
+- The client name is `lawlibrary-puller/0.2`. Only a person sets `LAWLIBRARY_USER_AGENT`, to
+  identify themselves to a publisher. An agent never sets it, and never changes the client
+  name to get past a refusal.
 - Some sites answer a client they do not know with a redirect to an error page that returns
   status 200. courts.wa.gov did this on 2026-12-19. `fetch_source()` stops on a redirect to a
   different page, so the error page is never read as the source. Record what happened in

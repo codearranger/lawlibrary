@@ -6,14 +6,15 @@ description: >
   King County Charter changed", "rerun the pullers", "check for
   amendments", "re-verify the court records", "the puller is failing".
   It finds stale corpora and stale records with tools/coverage_report.py,
-  reruns each corpus's puller against the live source, and reads the diff
-  to tell a real amendment from parser drift and from lost text. It
-  repairs a puller the source's layout has broken without loosening its
-  checks, re-checks the notes and court records that cite changed
-  provisions, updates verified dates, and commits each corpus with a
-  rebuilt index and a plugin version bump. Project-scoped maintainer
-  skill; not shipped in the plugin.
-version: 0.2.0
+  reruns each corpus's puller against the live source from a new, empty
+  cache, and reads the diff to tell a real amendment from parser drift
+  and from lost text. It repairs a puller the source's layout has broken
+  without loosening its checks, records a publisher that has since
+  reserved its pages, re-reads the notes and court records that cite
+  changed provisions with a quote for each, and proves the result with
+  tools/check_unit.py. Project-scoped maintainer skill; not shipped in
+  the plugin.
+version: 0.3.0
 ---
 
 # Refresh a Corpus
@@ -24,22 +25,28 @@ version: 0.2.0
 A document changes only by running its puller. Never edit a document by hand to bring it up to
 date, even for one word.
 
+If you were given a brief, read `.claude/skills/delegate-work/references/worker-contract.md`
+first. It tells you where you work and how you finish. One refreshed corpus is one unit.
+
 ## 1. Choose what to refresh
 
 ```bash
 python3 tools/coverage_report.py --stale-days 180
 ```
 
-Refresh what the user named. Otherwise take "Corpora retrieved more than N days ago", then
-"Courts and notes verified more than N days ago" (section 6). The `puller` field in a
-corpus's `corpus.yaml` names its script. A stub has no text to refresh; that is `add-corpus`.
+Refresh what the user or the brief named. Otherwise take "Corpora retrieved more than N days
+ago", then "Courts and notes verified more than N days ago" (section 6). The `puller` field in
+a corpus's `corpus.yaml` names its script. A stub has no text to refresh; that is `add-corpus`.
 
-## 2. Rerun the puller, live
+## 2. Rerun the puller from a new, empty cache
 
-Make sure `LAWLIBRARY_HTTP_CACHE` is not set, so that `retrieved` records a real fetch:
+Point `LAWLIBRARY_HTTP_CACHE` at a new, empty directory outside the repository (a worker's
+`PREFIX` line already does), and keep it for the whole unit. Every page is then fetched from
+the publisher today, and the unit check reads the same pages again. Never reuse a cache from
+another day: the check fails a corpus whose cache holds pages from a day other than its
+`retrieved` date.
 
 ```bash
-unset LAWLIBRARY_HTTP_CACHE
 python3 pullers/us/wa/king-county/charter.py
 git diff --stat library/
 ```
@@ -50,11 +57,18 @@ The puller either writes the corpus or prints `REFUSING TO WRITE:` and leaves it
 
 | What changed | Meaning | Do |
 |---|---|---|
-| Only `retrieved` (and the "Retrieved" line under the title) | The source is byte for byte what it was: `source_sha256` is the same | Commit. It records that the text was checked. |
-| `source_sha256`, and no text | The publisher changed its markup, not its words | Commit. |
+| Only `retrieved` (and the "Retrieved" line under the title) | The source is byte for byte what it was: `source_sha256` is the same | Go to section 7. The change records that the text was checked. |
+| `source_sha256`, and no text | The publisher changed its markup, not its words | Go to section 7 |
 | Text, where the source shows an amendment | A real amendment | Confirm it on the live page: the new wording, and the amendment or ordinance the source cites for it. Go on to section 5. |
-| Text, with the same words differently split or spaced | Parser drift | Fix the puller so that its output is stable, rerun, and confirm the drift is gone. |
+| Text, with the same words differently split or spaced | Parser drift | Fix the puller so that its output is stable, rerun, and confirm the drift is gone |
 | Text missing or cut short | Lost text | Treat it as a failure. Restore that corpus's directory with `git checkout --` and fix the puller, adding the guard that would have caught it. |
+
+Read a changed passage on the live page with the probe, and compare it with the new text:
+
+```bash
+python3 tools/probe.py --text 'Section 110' --context 1500 https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm
+python3 tools/lookup.py us/wa/king-county/corpora/charter/charter#section-110
+```
 
 Look at `source_updated` and `currency_note` in the diff too. If the text changed and they did
 not, the puller is not reading the page's currency statement correctly.
@@ -65,15 +79,24 @@ Read the message. It names the rail that stopped it.
 
 | Message | Cause | Do |
 |---|---|---|
-| A start or end marker was not found | The page layout changed | Probe the page again (`add-corpus`, step 3) and choose new markers |
+| A start or end marker was not found | The page layout changed | Look at the page again (`add-corpus`, step 2) and choose new markers |
 | The source uses markup the puller does not account for | The publisher started using a tag it did not use before | Look at what the tag marks. It may be how the page now shows amended or repealed text. Add it to `HANDLED` with a sentence that says so, and handle it. |
 | The verbatim check failed | The parser no longer fits the page | `../add-corpus/references/puller-lessons.md` lists the usual causes |
 | The text does not begin or end as expected | A boundary moved, or the first or last provision really changed | Check the live page before touching `FIRST_WORDS` or `LAST_WORDS` |
-| Fewer units than the minimum | The parse lost units, or the source really has fewer | Count on the live page. Change `MIN_UNITS` only when the source's own count changed, and say which units went in the commit message. |
-| A redirect, a robots.txt refusal, a 403 | The page moved, or the site no longer wants automated readers | If it moved, find the new official address and update the puller, `source_urls` and the jurisdiction's `official_sources`. If the site refuses, do not work around it: keep the last snapshot and add to `coverage_notes` that refreshing has been refused since today's date. |
+| Fewer units than the minimum | The parse lost units, or the source really has fewer | Count on the live page. Change `MIN_UNITS` only when the source's own count changed, and say which units went. |
+| A redirect, a 404 | The page moved | Find the page's present address on the publisher's site with the probe. Update the puller, `source_urls` and the jurisdiction's `official_sources`. |
+| robots.txt: a disallowed path, a `Content-Signal` that says no, a page closed to AI readers | The publisher has reserved its pages since the last pull | Do not work around it. Keep the last snapshot as it is, and record the reservation as the next paragraph says. |
+| A 403, a challenge page, a redirect to an error page | The site no longer answers automated readers | Do not work around it. Keep the last snapshot, and add to `coverage_notes` that refreshing has been refused since today's date, in the probe's own words. |
+
+**A publisher that has reserved its pages.** The text already held was fetched when the site
+allowed it. Whether it stays is a person's decision, not yours. Add to `coverage_notes` that
+refreshing has been refused since today's date. In the licence fields set
+`needs_review: true` and quote the reservation in `notes`, as
+`../add-corpus/references/license-checklist.md` says (step 4 there). Remove nothing, and say
+so in your report under `FOR A PERSON`.
 
 Never loosen a check to make a refusal go away. A check may change only because the source
-really changed, and the commit message says what changed.
+really changed, and your report or commit message says what changed.
 
 ## 5. After a real amendment
 
@@ -83,9 +106,11 @@ really changed, and the commit message says what changed.
    grep -rn "us/wa/king-county/corpora/charter/charter#" library --include=*.yaml
    ```
 
-   Read each cited heading again. Correct or remove any note or authority entry the amendment
-   made untrue, and update its `verified` date. `tools/validate.py` catches a reference whose
-   heading no longer exists, and nothing catches a note that has quietly become wrong.
+   Read each cited heading again with `tools/lookup.py`. Correct or remove any note or
+   authority entry the amendment made untrue, and set its `verified` date to today. Each entry
+   you change needs a quote in the evidence file for every source it cites, as section 5 of
+   the worker contract describes. `tools/validate.py` catches a reference whose heading no
+   longer exists, and nothing catches a note that has quietly become wrong.
 2. **The corpus record.** Bring `coverage_notes` and `description` in line when units were
    added or repealed.
 3. **The puller's constants.** Raise `MIN_UNITS` when the source grew, so that the guard keeps
@@ -95,24 +120,45 @@ really changed, and the commit message says what changed.
 
 For each court and note the report lists as stale:
 
-1. Open every source in its `authority` and `notes` entries and read the provision again.
-2. Correct what has changed. Remove a statement you can no longer source.
-3. Open each `official_sources` URL. Replace a dead one with the publisher's current page.
-4. Set `verified` to today on each entry you checked, and on the court record as a whole.
+1. Open every source in its `authority` and `notes` entries and read the provision again:
+   `tools/probe.py` with `--text` for a page, `tools/lookup.py` for a library reference.
+2. Copy the passage that carries the statement into the evidence file, one entry per source.
+3. Correct what has changed. Remove a statement you can no longer source.
+4. Open each `official_sources` address with the probe. Replace a dead one with the
+   publisher's current page.
+5. Set `verified` to today (`date +%F` prints it) on each entry you checked, and on the court
+   record as a whole. The unit check asks for a quote for every entry whose date you changed:
+   a date is a claim that the source was read.
 
-## 7. Finish
+## 7. Check the unit
 
 ```bash
-python3 tools/validate.py
 python3 tools/build_index.py
-python3 -m pytest -q
+python3 tools/check_unit.py
+```
+
+Run both with `LAWLIBRARY_HTTP_CACHE` still set to the cache of step 2. Add `--evidence` with
+the evidence file when you changed a note, an authority entry or a `verified` date. The last
+line must be `UNIT OK`.
+
+| Check | When it fails |
+|---|---|
+| `from source` | The text was touched after the pull, or the puller's output is not stable. Run the puller again and change nothing by hand. |
+| `from source`, "holds pages fetched on" another day | The cache was not empty when you began. Run the puller once more with `LAWLIBRARY_HTTP_CACHE` set to a new, empty directory, and use that directory from then on. |
+| `cut short` | The puller wrote part of a text from a page cut short. Give it the guard it lacks. |
+| `sources` | A statement has no quote, or the quote is not in its source word for word. Read the source again and copy the passage exactly. |
+
+Then finish as `expand-library` section 5 says. A worker with a brief writes its report and
+does not commit. Someone working alone commits one corpus per commit, with its `index/`
+changes and a message that says what changed in the law ("King County Charter: Section 230.40
+amended by Ordinance N, effective D") or that the refresh found no change, and after the last
+unit of the pull request runs:
+
+```bash
 python3 tools/plugin_version.py --bump
 ```
 
-Commit one corpus per commit, with its `index/` changes. The message says what changed in the
-law ("King County Charter: Section 230.40 amended by Ordinance N, effective D") or that the
-refresh found no change. The version bump is what carries the new text to people who installed
-the plugin.
+The version bump is what carries the new text to people who installed the plugin.
 
 A corpus whose licence has `needs_review: true` stays flagged after a refresh. Only a person
 clears it.

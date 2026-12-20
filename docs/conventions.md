@@ -344,10 +344,22 @@ The library's promise is verbatim text, so its own words are kept apart and mark
   library reference down to the heading.
 - Read the provision before you write the note. Never write one from memory, and never copy
   one from a guide or a skill.
+- A statement stands on a quote. For each source an entry cites, one unbroken passage copied
+  from that source is kept in an evidence file while the unit is made, and
+  `tools/check_unit.py` finds the passage in the source, word for word. The check prints each
+  statement beside its quotes, and a reviewer judges whether the quotes carry it. Section 12
+  describes the file.
 - A statement that cannot be sourced is removed. A reader treats a note as a pointer to its
   sources, never as authority.
-- `verified` is the date the statement was last checked against its sources. The coverage
-  report lists records that have gone stale.
+- `verified` is the date the statement was last checked against its sources. Setting it is a
+  claim that the sources were read that day, so an entry whose date changes needs its quotes
+  again. The coverage report lists records that have gone stale.
+- Every web address in a record was opened on the day it was written, with `tools/probe.py`.
+  An address this client is not given (robots.txt, a 401, 403 or 429, a redirect) may still be
+  recorded as an official source for a person to follow, but only when an official page that
+  can be read links to it, and a statement never cites such a page.
+- Our own words are plain: short sentences, and no em dash or en dash, so that a dash in the
+  library is always the source's.
 
 ## 9. Pullers
 
@@ -413,8 +425,12 @@ Each puller also checks a structural count of its own (the least number of units
   try (408, 425, 429). When a site refuses automated readers, do not work around it. Leave a
   stub that points to the official source.
 
-**While developing.** Set `LAWLIBRARY_HTTP_CACHE` to a directory and each URL is fetched once
-and read from there afterwards. Run the final pull live, with the variable unset.
+**The page cache.** Set `LAWLIBRARY_HTTP_CACHE` to a directory and each URL is fetched once
+and read from there afterwards, by the puller, the probe and the unit check alike. Start each
+corpus, and each refresh, with a new, empty directory outside the repository. The text a
+puller writes carries the day it ran as `retrieved`, so the pages it read must have been
+fetched on that day: `tools/check_unit.py` fails a corpus whose cache holds pages from
+another day. With the variable unset every page is fetched each time.
 
 **Formats.** The helpers read HTML. A source published only as PDF, or behind a script, cannot
 be pulled yet: record it as a stub, or as a `partial` corpus whose `coverage_notes` name what is
@@ -459,3 +475,35 @@ are copied in when the plugin is installed. Tests, tools and pullers do not ship
   1,024 characters, and its `version:` is bumped when the skill changes. The plugin's skill
   lives in `plugins/lawlibrary/skills/`. Maintainer skills live in `.claude/skills/` and do not
   ship.
+
+## 12. Units of growth
+
+The library grows one unit at a time: one jurisdiction, one court or one corpus, with the
+index change that goes with it, in one commit.
+
+- **What a unit may change.** `library/`, `pullers/`, `index/` and the generated tables in
+  `README.md`. Tools, tests, schemas, docs, skills, CI and the version manifests change in
+  commits of their own.
+- **Generated files.** `python3 tools/build_index.py` writes `index/` and the three tables in
+  `README.md`. Neither is edited or merged by hand.
+- **The unit check.** `python3 tools/check_unit.py` proves a unit before it is reported,
+  reviewed or landed: only a unit's files changed, there is one unit, no scaffold is left
+  unfinished, every new address answers, every new statement stands on a quote, the text is
+  what its puller writes when it runs again, and the puller refuses pages cut short. It also
+  runs the validator, the index check and the tests. Its last line is `UNIT OK`,
+  `UNIT NOT OK` or `UNIT NOT PROVEN`.
+- **The evidence file.** A YAML list kept outside the repository while a unit is made. An
+  entry is a `source`, spelled as the record cites it, with a `quote` of 30 characters or
+  more copied from that source, or with `linked_from`, the readable official page that links
+  to an address this client is not given. `python3 tools/check_unit.py --help` has the form.
+- **Many hands.** Units that do not depend on each other can be made at the same time by
+  different agents, each in its own git worktree under `.worktrees/` (ignored by git) with a
+  page cache of its own, and one agent per publisher at a time. An agent that makes a unit
+  from a brief does not commit. The agent that coordinates reviews each unit and lands them
+  one at a time, rebuilding the index for each. `.claude/skills/delegate-work/SKILL.md` and
+  `.claude/skills/review-unit/SKILL.md` describe the work, and
+  `.claude/skills/delegate-work/references/worker-contract.md` says what a worker may and
+  may not do.
+- **What a check cannot do.** It proves where words came from. Whether a statement says what
+  its quote says, whether a record's fields are right, and whether a publisher's reservation
+  is recorded fairly are judged by whoever lands the unit, after reading it.

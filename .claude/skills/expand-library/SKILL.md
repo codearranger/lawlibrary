@@ -8,12 +8,14 @@ description: >
   <place>", "what does the coverage report say". It reads
   tools/coverage_report.py, picks the next target in the order
   docs/roadmap.md sets, and routes to add-jurisdiction, add-court,
-  add-corpus or refresh-corpus. It also holds the rules every change
-  follows: law text is pulled from its publisher and never typed, every
-  statement the library makes in its own voice cites a source, and each
-  change ends with validate, index, tests and a plugin version bump.
-  Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.2.0
+  add-corpus or refresh-corpus, or to delegate-work when several units
+  can be made at once by other agents, with review-unit before anything
+  lands. It also holds the rules every change follows: law text is pulled
+  from its publisher and never typed, every statement the library makes
+  in its own voice stands on a quote from its source, and each unit ends
+  with tools/check_unit.py. Project-scoped maintainer skill; not shipped
+  in the plugin.
+version: 0.3.0
 ---
 
 # Expand the Library
@@ -43,7 +45,7 @@ python3 tools/coverage_report.py
 | Report section | What it means | Skill |
 |---|---|---|
 | Records still containing TODO | A scaffold that was never finished. Finish it or remove it before starting anything new. | whichever made it |
-| Stub or partial corpora | No text yet (`stub`), or part of the source left out (`partial`). Read `coverage_notes` first: some corpora are partial on purpose. | `add-corpus` |
+| Stub or partial corpora | No text yet (`stub`), or part of the source left out (`partial`). Read `coverage_notes` first: some corpora are stubs on purpose, because the publisher reserved its pages or a person has to decide. | `add-corpus` |
 | Courts whose rules are not all in the library | The rule sets named are stubs. One shared set (statewide or federal rules) clears several courts at once. | `add-corpus` |
 | Courts that also serve places the library does not hold | Add the places, then add them to the court's `territory`. | `add-jurisdiction`, then `add-court` (its last section) |
 | Jurisdictions no trial court in the library serves | The place has law in the library and no court to apply it. | `add-court` |
@@ -72,8 +74,8 @@ python3 tools/coverage_report.py
 `docs/roadmap.md` says which chain comes first and why. If the user's request and this order
 disagree, do what the user asked and mention what the report shows.
 
-Do one thing at a time: one jurisdiction, one court or one corpus, finished and committed,
-before the next.
+A unit is one jurisdiction, one court or one corpus. Finish one before the next that depends
+on it.
 
 ## 3. Route
 
@@ -83,9 +85,18 @@ before the next.
 | A court, its territory, its routes of appeal, the rule sets that govern it | `add-court` |
 | A body of law with a puller: constitution, code, rule set, treaty, orders, fee schedule | `add-corpus` |
 | An existing corpus that may be out of date, or records to re-check | `refresh-corpus` |
+| Several units that do not depend on each other, or units to hand to other agents | `delegate-work` |
+| A unit someone else made, before it lands | `review-unit` |
 
 Before any of them, read `docs/conventions.md` once. It is the full statement of the layout,
 the naming and placement rules, and what a document looks like.
+
+Two tools serve every skill:
+
+| Tool | Use |
+|---|---|
+| `tools/probe.py` | Look at a source the way a puller will: what its robots.txt says, whether the page may be read, its headings, links and text. Every page is read with it, or by a puller. |
+| `tools/check_unit.py` | Prove a finished unit: only a unit's files changed, the text is what its puller writes, the puller refuses a page cut short, every new address answers, and every new statement stands on a quote from its source |
 
 ## 4. Rules every change follows
 
@@ -93,40 +104,57 @@ the naming and placement rules, and what a document looks like.
   fetched it from the publisher and passed the checks in `tools/lib/pull.py`. Never write law
   text from memory, paste it from a chat, correct a typo in it or fill a gap in it. If the
   source cannot be read, the corpus stays a `stub`.
-- **The library's own statements cite their sources.** A `notes` entry or a court's `authority`
+- **The library's own statements stand on a quote.** A `notes` entry or a court's `authority`
   entry is a statement of law in our words. Each cites a source you opened and read today: a
-  library reference that resolves, or the https URL of the official text. No source, no
-  statement.
+  library reference that resolves, or the https URL of the official text. For each source, a
+  passage copied from it goes into an evidence file, and the unit check finds the passage in
+  the source. No passage, no statement.
+- **Nothing is written from memory.** An address, a code, a date or a citation is taken from
+  a page opened today.
 - **Path is identity.** Every ID is the path under `library/`. Follow the naming and placement
   rules; do not invent a scheme for one place.
 - **Records say what is true, including what is missing.** `status`, `coverage_notes`,
   `currency_note`, `license` and `territory_complete` are read by agents deciding whether to
   rely on the text. An honest "partial" is worth more than an optimistic "complete".
-- **Fetch as a guest.** `fetch_source` asks robots.txt, keeps to the site's crawl delay and
-  sends a generic client name. Never work around a refusal (a disallowed path, a 403, a bot
-  wall, a login). Leave a stub and say what was tried in `coverage_notes`.
-- **Do not weaken a check to get a result through.** A failing verbatim check, markup census or
-  validator rule means the output is not yet right. Find out why.
+- **Fetch as a guest.** Pages are read only through `tools/probe.py` and the pullers. They ask
+  robots.txt, keep to the site's crawl delay, send a generic client name, and stop when the
+  site disallows the page, reserves a use of its pages with a `Content-Signal`, or closes the
+  page to AI readers. Never work around a refusal with another tool, another client name or
+  a copy found elsewhere. Leave a stub, say what was tried in `coverage_notes`, and let a
+  person decide.
+- **Do not weaken a check to get a result through.** A failing verbatim check, markup census,
+  unit check or validator rule means the output is not yet right. Find out why.
 
-## 5. Finish every change the same way
+## 5. Finish every unit the same way
 
 ```bash
-python3 tools/validate.py
 python3 tools/build_index.py
-python3 -m pytest -q
-python3 tools/plugin_version.py --bump
+python3 tools/check_unit.py
 ```
 
-- `validate.py` must print `OK`. `build_index.py` rewrites `index/`; commit it with the change,
-  because CI fails on a stale index.
-- `plugin_version.py --bump` is needed whenever `library/`, `index/` or `plugins/lawlibrary/`
-  changed. An install is cached by version, so text that changes without a bump never reaches
-  the people who installed the plugin. CI checks this on every pull request. Bump once per
-  pull request, after the last change.
-- Update the "What is in it" table in `README.md` when a jurisdiction, a court or a corpus with
-  text was added.
-- Commit one unit per commit, with a message that names what was added and where it came from.
+- `build_index.py` rewrites `index/` and the three tables in `README.md`. Never edit either by
+  hand.
+- `check_unit.py` runs the validator, the index check and the tests as well as its own checks.
+  It takes `--evidence` with the file of quotes when the unit adds statements, and reads pages
+  from `LAWLIBRARY_HTTP_CACHE` when that is set. Its last line must be `UNIT OK`.
+  `UNIT NOT OK` names what to fix in the unit. `UNIT NOT PROVEN` names what it could not
+  compare.
+
+Then it depends on who you are:
+
+- **A worker with a brief** (the brief names `UNIT`, `SKILL`, `WORKTREE` and `WORK`): do not
+  commit and do not bump the version. Write the report that
+  `.claude/skills/delegate-work/references/worker-contract.md` describes.
+- **Working alone**: commit the unit by itself, with a message that names what was added and
+  where it came from. After the last unit of the pull request, run:
+
+  ```bash
+  python3 tools/plugin_version.py --bump
+  ```
+
+  An install is cached by version, so text that changes without a bump never reaches the
+  people who installed the plugin. CI checks this on every pull request.
 
 Then tell the user plainly: what was added, with counts (units, documents, courts); what was
-left as a stub and why; and anything that needs a person, such as a licence to confirm or a
-source that refused automated access.
+left as a stub and why; and anything that needs a person, such as a licence to confirm, a
+publisher that reserved its pages or a source that refused automated access.
