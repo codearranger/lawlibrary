@@ -1,0 +1,71 @@
+id: us/wa/pierce-county
+name: Pierce County
+description: >-
+  Law of Pierce County, Washington. A city or town that lies in the county is a separate
+  jurisdiction under us/wa and names this county in within. The county's courts, when filed,
+  sit under courts/.
+level: county
+parent: us/wa
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: overview
+    text: >-
+      RCW 36.04.270 says that "Pierce county shall consist of the territory bounded as follows",
+      and then gives the boundary.
+    sources:
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=36.04.270
+    verified: 2026-12-20
+  - topic: lawmaking
+    text: >-
+      The county's own council page says that "The County Council is the legislative branch of
+      Pierce County government and the policy-determining body of the county, as provided by the
+      Pierce County Charter." The charter is published on a site that this library's client is
+      not given (see official_sources), so the charter itself was not read.
+    sources:
+      - https://www.piercecountywa.gov/99/Pierce-County-Council
+    verified: 2026-12-20
+  - topic: hierarchy
+    text: >-
+      Under the state constitution, any county may frame a home rule charter "subject to the
+      Constitution and laws of this state". A county may make and enforce within its limits local
+      police, sanitary and other regulations "as are not in conflict with general laws".
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+    verified: 2026-12-20
+  - topic: other
+    text: >-
+      The county says that its online code "is not the official source for citation to the
+      Pierce County Code".
+    sources:
+      - https://www.piercecountywa.gov/3141/County-Charter-and-Code
+    verified: 2026-12-20
+official_sources:
+  - name: Pierce County Charter and Code (county page)
+    url: https://www.piercecountywa.gov/3141/County-Charter-and-Code
+    kind: portal
+    notes: >-
+      The county's own page for its charter and code. It links the online charter and code,
+      which the probe refuses (see the next two entries). Read by the probe on 2026-12-20.
+  - name: Pierce County Charter (online)
+    url: https://pierce.county.codes/Charter
+    kind: charter
+    notes: >-
+      Refused by the probe on 2026-12-20: robots.txt on pierce.county.codes carries
+      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county
+      page above. Recorded so that a person can follow it. No statement cites it.
+  - name: Pierce County Code (online)
+    url: https://pierce.county.codes/
+    kind: code
+    notes: >-
+      Refused by the probe on 2026-12-20: robots.txt on pierce.county.codes carries
+      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county
+      page above. Recorded so that a person can follow it. No statement cites it. The county
+      says that this is not the official source for citation.
+  - name: Pierce County Council
+    url: https://www.piercecountywa.gov/99/Pierce-County-Council
+    kind: other
+    notes: >-
+      The County Council's own page. Read by the probe on 2026-12-20. The lawmaking note quotes
+      it and names it as the county's words.
