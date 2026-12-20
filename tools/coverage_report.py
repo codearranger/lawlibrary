@@ -5,6 +5,8 @@ Sections:
   incomplete corpora         corpora with no text yet (stub) or only some of it (partial)
   courts without rules       courts whose rule sets are missing or still stubs
   courts, territory open     courts that also serve places the library does not hold yet
+  territory notes to update  courts whose territory note names a place the library holds by now,
+                             so the place belongs in ``territory`` and out of the note
   no trial court             jurisdictions that no trial court in the library serves
                              (international and supranational levels are not expected to have one)
   planned jurisdictions      children_planned entries that do not exist yet
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -48,6 +51,7 @@ TITLES = {
     "incomplete_corpora": "Stub or partial corpora",
     "courts_without_rules": "Courts whose rules are not all in the library",
     "courts_territory_open": "Courts that also serve places the library does not hold",
+    "territory_notes_to_update": "Territory notes that name a place the library holds",
     "no_trial_court": "Jurisdictions no trial court in the library serves",
     "planned_jurisdictions": "Planned jurisdictions not yet created",
     "empty_jurisdictions": "Jurisdictions with no corpora",
@@ -63,6 +67,27 @@ def _age(value, today: date) -> int | None:
         return (today - date.fromisoformat(str(value))).days
     except (TypeError, ValueError):
         return None
+
+
+def _named(note, territory: list, tree: dict) -> list[str]:
+    """The jurisdictions in the library that a territory note names and ``territory`` does not
+    cover. A note names a place by its name, or, for a county, by its name without the word
+    "County" ("Pierce, Skagit and Whatcom counties"). A place is covered when it, a place that
+    contains it, or a place it lies within is in ``territory``. The note is prose, so this is a
+    list for a reader to check, and no proof either way."""
+    def covered(jid: str) -> bool:
+        return any(jid == t or jid.startswith(f"{t}/") for t in territory or [])
+
+    out = []
+    for jid in sorted(tree):
+        meta = tree[jid].meta
+        name = str(meta.get("name") or "")
+        names = [name] + ([name[: -len(" County")]] if meta.get("level") == "county" and name.endswith(" County") else [])
+        if not name or covered(jid) or any(covered(str(w)) for w in meta.get("within") or []):
+            continue
+        if any(re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", str(note or "")) for n in names if n):
+            out.append(jid)
+    return out
 
 
 def report(library_dir: Path = LIBRARY_DIR, stale_days: int = 180, today: date | None = None) -> dict:
@@ -111,6 +136,13 @@ def report(library_dir: Path = LIBRARY_DIR, stale_days: int = 180, today: date |
                 out["courts_territory_open"].append(
                     {"court": court.id, "name": meta.get("name"), "notes": [n for n in notes if n]}
                 )
+            parts = [(None, meta.get("territory_note"), meta.get("territory"))]
+            parts += [(d.get("name"), d.get("territory_note"), d.get("territory")) for d in meta.get("divisions") or []]
+            for division, note, territory in parts:
+                for named in _named(note, territory, tree):
+                    out["territory_notes_to_update"].append(
+                        {"court": court.id, "division": division, "jurisdiction": named, "name": tree[named].meta.get("name")}
+                    )
             dated = [("verified", meta.get("verified"))]
             dated += [(f"notes[{n}]", note.get("verified")) for n, note in enumerate(meta.get("notes") or [])]
             for item, verified in dated:
@@ -157,6 +189,9 @@ def render_text(data: dict, stale_days: int) -> str:
                 lines.append(f"- {it['court']}: {what}")
             elif key == "courts_territory_open":
                 lines.append(f"- {it['court']}: {' '.join(it['notes'])}")
+            elif key == "territory_notes_to_update":
+                where = it["court"] + (f", {it['division']}" if it["division"] else "")
+                lines.append(f"- {where}: the note names {it['name']} ({it['jurisdiction']}), which its territory does not list")
             elif key == "planned_jurisdictions":
                 note = f" ({it['notes']})" if it.get("notes") else ""
                 lines.append(f"- {it['id']}: {it['name']} [{it['level']}] under {it['parent']}{note}")

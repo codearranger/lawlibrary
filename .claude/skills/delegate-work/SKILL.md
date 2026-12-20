@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.6.0
+version: 0.6.1
 ---
 
 # Delegate Library Work
@@ -55,7 +55,9 @@ Order them by what each needs to exist first:
    `territory`, every court in `appeals_to`, and a corpus (a stub will do) for each rule set in
    `rules`;
 3. a corpus needs its owner, a jurisdiction or a court;
-4. a note that cites a section of the library needs the corpus that holds the section.
+4. a note that cites a section of the library needs the corpus that holds the section;
+5. a court whose `territory_note` names a place gets a unit of its own after that place has
+   landed: the place goes into `territory` (`add-court`, its last section).
 
 Units in one chain run one after another, and each is landed before the next begins. Units in
 different chains run at the same time.
@@ -111,6 +113,7 @@ one when you start the worker.
 | A second look at a stub (`add-corpus`, "A stub that is looked at again") | small | The probe's counts decide whether a puller can read the source. You read the note line by line, and for a PDF you look at its pages yourself. |
 | A jurisdiction record | small or mid | A few sourced statements. The check proves each quote. You judge whether the quote carries the statement. |
 | A court record | mid | Every field is a statement of law, and the provisions have to be found |
+| A place the library now holds, added to a court's `territory` (`add-court`, its last section) | small | One passage from the source that supports `territory`, and a note to shorten |
 | A puller for one page with regular headings | mid | The rails catch what goes wrong. The headings and notes need care. |
 | A puller for many pages, or a page that mixes current text with history | mid with a close review, or strong | What a paragraph is can depend on type and position |
 | A puller for a PDF | mid with a close review, or strong | Where a paragraph begins is the puller's own reading of the file, and no check sees it. The reviewer compares paragraphs with the file (`review-unit`, section 5). |
@@ -305,7 +308,19 @@ git branch -D work/us-wa-seattle
 
 ## 10. Finish the batch
 
-After the last unit of the pull request:
+After the last unit of the pull request, see what the batch left behind:
+
+```bash
+python3 tools/coverage_report.py
+```
+
+Read "Territory notes that name a place the library holds". Each line is a court whose record
+still says that a place landed in this batch is missing. A worker that adds a place does not
+touch the courts, so these units are yours to hand out, and the batch is not finished while
+the list has a line. One batch landed a county, and the two courts that serve it said for
+three more batches that the library did not hold it.
+
+Then:
 
 ```bash
 python3 tools/plugin_version.py --bump

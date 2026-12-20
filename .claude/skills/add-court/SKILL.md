@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. The court's own rules, orders and fee
   schedules are corpora added with add-corpus. Project-scoped maintainer
   skill; not shipped in the plugin.
-version: 0.5.1
+version: 0.6.0
 ---
 
 # Add a Court
@@ -306,13 +306,21 @@ A court's own rules, orders and schedules are corpora owned by the court, added 
 
 ## 9. Keeping a record true
 
-When a jurisdiction the court serves is added to the library:
+When a jurisdiction the court serves is added to the library, the coverage report lists the
+court under "Territory notes that name a place the library holds". The change is a unit of
+its own:
 
-1. Add its ID to `territory`, or to the right division's `territory`.
-2. Take the place out of the `territory_note` it was named in.
-3. When no note names a missing place any more, set `territory_complete: true` and remove the
+1. Read the source that supports `territory` again (the `authority` entry names it), find the
+   passage that names the place, and put it in the evidence file as section 3 says. The unit
+   check then shows that the passage stands in the source on the day of the change.
+2. Add the place's ID to `territory`, or to the right division's `territory`.
+3. Take the place out of the `territory_note` it was named in, and correct every other
+   sentence of the record that says the place is not held.
+4. When no note names a missing place any more, set `territory_complete: true` and remove the
    empty notes.
-4. Re-check the record against its sources, update `verified`, and run steps 6 and 7 again.
+5. Run steps 6 and 7 again, with `--evidence`. Leave the `verified` dates as they are, unless
+   you read every source of the record again: they say when that was last done, and this
+   change read one source.
 
 When the coverage report lists the court under stale records, re-read every source in
 `authority` and `notes`, correct what has changed, and update the `verified` dates. An entry

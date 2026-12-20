@@ -16,7 +16,7 @@ description: >
   ends with tools/check_unit.py. It adds no law text (that is add-corpus)
   and no courts (that is add-court). Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.4.0
+version: 0.4.1
 ---
 
 # Add a Jurisdiction
@@ -251,7 +251,10 @@ not commit; someone working alone commits the unit.
 
 These are other units. Name them in your report, and do not start them inside this one:
 
-- **Courts that were waiting for this place.** Search the court records for its name in a
-  `territory_note` (`grep -rn "<name>" library --include=court.yaml`). Adding the new ID to
-  that court's `territory` is the last section of `add-court`.
+- **Courts that were waiting for this place.** With the record written, run
+  `python3 tools/coverage_report.py` and read "Territory notes that name a place the library
+  holds". It lists each court, and each division, whose `territory_note` names the new place.
+  Every line is a unit of its own, done with the last section of `add-court` once this unit
+  has landed. Until then that court's record says the place is not held, which is no longer
+  true, so name each line in your report.
 - **Its founding document**: `add-corpus`. **Its own courts**: `add-court`.

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 import yaml
 from conftest import FakeResponse, make_pdf
-from helpers import build_tree, corpus, edit_yaml, read_yaml
+from helpers import build_tree, corpus, edit_yaml, jur, read_yaml
 
 import build_index
 import check_unit
@@ -61,6 +61,39 @@ def test_coverage_report_on_the_fixture_tree(tmp_path):
     assert report["planned_jurisdictions"] == [{"parent": "xx", "id": "xx/south", "name": "South", "level": "state"}]
     assert [e["jurisdiction"] for e in report["empty_jurisdictions"]] == ["int", "int/eu", "xx/north/alpha-city"]
     assert report["license_review"] == report["stale_corpora"] == report["stale_records"] == report["unfinished_metadata"] == []
+
+
+def test_coverage_report_lists_a_territory_note_that_names_a_place_the_library_holds(tmp_path):
+    lib = build_tree(tmp_path)
+    record = lib / APPEALS / "court.yaml"
+
+    def divisions(note, territory=()):
+        first, second = read_yaml(record)["divisions"]
+        edit_yaml(record, divisions=[first, {**second, "territory_note": note, "territory": list(territory)}])
+
+    def listed():
+        return coverage_report.report(lib)["territory_notes_to_update"]
+
+    # The Second Division waits for Beta County, which the library does not hold.
+    assert listed() == []
+    # The place is added, and nobody touches the court's record.
+    jur(lib, "xx/north/beta-county", "county", name="Beta County")
+    assert listed() == [{"court": APPEALS, "division": "Second Division", "jurisdiction": "xx/north/beta-county", "name": "Beta County"}]
+    line = "- xx/north/courts/appeals, Second Division: the note names Beta County (xx/north/beta-county), which its territory does not list"
+    assert line in coverage_report.render_text(coverage_report.report(lib), 180)
+    # A note that lists counties by their short names is read too, as whole words only.
+    divisions("Beta, Gamma and Delta counties.")
+    assert [entry["jurisdiction"] for entry in listed()] == ["xx/north/beta-county"]
+    divisions("Betamax County and Alphabeta County.")
+    assert listed() == []
+    # Once the place is in the territory, the note may go on naming it.
+    divisions("Beta County.", territory=["xx/north/beta-county"])
+    assert listed() == []
+    # A place that lies in the territory is covered: by the place that contains it (the court as a
+    # whole serves the state) or by the county a city lies within (the trial court serves Alpha County).
+    edit_yaml(record, territory_note="Only Alpha County and Beta County are held so far.")
+    edit_yaml(lib / TRIAL / "court.yaml", territory_complete=False, territory_note="Alpha City has a court of its own.")
+    assert listed() == []
 
 
 def test_coverage_report_finds_what_has_aged_and_what_is_unfinished(tmp_path):

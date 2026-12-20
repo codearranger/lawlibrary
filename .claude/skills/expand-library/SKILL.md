@@ -15,7 +15,7 @@ description: >
   in its own voice stands on a quote from its source, and each unit ends
   with tools/check_unit.py. Project-scoped maintainer skill; not shipped
   in the plugin.
-version: 0.3.2
+version: 0.3.3
 ---
 
 # Expand the Library
@@ -48,6 +48,7 @@ python3 tools/coverage_report.py
 | Stub or partial corpora | No text yet (`stub`), or part of the source left out (`partial`). Read `coverage_notes` first: some corpora are stubs on purpose, because the publisher reserved its pages or a person has to decide. A stub whose note gives a reason that no longer holds is looked at again. | `add-corpus`, and its last section for a second look |
 | Courts whose rules are not all in the library | The rule sets named are stubs. One shared set (statewide or federal rules) clears several courts at once. | `add-corpus` |
 | Courts that also serve places the library does not hold | Add the places, then add them to the court's `territory`. | `add-jurisdiction`, then `add-court` (its last section) |
+| Territory notes that name a place the library holds | The place was added after the court's record was written, and the record still says it is missing. Each line is a unit: the place goes into `territory` and out of the note. Do these before anything new. | `add-court` (its last section) |
 | Jurisdictions no trial court in the library serves | The place has law in the library and no court to apply it. | `add-court` |
 | Planned jurisdictions not yet created | Entries in a `children_planned` list. | `add-jurisdiction` |
 | Jurisdictions with no corpora | A registry entry with no text. Start with its founding document. | `add-corpus` |
