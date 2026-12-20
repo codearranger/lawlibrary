@@ -7,8 +7,8 @@ The source's sub-headings inside a chapter (COMPOSITION, VOTING ...) become
 ``## Chapter V, VOTING``. The UN's "Note on Amendments" at the end of the page is kept under a
 notes heading, because it is commentary and not Charter text.
 
-Licence: un.org's terms of use allow personal, non-commercial use only. The corpus is flagged
-for review in corpus.yaml; see its license record before reusing the text.
+Licence: un.org's terms of use allow personal, non-commercial use only. A person decided that
+the text of the Charter, as law, is in the public domain; see the license record in corpus.yaml.
 """
 
 from __future__ import annotations
