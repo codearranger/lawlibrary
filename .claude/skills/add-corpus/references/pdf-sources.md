@@ -111,12 +111,12 @@ pamphlets have the first three.
 
 A file of any of these shapes stays a stub. Follow "When the source cannot be read" in the
 skill, word the note as "How a stub's note is written" there says, and in `coverage_notes`
-say after "Holds no text yet.": what the publisher
-publishes and at which address, the day you looked, how many pages the file has, and which
-of the four shapes stops a puller: for the first and the third the count as the probe
-printed it, for the fourth the face, the character the file gives and the character the
-page shows. Say nothing you did not see in the probe's output or on the page. A person or a
-later tool may open such a file, so the note is what the next reader starts from.
+say after "Holds no text yet.": what the publisher publishes and at which address, the day
+you looked, how many pages the file has, and which of the four shapes stops a puller: for
+the first and the third the count as the probe printed it, for the fourth the face, the
+character the file gives and the character the page shows. Say nothing you did not see in
+the probe's output or on the page. A person or a later tool may open such a file, so the
+note is what the next reader starts from.
 
 A file that is the text and nothing else, apart from its page furniture, goes on to
 step 2.

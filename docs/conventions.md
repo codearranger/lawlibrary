@@ -591,9 +591,11 @@ index change that goes with it, in one commit.
   to an address this client is not given. `python3 tools/check_unit.py --help` has the form.
 - **Many hands.** Units that do not depend on each other can be made at the same time by
   different agents, each in its own git worktree under `.worktrees/` (ignored by git) with a
-  page cache of its own, and one agent per publisher at a time. An agent that makes a unit
-  from a brief does not commit. The agent that coordinates reviews each unit and lands them
-  one at a time, rebuilding the index for each. `.claude/skills/delegate-work/SKILL.md` and
+  page cache of its own, and one agent per publisher at a time, except that two units that
+  only look at a source may share one. An agent that makes a unit from a brief does not
+  commit, and uses no tool that acts outside its worktree and its work directory. The agent
+  that coordinates reviews each unit and lands them one at a time, rebuilding the index for
+  each. `.claude/skills/delegate-work/SKILL.md` and
   `.claude/skills/review-unit/SKILL.md` describe the work, and
   `.claude/skills/delegate-work/references/worker-contract.md` says what a worker may and
   may not do.
