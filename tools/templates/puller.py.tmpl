@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Pull @@TITLE_TEXT@@ into library/@@CORPUS_ID@@/.
+
+Source: @@SOURCE_TEXT@@
+Output: TODO name the files and the heading scheme (see
+.claude/skills/add-corpus/references/heading-patterns.md).
+
+Coverage: TODO say what is included and what is deliberately left out, in the same words as
+coverage_notes in corpus.yaml.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "tools" / "lib").is_dir())
+sys.path.insert(0, str(_ROOT / "tools"))
+
+from lib.pull import (  # noqa: E402
+    LayoutError,
+    between,
+    build_document,
+    expect_edges,
+    fetch_source,
+    html_to_paragraphs,
+    require_handled,
+    run,
+    split_by_headings,
+    verbatim_notice,
+    write_corpus,
+)
+
+URL = @@SOURCE_URL@@
+CORPUS_DIR = _ROOT / "library" / @@CORPUS_PARTS@@
+DOC_STEM = @@DOC_STEM@@
+TITLE = @@TITLE@@
+CITATION = @@CITATION@@
+DOC_TYPE = @@TYPE@@
+LANGUAGE = @@LANGUAGE@@
+PUBLISHER = "TODO"  # the publisher's name, as it should read in the notice at the top of the document
+
+# The two strings that bound the law text in the page. Both must be present, so a page that
+# loses its end marker stops the puller instead of pulling in the footer.
+START_MARKER = "TODO"
+END_MARKER = "TODO"
+
+# How this puller treats each kind of meaningful markup the source uses: a (links), del, s,
+# strike, ins, u, em, i, sup, sub, table, img. One sentence per tag. The puller refuses to run
+# while the source uses a tag that is not listed here, because such markup often marks
+# amended, repealed or annotated text.
+HANDLED: dict[str, str] = {}
+
+# A regular expression every "### " heading must match (the citable unit).
+UNIT_HEADING = r"^Section \d+\. .+$"
+
+# The structural count the parsed text must reach. Probe the source and use the real number,
+# or a safe floor for a code that grows.
+MIN_UNITS = 1
+
+# The share of the source's words the document must hold. The rest is what you leave out on
+# purpose: source headings that became our headings, page furniture inside the markers. Lower it
+# only for a short text whose headings are a large part of it, never to get a failing run past
+# the check.
+MIN_COVERAGE = 0.9
+
+# How the text must begin and end, so a moved boundary cannot pass unnoticed.
+FIRST_WORDS = "TODO"
+LAST_WORDS = "TODO"
+
+# What the source says about how current the text is, and any signals that disagree. Build it
+# from the page in main() where the page states a date.
+CURRENCY_NOTE = "TODO"
+
+
+def parse(fragment: str) -> list[str]:
+    """Return the body lines: heading lines and verbatim paragraphs. Headings are ours."""
+    lines: list[str] = []
+    for tag, heading, content in split_by_headings(fragment, ("h2", "h3")):
+        # TODO: map the source's headings to "## <division>" and "### <Parent>, <unit>. <catchline>".
+        # Put annotations, amendment history and superseded text under notes_heading().
+        if tag == "h2":
+            lines.append(f"## {heading}")
+        elif tag == "h3":
+            lines.append(f"### {heading}")
+        lines.extend(html_to_paragraphs(content))
+    return lines
+
+
+def main() -> int:
+    if "TODO" in (PUBLISHER, START_MARKER, END_MARKER, FIRST_WORDS, LAST_WORDS, CURRENCY_NOTE):
+        raise LayoutError("this puller is still a scaffold: replace every TODO first")
+    source = fetch_source(URL)
+    fragment = between(source.text, START_MARKER, END_MARKER)
+    markup = require_handled(fragment, HANDLED)
+    lines = parse(fragment)
+    units = sum(1 for line in lines if line.startswith("### "))
+    if units < MIN_UNITS:
+        raise LayoutError(f"parsed {units} units, expected at least {MIN_UNITS}")
+    expect_edges(lines, first=FIRST_WORDS, last=LAST_WORDS)
+
+    # The date the publisher states the text was last updated, as YYYY-MM-DD, or None when it
+    # states none. Never the retrieval date.
+    source_updated = None
+    draft = build_document(
+        CORPUS_DIR,
+        DOC_STEM,
+        title=TITLE,
+        citation=CITATION,
+        doc_type=DOC_TYPE,
+        text_status="consolidated",  # or "as-enacted", or "historical"
+        language=LANGUAGE,
+        sources=[source],
+        fragments=[fragment],
+        lines=lines,
+        header=[f"Source: {URL}", f"Units: {units}"],
+        notice=verbatim_notice(PUBLISHER),
+        source_updated=source_updated,
+        currency_note=CURRENCY_NOTE,
+        min_coverage=MIN_COVERAGE,
+    )
+    write_corpus(
+        CORPUS_DIR,
+        [draft],
+        status="complete",  # "partial" when something is left out; say what in coverage_notes
+        text_status="consolidated",
+        source_updated=source_updated,
+        currency_note=CURRENCY_NOTE,
+        unit_heading=UNIT_HEADING,
+        markup=markup,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run(main))

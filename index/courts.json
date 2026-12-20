@@ -1,0 +1,235 @@
+{
+  "format_version": 2,
+  "courts": [
+    {
+      "id": "us/courts/ca9",
+      "name": "United States Court of Appeals for the Ninth Circuit",
+      "official_name": null,
+      "jurisdiction": "us",
+      "system": "us",
+      "kind": "appellate",
+      "territory": [
+        "us/wa"
+      ],
+      "territory_complete": false,
+      "divisions": [],
+      "appeals_to": [
+        "us/courts/scotus"
+      ],
+      "rules": [
+        {
+          "ref": "us/courts/ca9/corpora/circuit-rules",
+          "status": "stub"
+        },
+        {
+          "ref": "us/corpora/frap",
+          "status": "stub"
+        }
+      ],
+      "corpora": [
+        "us/courts/ca9/corpora/circuit-rules"
+      ],
+      "verified": "2026-12-19",
+      "path": "library/us/courts/ca9",
+      "record": "library/us/courts/ca9/court.yaml"
+    },
+    {
+      "id": "us/courts/scotus",
+      "name": "Supreme Court of the United States",
+      "official_name": null,
+      "jurisdiction": "us",
+      "system": "us",
+      "kind": "last-resort",
+      "territory": [
+        "us"
+      ],
+      "territory_complete": true,
+      "divisions": [],
+      "appeals_to": [],
+      "rules": [
+        {
+          "ref": "us/courts/scotus/corpora/rules",
+          "status": "stub"
+        }
+      ],
+      "corpora": [
+        "us/courts/scotus/corpora/rules"
+      ],
+      "verified": "2026-12-19",
+      "path": "library/us/courts/scotus",
+      "record": "library/us/courts/scotus/court.yaml"
+    },
+    {
+      "id": "us/courts/wawd",
+      "name": "United States District Court for the Western District of Washington",
+      "official_name": null,
+      "jurisdiction": "us",
+      "system": "us",
+      "kind": "trial-general",
+      "territory": [
+        "us/wa/king-county"
+      ],
+      "territory_complete": false,
+      "divisions": [],
+      "appeals_to": [
+        "us/courts/ca9"
+      ],
+      "rules": [
+        {
+          "ref": "us/courts/wawd/corpora/local-rules",
+          "status": "stub"
+        },
+        {
+          "ref": "us/corpora/frcp",
+          "status": "stub"
+        },
+        {
+          "ref": "us/corpora/frcrp",
+          "status": "stub"
+        },
+        {
+          "ref": "us/corpora/fre",
+          "status": "stub"
+        }
+      ],
+      "corpora": [
+        "us/courts/wawd/corpora/local-rules"
+      ],
+      "verified": "2026-12-19",
+      "path": "library/us/courts/wawd",
+      "record": "library/us/courts/wawd/court.yaml"
+    },
+    {
+      "id": "us/wa/courts/court-of-appeals",
+      "name": "Washington Court of Appeals",
+      "official_name": null,
+      "jurisdiction": "us/wa",
+      "system": "us/wa",
+      "kind": "appellate",
+      "territory": [
+        "us/wa"
+      ],
+      "territory_complete": false,
+      "divisions": [
+        {
+          "name": "Division One",
+          "territory": [
+            "us/wa/king-county"
+          ]
+        },
+        {
+          "name": "Division Two",
+          "territory": []
+        },
+        {
+          "name": "Division Three",
+          "territory": []
+        }
+      ],
+      "appeals_to": [
+        "us/wa/courts/supreme-court"
+      ],
+      "rules": [
+        {
+          "ref": "us/wa/corpora/court-rules",
+          "status": "stub"
+        }
+      ],
+      "corpora": [],
+      "verified": "2026-12-19",
+      "path": "library/us/wa/courts/court-of-appeals",
+      "record": "library/us/wa/courts/court-of-appeals/court.yaml"
+    },
+    {
+      "id": "us/wa/courts/supreme-court",
+      "name": "Washington Supreme Court",
+      "official_name": null,
+      "jurisdiction": "us/wa",
+      "system": "us/wa",
+      "kind": "last-resort",
+      "territory": [
+        "us/wa"
+      ],
+      "territory_complete": true,
+      "divisions": [],
+      "appeals_to": [
+        "us/courts/scotus"
+      ],
+      "rules": [
+        {
+          "ref": "us/wa/corpora/court-rules",
+          "status": "stub"
+        }
+      ],
+      "corpora": [],
+      "verified": "2026-12-19",
+      "path": "library/us/wa/courts/supreme-court",
+      "record": "library/us/wa/courts/supreme-court/court.yaml"
+    },
+    {
+      "id": "us/wa/king-county/courts/district-court",
+      "name": "King County District Court",
+      "official_name": null,
+      "jurisdiction": "us/wa/king-county",
+      "system": "us/wa",
+      "kind": "trial-limited",
+      "territory": [
+        "us/wa/king-county"
+      ],
+      "territory_complete": true,
+      "divisions": [],
+      "appeals_to": [
+        "us/wa/king-county/courts/superior-court"
+      ],
+      "rules": [
+        {
+          "ref": "us/wa/king-county/courts/district-court/corpora/local-rules",
+          "status": "stub"
+        },
+        {
+          "ref": "us/wa/corpora/court-rules",
+          "status": "stub"
+        }
+      ],
+      "corpora": [
+        "us/wa/king-county/courts/district-court/corpora/local-rules"
+      ],
+      "verified": "2026-12-19",
+      "path": "library/us/wa/king-county/courts/district-court",
+      "record": "library/us/wa/king-county/courts/district-court/court.yaml"
+    },
+    {
+      "id": "us/wa/king-county/courts/superior-court",
+      "name": "King County Superior Court",
+      "official_name": null,
+      "jurisdiction": "us/wa/king-county",
+      "system": "us/wa",
+      "kind": "trial-general",
+      "territory": [
+        "us/wa/king-county"
+      ],
+      "territory_complete": true,
+      "divisions": [],
+      "appeals_to": [
+        "us/wa/courts/court-of-appeals",
+        "us/wa/courts/supreme-court"
+      ],
+      "rules": [
+        {
+          "ref": "us/wa/king-county/courts/superior-court/corpora/local-rules",
+          "status": "partial"
+        },
+        {
+          "ref": "us/wa/corpora/court-rules",
+          "status": "stub"
+        }
+      ],
+      "corpora": [
+        "us/wa/king-county/courts/superior-court/corpora/local-rules"
+      ],
+      "verified": "2026-12-19",
+      "path": "library/us/wa/king-county/courts/superior-court",
+      "record": "library/us/wa/king-county/courts/superior-court/court.yaml"
+    }
+  ]
+}

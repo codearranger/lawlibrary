@@ -1,82 +1,132 @@
 ---
 name: expand-library
 description: >
-  Use this skill when asked to grow the lawlibrary repo: "expand the
-  library", "what should we add next", "add <place>'s law", "add
-  Seattle", "add Oregon", "add the EU treaties", "fill in the gaps",
-  "work the roadmap", "keep building the library". It is the entry
-  point for maintainer agents. It reads the coverage report, picks the
-  next target (the user's request first, then docs/roadmap.md order),
-  and routes the work to add-jurisdiction, add-corpus, refresh-corpus,
-  or migrate-claude-legal-corpus, one jurisdiction or one corpus per
-  commit, with validation and a rebuilt index before every commit.
+  Use this skill when asked to grow or maintain the lawlibrary corpus
+  without a more specific instruction: "expand the library", "what is
+  missing", "what should we add next", "add more law", "work on the
+  library", "add <place>", "add <a body of law>", "add the courts for
+  <place>", "what does the coverage report say". It reads
+  tools/coverage_report.py, picks the next target in the order
+  docs/roadmap.md sets, and routes to add-jurisdiction, add-court,
+  add-corpus or refresh-corpus. It also holds the rules every change
+  follows: law text is pulled from its publisher and never typed, every
+  statement the library makes in its own voice cites a source, and each
+  change ends with validate, index, tests and a plugin version bump.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.1.0
+version: 0.2.0
 ---
 
 # Expand the Library
 
-> Project-scoped skill for agents maintaining `codearranger/lawlibrary`. It changes the repo; it
-> is not the end-user `law-library` skill in `skills/`.
+> Project-scoped maintainer skill, for agents working in this repository. Agents that only read
+> the library use `library/README.md` and the plugin's `law-library` skill instead.
 
-Read `CLAUDE.md` and `docs/conventions.md` once per session before changing anything.
+## What the library is for
 
-## 1. See what is missing
+lawlibrary is a law library for agents doing legal work for people: any place, any kind of
+primary law, and the courts that apply it. A reader has to be able to trust four things:
+
+1. the text under a heading is the publisher's text and nothing else;
+2. operative law can be told apart from notes, history and superseded text;
+3. each document says how current it is, and each corpus says what it leaves out;
+4. what the library does not hold is stated, never guessed around.
+
+Every rule below protects one of those. When a rule gets in the way of adding something, the
+rule wins and the thing goes in as a stub that points to its official source.
+
+## 1. See where things stand
 
 ```bash
-python3 tools/coverage_report.py            # or --json
+python3 tools/coverage_report.py
 ```
 
-It lists stub/partial corpora, planned jurisdictions not yet created, claude-legal corpora not
-yet migrated, stale corpora, jurisdictions with no corpora, and metadata still containing TODO.
+| Report section | What it means | Skill |
+|---|---|---|
+| Records still containing TODO | A scaffold that was never finished. Finish it or remove it before starting anything new. | whichever made it |
+| Stub or partial corpora | No text yet (`stub`), or part of the source left out (`partial`). Read `coverage_notes` first: some corpora are partial on purpose. | `add-corpus` |
+| Courts whose rules are not all in the library | The rule sets named are stubs. One shared set (statewide or federal rules) clears several courts at once. | `add-corpus` |
+| Courts that also serve places the library does not hold | Add the places, then add them to the court's `territory`. | `add-jurisdiction`, then `add-court` (its last section) |
+| Jurisdictions no trial court in the library serves | The place has law in the library and no court to apply it. | `add-court` |
+| Planned jurisdictions not yet created | Entries in a `children_planned` list. | `add-jurisdiction` |
+| Jurisdictions with no corpora | A registry entry with no text. Start with its founding document. | `add-corpus` |
+| Corpora whose licence needs review | A person decides this, not an agent. Never clear the flag yourself. You can help by finding a publisher whose terms allow the text to be held. | `add-corpus` (licence checklist) |
+| Corpora retrieved more than N days ago | Snapshots that may be out of date. | `refresh-corpus` |
+| Courts and notes verified more than N days ago | Statements nobody has checked lately. | `refresh-corpus` (its last section) |
+
+`--json` gives the same report for a script. `--stale-days` changes the age limit (default 180).
 
 ## 2. Pick the target
 
-1. What the user asked for, if anything. Map a place to its jurisdiction ID with
-   `index/jurisdictions.json`; if it is not there, its parent chain tells you what to create first
-   (Seattle needs `us/wa/king`, which exists; Portland needs `us/or` and `us/or/multnomah`).
-2. Otherwise, finish what is started before starting new work: **unfinished metadata** first,
-   then **stub/partial corpora**, then **stale corpora**.
-3. Then follow `docs/roadmap.md` phase order: migrate claude-legal corpora (Phase 2), then
-   breadth (Phase 3).
+1. **What the user asked for.** Check its prerequisites first: a corpus needs its jurisdiction
+   or court, a court needs the jurisdictions it serves, a jurisdiction needs its parent. Add
+   what is missing, top down.
+2. **Unfinished work.** TODO records, then anything a previous run left half done.
+3. **Depth before breadth.** Finish the chain the library has already started before opening
+   another place. For a place in the library, in this order: its founding document, the rules of
+   the courts that serve it, its statutes or code, its regulations, its ordinances, then the
+   places and courts still missing from its chain (a county's cities, a city's municipal court).
+4. **Breadth.** New jurisdictions and courts with verified official sources, even before any
+   text is pulled. A registry entry lets a reader learn where the official text lives.
+5. **Freshness.** Stale corpora and stale records.
 
-State the target and why in one line before starting.
+`docs/roadmap.md` says which chain comes first and why. If the user's request and this order
+disagree, do what the user asked and mention what the report shows.
+
+Do one thing at a time: one jurisdiction, one court or one corpus, finished and committed,
+before the next.
 
 ## 3. Route
 
-| Target | Skill |
+| Job | Skill |
 |---|---|
-| Jurisdiction that does not exist (in `children_planned` or requested) | `add-jurisdiction`, then `add-corpus` for its founding document (constitution, charter) |
-| Body of law for an existing jurisdiction | `add-corpus` |
-| `external_corpora` entry pointing at claude-legal | `migrate-claude-legal-corpus` |
-| Stale corpus or a source that changed | `refresh-corpus` |
-| Stub corpus whose source was unreachable before | `add-corpus` step 2 onward (probe again) |
+| A country, state, county, city, tribal nation, special district or supranational body | `add-jurisdiction` |
+| A court, its territory, its routes of appeal, the rule sets that govern it | `add-court` |
+| A body of law with a puller: constitution, code, rule set, treaty, orders, fee schedule | `add-corpus` |
+| An existing corpus that may be out of date, or records to re-check | `refresh-corpus` |
 
-Create parents before children. A jurisdiction is not done until it has at least one corpus or a
-stub corpus that records where its law is published.
+Before any of them, read `docs/conventions.md` once. It is the full statement of the layout,
+the naming and placement rules, and what a document looks like.
 
-## 4. Commit discipline
+## 4. Rules every change follows
 
-For every unit of work (one jurisdiction, or one corpus):
+- **Law text is pulled, never typed.** Text reaches `library/` only through a puller that
+  fetched it from the publisher and passed the checks in `tools/lib/pull.py`. Never write law
+  text from memory, paste it from a chat, correct a typo in it or fill a gap in it. If the
+  source cannot be read, the corpus stays a `stub`.
+- **The library's own statements cite their sources.** A `notes` entry or a court's `authority`
+  entry is a statement of law in our words. Each cites a source you opened and read today: a
+  library reference that resolves, or the https URL of the official text. No source, no
+  statement.
+- **Path is identity.** Every ID is the path under `library/`. Follow the naming and placement
+  rules; do not invent a scheme for one place.
+- **Records say what is true, including what is missing.** `status`, `coverage_notes`,
+  `currency_note`, `license` and `territory_complete` are read by agents deciding whether to
+  rely on the text. An honest "partial" is worth more than an optimistic "complete".
+- **Fetch as a guest.** `fetch_source` asks robots.txt, keeps to the site's crawl delay and
+  sends a generic client name. Never work around a refusal (a disallowed path, a 403, a bot
+  wall, a login). Leave a stub and say what was tried in `coverage_notes`.
+- **Do not weaken a check to get a result through.** A failing verbatim check, markup census or
+  validator rule means the output is not yet right. Find out why.
+
+## 5. Finish every change the same way
 
 ```bash
 python3 tools/validate.py
 python3 tools/build_index.py
 python3 -m pytest -q
+python3 tools/plugin_version.py --bump
 ```
 
-All three must pass. Commit the library change, its puller, and `index/` together. Update the
-README "What is in it" table when a corpus reaches `complete` or `partial`. Bump
-`.claude-plugin/plugin.json` `version` (minor) when corpora are added, as CLAUDE.md says.
+- `validate.py` must print `OK`. `build_index.py` rewrites `index/`; commit it with the change,
+  because CI fails on a stale index.
+- `plugin_version.py --bump` is needed whenever `library/`, `index/` or `plugins/lawlibrary/`
+  changed. An install is cached by version, so text that changes without a bump never reaches
+  the people who installed the plugin. CI checks this on every pull request. Bump once per
+  pull request, after the last change.
+- Update the "What is in it" table in `README.md` when a jurisdiction, a court or a corpus with
+  text was added.
+- Commit one unit per commit, with a message that names what was added and where it came from.
 
-Work on the session's development branch and open or update a pull request; never push to
-`main`.
-
-## Hard rules
-
-- Never hand-type, paraphrase, or "fill in from memory" law text. If a source cannot be pulled,
-  leave a `status: stub` corpus with its `source_urls` and say why in `coverage_notes`.
-- Never commit text whose license is `restricted-pointer-only`.
-- Never bypass bot protection, logins, paywalls, or terms of use to fetch text.
-- Stop and report to the user when the next step needs a judgment you cannot verify (a
-  license you cannot determine, two sources that disagree on the text).
+Then tell the user plainly: what was added, with counts (units, documents, courts); what was
+left as a stub and why; and anything that needs a person, such as a licence to confirm or a
+source that refused automated access.

@@ -1,0 +1,15 @@
+id: us/wa/corpora/court-rules
+title: Washington State Court Rules
+jurisdiction: us/wa
+type: court-rule
+authority: Washington Supreme Court
+description: 'The statewide rules of court: general application, appeal, superior court, and courts of limited jurisdiction.'
+source_urls:
+- https://www.courts.wa.gov/court_rules/
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: Court rules adopted by the Washington Supreme Court.
+status: stub
+coverage_notes: 'Not pulled yet. The site groups the sets as Rules of General Application (GR, ER and the conduct and admission rules), Rules on Appeal (RAP), Rules for Superior Court (AR, CCR, CR, SCCAR, SPR, GALR, CrR, SPRC, JuCR) and Rules for Courts of Limited Jurisdiction (ARLJ, RALJ, CRLJ, CrRLJ, IRLJ), with one PDF per rule. Plan: one document per set. A puller needs PDF text extraction, which the pull helpers do not have yet. On 2026-12-19 the site answered the library''s default User-Agent with a redirect to its error page.'
+documents: []

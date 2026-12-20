@@ -2,23 +2,123 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/codearranger/lawlibrary/schema/document.schema.json",
   "title": "Document frontmatter",
-  "description": "YAML frontmatter at the top of every Markdown document in a corpus.",
+  "description": "YAML frontmatter at the top of every Markdown document in a corpus. Written by the puller.",
   "type": "object",
-  "required": ["id", "title", "citation", "jurisdiction", "corpus", "type", "source_url", "retrieved", "verbatim", "language"],
+  "required": [
+    "id",
+    "title",
+    "citation",
+    "jurisdiction",
+    "corpus",
+    "type",
+    "text_status",
+    "language",
+    "source_url",
+    "retrieved",
+    "source_updated",
+    "source_sha256",
+    "verbatim",
+    "divisions",
+    "units"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": {"type": "string", "description": "<jurisdiction>/<corpus>/<document stem>"},
-    "title": {"type": "string"},
-    "citation": {"type": "string", "description": "Conventional citation form, e.g. 'U.S. Const.' or 'Wash. Const.'"},
-    "jurisdiction": {"type": "string"},
-    "corpus": {"type": "string"},
-    "type": {"type": "string"},
-    "source_url": {"type": "string", "pattern": "^https?://"},
-    "retrieved": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-    "as_of": {"type": ["string", "null"]},
-    "verbatim": {"type": "boolean"},
-    "language": {"type": "string"},
-    "sections": {"type": "integer", "minimum": 0},
-    "notes": {"type": "string"}
+    "id": {
+      "type": "string",
+      "description": "Path under library/ without the .md suffix (us/wa/corpora/constitution/constitution)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "citation": {
+      "type": "string",
+      "description": "Conventional citation form, e.g. 'U.S. Const.' or 'Wash. Const.'"
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "court": {
+      "type": "string",
+      "description": "Owning court ID, for a court's own rules, orders and procedures."
+    },
+    "corpus": {
+      "type": "string",
+      "description": "ID of the corpus (path under library/)."
+    },
+    "type": {
+      "type": "string"
+    },
+    "text_status": {
+      "enum": [
+        "consolidated",
+        "as-enacted",
+        "historical"
+      ]
+    },
+    "language": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "source_urls": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "pattern": "^https?://"
+      },
+      "description": "Every source page, when the document is assembled from a few of them."
+    },
+    "source_pages": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "Number of source pages, when the document is assembled from many pages reached from source_url."
+    },
+    "retrieved": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_updated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date the publisher states the text was last updated, or null. Never the retrieval date."
+    },
+    "currency_note": {
+      "type": "string"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the bounded source fragment(s) the text came from. A refresh that finds the same value has nothing to do."
+    },
+    "source_etag": {
+      "type": "string"
+    },
+    "source_last_modified": {
+      "type": "string",
+      "description": "HTTP Last-Modified of the source page, ISO 8601 UTC."
+    },
+    "verbatim": {
+      "type": "boolean"
+    },
+    "divisions": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of ## headings (chapters, articles, parts)."
+    },
+    "units": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of ### headings (the citable units: sections, articles, rules)."
+    },
+    "notes": {
+      "type": "string"
+    }
   }
 }

@@ -1,0 +1,214 @@
+{
+  "format_version": 2,
+  "jurisdiction": "us",
+  "name": "United States",
+  "corpora": [
+    {
+      "id": "us/corpora/constitution",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Constitution of the United States",
+      "type": "constitution",
+      "authority": "Constitutional Convention (1787); amendments proposed by Congress and ratified by the states",
+      "status": "complete",
+      "text_status": "as-enacted",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://www.archives.gov/founding-docs/constitution-transcript",
+        "https://www.archives.gov/founding-docs/bill-of-rights-transcript",
+        "https://www.archives.gov/founding-docs/amendments-11-27"
+      ],
+      "path": "library/us/corpora/constitution",
+      "record": "library/us/corpora/constitution/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/corpora/constitution/constitution",
+          "title": "Constitution of the United States",
+          "citation": "U.S. Const.",
+          "path": "library/us/corpora/constitution/constitution.md",
+          "text_status": "as-enacted",
+          "language": "en",
+          "source_url": "https://www.archives.gov/founding-docs/constitution-transcript",
+          "source_updated": null,
+          "retrieved": "2026-12-19",
+          "divisions": 8,
+          "units": 21,
+          "bytes": 28278
+        },
+        {
+          "id": "us/corpora/constitution/amendments",
+          "title": "Amendments to the Constitution of the United States",
+          "citation": "U.S. Const. amend.",
+          "path": "library/us/corpora/constitution/amendments.md",
+          "text_status": "as-enacted",
+          "language": "en",
+          "source_url": "https://www.archives.gov/founding-docs/bill-of-rights-transcript",
+          "source_updated": null,
+          "retrieved": "2026-12-19",
+          "divisions": 27,
+          "units": 33,
+          "bytes": 23471
+        }
+      ]
+    },
+    {
+      "id": "us/corpora/frap",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Appellate Procedure",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-appellate-procedure"
+      ],
+      "path": "library/us/corpora/frap",
+      "record": "library/us/corpora/frap/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/corpora/frcp",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Civil Procedure",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure"
+      ],
+      "path": "library/us/corpora/frcp",
+      "record": "library/us/corpora/frcp/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/corpora/frcrp",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Criminal Procedure",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-criminal-procedure"
+      ],
+      "path": "library/us/corpora/frcrp",
+      "record": "library/us/corpora/frcrp/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/corpora/fre",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Evidence",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072, and Congress",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-evidence"
+      ],
+      "path": "library/us/corpora/fre",
+      "record": "library/us/corpora/fre/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/courts/ca9/corpora/circuit-rules",
+      "jurisdiction": "us",
+      "court": "us/courts/ca9",
+      "title": "Ninth Circuit Rules",
+      "type": "court-rule",
+      "authority": "United States Court of Appeals for the Ninth Circuit",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.ca9.uscourts.gov/rules/"
+      ],
+      "path": "library/us/courts/ca9/corpora/circuit-rules",
+      "record": "library/us/courts/ca9/corpora/circuit-rules/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/courts/scotus/corpora/rules",
+      "jurisdiction": "us",
+      "court": "us/courts/scotus",
+      "title": "Rules of the Supreme Court of the United States",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.supremecourt.gov/filingandrules/rules_guidance.aspx"
+      ],
+      "path": "library/us/courts/scotus/corpora/rules",
+      "record": "library/us/courts/scotus/corpora/rules/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/courts/wawd/corpora/local-rules",
+      "jurisdiction": "us",
+      "court": "us/courts/wawd",
+      "title": "Local Rules of the United States District Court for the Western District of Washington",
+      "type": "court-rule",
+      "authority": "United States District Court for the Western District of Washington",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.wawd.uscourts.gov/local-rules-and-orders"
+      ],
+      "path": "library/us/courts/wawd/corpora/local-rules",
+      "record": "library/us/courts/wawd/corpora/local-rules/corpus.yaml",
+      "documents": []
+    }
+  ]
+}

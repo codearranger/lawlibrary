@@ -4,18 +4,31 @@ level: international
 parent: null
 legal_system: international-law
 languages: [en, fr, es, ru, zh, ar]
-summary: >-
-  Root of the library. Holds public international law that is not the law of any one
-  state: multilateral treaties and conventions, the founding instruments of international
-  organizations, and (as children) supranational bodies such as the European Union and
-  the Council of Europe. Every country is a child of this layer.
-hierarchy_notes: >-
-  International law binds states, not people directly. Whether a treaty is enforceable in
-  a domestic court depends on the country's own constitution: monist systems treat ratified
-  treaties as part of domestic law, dualist systems require implementing legislation (the
-  United States treats non-self-executing treaties as needing implementing legislation;
-  see the us jurisdiction's hierarchy_notes). Always check the country layer before treating
-  a treaty provision as a rule of decision.
+description: >-
+  Root of the library. Holds public international law that is not the law of any one state:
+  multilateral treaties and conventions, and the founding instruments of international
+  organizations. Supranational bodies with their own law (the European Union, the Council of
+  Europe) are children of this layer, and a country names the ones it belongs to in member_of.
+  Every country has parent int so that the tree has one root. That placement says nothing about
+  whether a particular treaty binds a particular country: check the treaty's parties and the
+  country's own law.
+notes:
+  - topic: hierarchy
+    text: >-
+      Among Members of the United Nations, obligations under the Charter prevail over obligations
+      under any other international agreement where the two conflict.
+    sources:
+      - int/corpora/un-charter/charter#article-103
+    verified: 2026-12-19
+  - topic: courts
+    text: >-
+      The International Court of Justice is the principal judicial organ of the United Nations and
+      works under a Statute annexed to the Charter. Each Member undertakes to comply with the
+      Court's decision in any case to which it is a party.
+    sources:
+      - int/corpora/un-charter/charter#article-92
+      - int/corpora/un-charter/charter#article-94
+    verified: 2026-12-19
 official_sources:
   - name: United Nations Treaty Collection
     url: https://treaties.un.org/
@@ -24,24 +37,16 @@ official_sources:
   - name: Charter of the United Nations (un.org)
     url: https://www.un.org/en/about-us/un-charter/full-text
     kind: charter
-  - name: Hague Conference on Private International Law (HCCH)
+  - name: Hague Conference on Private International Law (HCCH) conventions
     url: https://www.hcch.net/en/instruments/conventions
     kind: treaties
-    notes: Service, evidence, child abduction, apostille conventions.
   - name: International Court of Justice
     url: https://www.icj-cij.org/
     kind: courts
-case_law_sources:
-  - name: Legal Data Hunter (INTL / UN / CoE / EU sources)
-    url: https://legaldatahunter.com/
-    mcp: legal-data-hunter
-    notes: Search with country codes INTL, UN, CoE, EU.
 children_planned:
   - id: int/eu
     name: European Union
     level: supranational
-    notes: Treaties (TEU/TFEU), regulations, directives via EUR-Lex.
   - id: int/coe
     name: Council of Europe
     level: supranational
-    notes: European Convention on Human Rights and protocols.

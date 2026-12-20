@@ -1,24 +1,40 @@
 id: us
 name: United States
 official_name: United States of America
+description: >-
+  Federal law of the United States. States, the District of Columbia, territories and tribal
+  nations are children of this layer. Federal courts are under courts/.
 level: country
 parent: int
 iso_code: US
 ocd_id: ocd-division/country:us
 legal_system: common-law
 languages: [en]
-summary: >-
-  Federal republic. Federal law is made by Congress (United States Code), executive
-  agencies (Code of Federal Regulations), and federal courts (Federal Rules of Civil,
-  Criminal, Appellate Procedure and Evidence; case law). States, territories, and tribes
-  are children of this layer.
-hierarchy_notes: >-
-  The U.S. Constitution, federal statutes made under it, and treaties are "the supreme
-  Law of the Land" (U.S. Const. art. VI, cl. 2), so valid federal law preempts conflicting
-  state and local law. Federal power is limited to enumerated powers; powers not delegated
-  are reserved to the states (Tenth Amendment), so most private law (contracts, torts,
-  property, family) is state law. Self-executing treaties apply directly; non-self-executing
-  treaties need implementing legislation (Medellin v. Texas, 552 U.S. 491 (2008)).
+notes:
+  - topic: lawmaking
+    text: >-
+      Legislative powers are vested in Congress, the executive power in the President, and the
+      judicial power in one Supreme Court and in such inferior courts as Congress establishes.
+    sources:
+      - us/corpora/constitution/constitution#article-i-section-1
+      - us/corpora/constitution/constitution#article-ii-section-1
+      - us/corpora/constitution/constitution#article-iii-section-1
+    verified: 2026-12-19
+  - topic: hierarchy
+    text: >-
+      The Constitution, the laws of the United States made in pursuance of it, and treaties made
+      under the authority of the United States are "the supreme Law of the Land", and the judges
+      in every state are bound by them whatever the constitution or laws of a state provide.
+    sources:
+      - us/corpora/constitution/constitution#article-vi
+    verified: 2026-12-19
+  - topic: hierarchy
+    text: >-
+      Powers not delegated to the United States by the Constitution, nor prohibited by it to the
+      states, are reserved to the states or to the people.
+    sources:
+      - us/corpora/constitution/amendments#amendment-x
+    verified: 2026-12-19
 official_sources:
   - name: Constitution of the United States (National Archives)
     url: https://www.archives.gov/founding-docs/constitution
@@ -33,19 +49,18 @@ official_sources:
   - name: Federal Register
     url: https://www.federalregister.gov/
     kind: gazette
-  - name: GovInfo (GPO)
+  - name: GovInfo (U.S. Government Publishing Office)
     url: https://www.govinfo.gov/
     kind: portal
-  - name: U.S. Courts rules and policies
-    url: https://www.uscourts.gov/rules-policies/current-rules-practice-procedure
+  - name: Federal rules of practice and procedure (U.S. Courts)
+    url: https://www.uscourts.gov/forms-rules/current-rules-practice-procedure
     kind: court-rules
 case_law_sources:
-  - name: CourtListener
+  - name: Supreme Court of the United States opinions
+    url: https://www.supremecourt.gov/opinions/opinions.aspx
+  - name: CourtListener (Free Law Project)
     url: https://www.courtlistener.com/
-    mcp: courtlistener
-    notes: Opinions, RECAP dockets, judges. Never cite a case from memory; retrieve it.
-  - name: Legal Data Hunter (country US)
-    mcp: legal-data-hunter
+    notes: Opinions and dockets from federal and state courts. Retrieve a case before citing it.
 children_planned:
   - id: us/or
     name: Oregon
@@ -59,21 +74,4 @@ children_planned:
   - id: us/tx
     name: Texas
     level: state
-    notes: And the remaining states, DC, territories, and tribal nations.
-external_corpora:
-  - name: Federal consumer-finance statutes and regulations (FDCPA, FCRA, TILA, ECOA, Reg B-Z, RESPA, SCRA, FHA, TSR)
-    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/federal-debt-laws/
-    status: migration-planned
-  - name: Bankruptcy Code (11 U.S.C. chapters 1, 3, 5, 7, 11, 12, 13, 15)
-    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/federal-bankruptcy/
-    status: migration-planned
-  - name: Americans with Disabilities Act + 29 CFR 1630 + 28 CFR 35/36
-    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/ada-laws/
-    status: migration-planned
-  - name: Immigration and Nationality Act, 8 CFR, 22 CFR, Foreign Affairs Manual
-    location: codearranger/claude-legal plugins/claude-legal-immigration-laws/references/
-    status: migration-planned
-  - name: Model Uniform Commercial Code (Articles 1, 2, 3, 9)
-    location: codearranger/claude-legal plugins/claude-legal-federal-laws/references/ucc-model/
-    status: migration-planned
-    notes: Model text, not enacted federal law; belongs under a model-acts corpus, with each state's enacted version under the state.
+    notes: And the remaining states, the District of Columbia, territories, and tribal nations.

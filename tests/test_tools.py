@@ -1,98 +1,575 @@
-"""Tests for tools/coverage_report.py and tools/new_corpus.py."""
+"""The maintainer tools: the coverage report, the three scaffolders, and the lookup tool.
 
-import py_compile
+The last tests scaffold a corpus, fill in the generated puller, and run it as a separate
+program against a page held in the development cache."""
+
+import ast
+import json
+import os
+import shutil
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
-import yaml
-from coverage_report import report
-from test_validate import _corpus, _doc_fm, _jur
-from validate import validate
+import pytest
+from helpers import build_tree, corpus, edit_yaml, read_yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+import coverage_report
+import lookup
+import new_corpus
+import new_court
+import new_jurisdiction
+import validate
+from lib import pull
+from lib.library import REPO_ROOT, read_document
+
+TRIAL = "xx/north/alpha-county/courts/trial-court"
+APPEALS = "xx/north/courts/appeals"
+PAGE = (Path(__file__).parent / "fixtures" / "statute.html").read_text(encoding="utf-8")
+URL = "https://law.example.gov/code"
 
 
-def _tree(tmp_path: Path) -> Path:
-    lib = tmp_path / "library"
-    _jur(lib, "int", "international", None, legal_system="international-law")
-    us = _jur(
-        lib, "us", "country", "int",
-        children_planned=[{"id": "us/wa", "name": "Washington", "level": "state"}],
-        external_corpora=[
-            {"name": "FDCPA", "location": "claude-legal", "status": "migration-planned"},
-            {"name": "Done", "location": "claude-legal", "status": "migrated"},
-        ],
+def check(root):
+    return validate.validate(root / "library", repo_root=root)
+
+
+# ----------------------------------------------------------------------------- coverage report
+
+
+def test_coverage_report_on_the_fixture_tree(tmp_path):
+    lib = build_tree(tmp_path)
+    report = coverage_report.report(lib, today=date(2026, 6, 1))
+    assert report["incomplete_corpora"] == [
+        {"corpus": "xx/north/corpora/court-rules", "status": "stub", "type": "court-rule", "puller": None, "coverage_notes": None}
+    ]
+    assert report["courts_without_rules"] == [
+        {"court": "xx/courts/supreme-court", "name": "Supreme Court", "rules": 0, "not_pulled": []},
+        {"court": APPEALS, "name": "Appeals", "rules": 1, "not_pulled": ["xx/north/corpora/court-rules"]},
+        {"court": TRIAL, "name": "Trial Court", "rules": 2, "not_pulled": ["xx/north/corpora/court-rules"]},
+    ]
+    assert report["courts_territory_open"] == [{"court": APPEALS, "name": "Appeals", "notes": ["Beta County."]}]
+    # The country has only a court of last resort of its own; its bodies above it are not expected to have trial courts.
+    assert report["no_trial_court"] == [{"jurisdiction": "xx", "name": "Exland"}]
+    assert report["planned_jurisdictions"] == [{"parent": "xx", "id": "xx/south", "name": "South", "level": "state"}]
+    assert [e["jurisdiction"] for e in report["empty_jurisdictions"]] == ["int", "int/eu", "xx/north/alpha-city"]
+    assert report["license_review"] == report["stale_corpora"] == report["stale_records"] == report["unfinished_metadata"] == []
+
+
+def test_coverage_report_finds_what_has_aged_and_what_is_unfinished(tmp_path):
+    lib = build_tree(tmp_path)
+    edit_yaml(lib / "xx/corpora/constitution/corpus.yaml", license={"status": "unknown", "basis": "unknown", "needs_review": True})
+    edit_yaml(lib / "xx/north/jurisdiction.yaml", description="TODO: describe")
+    report = coverage_report.report(lib, stale_days=180, today=date(2027, 1, 1))
+    assert report["license_review"] == [{"corpus": "xx/corpora/constitution", "license": "unknown", "documents": 1, "notes": None}]
+    assert [(e["corpus"], e["age_days"]) for e in report["stale_corpora"]] == [
+        ("xx/corpora/constitution", 365),
+        (f"{TRIAL}/corpora/local-rules", 365),
+    ]
+    assert [(e["record"], e["item"]) for e in report["stale_records"]] == [
+        ("library/xx/jurisdiction.yaml", "notes[0]"),
+        ("library/xx/courts/supreme-court/court.yaml", "verified"),
+        (f"library/{APPEALS}/court.yaml", "verified"),
+        (f"library/{TRIAL}/court.yaml", "verified"),
+        (f"library/{TRIAL}/court.yaml", "notes[0]"),
+    ]
+    assert report["unfinished_metadata"] == [{"file": "library/xx/north/jurisdiction.yaml"}]
+
+    text = coverage_report.render_text(report, 180)
+    assert "## Stub or partial corpora (1)\n- xx/north/corpora/court-rules [stub, court-rule] puller=None\n" in text
+    assert f"- {APPEALS}: xx/north/corpora/court-rules\n" in text
+    assert "- xx/courts/supreme-court: no rule sets listed\n" in text
+    assert f"- {APPEALS}: Beta County.\n" in text
+    assert "- xx/south: South [state] under xx\n" in text
+    assert "## Corpora whose licence needs review (1)\n- xx/corpora/constitution [unknown] documents=1\n" in text
+    assert "## Corpora retrieved more than 180 days ago (2)\n- xx/corpora/constitution retrieved 2026-01-01 (365 days) puller=pullers/xx/constitution.py\n" in text
+    assert "- library/xx/jurisdiction.yaml notes[0] verified 2026-01-01 (365 days)\n" in text
+
+
+def test_coverage_report_as_json(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert coverage_report.main(["--library", str(lib), "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data) == list(coverage_report.TITLES)
+
+
+def test_coverage_report_runs_on_the_real_library(capsys):
+    assert coverage_report.main([]) == 0
+    assert "## Stub or partial corpora (" in capsys.readouterr().out
+
+
+# ----------------------------------------------------------------------------- new_jurisdiction
+
+
+def new_j(lib, *args):
+    return new_jurisdiction.main([*args, "--library", str(lib)])
+
+
+def test_new_jurisdiction_writes_a_record_that_inherits_from_its_parent(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert new_j(lib, "xx/north/beta-city", "--name", "Beta City", "--level", "municipality", "--kind", "code city",
+                 "--within", "xx/north/alpha-county", "--ocd-id", "ocd-division/country:xx/state:north/place:beta_city") == 0
+    meta = read_yaml(lib / "xx/north/beta-city/jurisdiction.yaml")
+    assert meta == {
+        "id": "xx/north/beta-city",
+        "name": "Beta City",
+        "description": "TODO: what this entry covers, where its children and courts are filed. Not a statement of law about Beta City.",
+        "level": "municipality",
+        "kind": "code city",
+        "parent": "xx/north",
+        "within": ["xx/north/alpha-county"],
+        "ocd_id": "ocd-division/country:xx/state:north/place:beta_city",
+        "legal_system": "common-law",
+        "languages": ["en"],
+        "official_sources": [],
+    }
+    assert "Next: fill description and official_sources" in capsys.readouterr().out
+    # The scaffold is not finished until someone names an official source.
+    errors = check(tmp_path)
+    assert len(errors) == 1 and errors[0].startswith("library/xx/north/beta-city/jurisdiction.yaml: official_sources: [] ")
+    assert coverage_report.report(lib)["unfinished_metadata"] == [{"file": "library/xx/north/beta-city/jurisdiction.yaml"}]
+
+
+def test_new_jurisdiction_takes_the_entry_off_the_parents_planned_list(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    parent = lib / "xx/jurisdiction.yaml"
+    before = parent.read_text(encoding="utf-8")
+    assert "children_planned:\n- id: xx/south\n  name: South\n  level: state\n" in before
+    assert new_j(lib, "xx/south", "--name", "South", "--level", "state") == 0
+    after = parent.read_text(encoding="utf-8")
+    assert after == before.replace("children_planned:\n- id: xx/south\n  name: South\n  level: state\n", "")
+    assert "removed xx/south from children_planned" in capsys.readouterr().out
+
+
+def test_drop_planned_keeps_the_rest_of_the_file_as_it_was(tmp_path):
+    record = tmp_path / "jurisdiction.yaml"
+    record.write_text(
+        "id: us\n"
+        "# States are added as they are needed.\n"
+        "children_planned:\n"
+        "  - id: us/ca\n"
+        "    name: California\n"
+        "    level: state\n"
+        "    notes: >-\n"
+        "      Largest state court system.\n"
+        "  - id: \"us/or\"\n"
+        "    name: Oregon\n"
+        "    level: state\n"
+        "languages: [en]\n",
+        encoding="utf-8",
     )
-    _corpus(us, "us", "old", {"a.md": _doc_fm("us", "old", "a")}, retrieved="2020-01-01")
-    _corpus(us, "us", "todo", {}, status="stub", coverage_notes="TODO: fill")
-    return lib
-
-
-def test_coverage_report_sections(tmp_path):
-    data = report(_tree(tmp_path), stale_days=180, today=date(2026, 12, 1))
-    assert [p["id"] for p in data["planned_jurisdictions"]] == ["us/wa"]
-    assert [e["name"] for e in data["external_corpora"]] == ["FDCPA"]
-    assert [c["corpus"] for c in data["incomplete_corpora"]] == ["us/todo"]
-    assert [c["corpus"] for c in data["stale_corpora"]] == ["us/old"]
-    assert [e["jurisdiction"] for e in data["empty_jurisdictions"]] == ["int"]
-    assert data["unfinished_metadata"] == [{"file": "library/us/corpora/todo/corpus.yaml"}]
-
-
-def test_coverage_report_cli_json():
-    out = subprocess.run(
-        [sys.executable, str(ROOT / "tools/coverage_report.py"), "--json"],
-        capture_output=True, text=True, check=True,
-    ).stdout
-    assert '"planned_jurisdictions"' in out
-
-
-def test_new_corpus_scaffold_validates(tmp_path):
-    lib = tmp_path / "library"
-    _jur(lib, "int", "international", None, legal_system="international-law")
-    _jur(lib, "us", "country", "int")
-    _jur(lib, "us/wa", "state", "us")
-    pullers = tmp_path / "pullers"
-    subprocess.run(
-        [sys.executable, str(ROOT / "tools/new_corpus.py"), "us/wa", "rcw",
-         "--title", "Revised Code of Washington", "--type", "statute",
-         "--authority", "Washington State Legislature",
-         "--source-url", "https://app.leg.wa.gov/rcw/", "--license-status", "government-open",
-         "--citation", "RCW", "--library", str(lib), "--pullers", str(pullers)],
-        check=True, capture_output=True, text=True,
+    assert new_jurisdiction.drop_planned(record, "us/ca") is True
+    assert record.read_text(encoding="utf-8") == (
+        "id: us\n# States are added as they are needed.\nchildren_planned:\n"
+        "  - id: \"us/or\"\n    name: Oregon\n    level: state\nlanguages: [en]\n"
     )
-    meta = yaml.safe_load((lib / "us/wa/corpora/rcw/corpus.yaml").read_text())
-    assert meta["status"] == "stub" and meta["documents"] == []
-    puller = pullers / "us/wa/rcw.py"
-    py_compile.compile(str(puller), doraise=True)
-    assert 'CORPUS = "rcw"' in puller.read_text()
-    assert validate(lib, tmp_path) == []
+    assert new_jurisdiction.drop_planned(record, "us/ca") is False  # not there any more
+    assert new_jurisdiction.drop_planned(record, "us/or") is True
+    assert record.read_text(encoding="utf-8") == "id: us\n# States are added as they are needed.\nlanguages: [en]\n"
 
 
-def test_new_corpus_refuses_missing_jurisdiction(tmp_path):
-    lib = tmp_path / "library"
-    _jur(lib, "int", "international", None, legal_system="international-law")
-    r = subprocess.run(
-        [sys.executable, str(ROOT / "tools/new_corpus.py"), "us/or", "ors", "--title", "x", "--type", "statute",
-         "--authority", "x", "--source-url", "https://example.gov/", "--license-status", "public-domain",
-         "--library", str(lib), "--pullers", str(tmp_path / "p")],
-        capture_output=True, text=True,
+def test_new_jurisdiction_places_countries_and_bodies(tmp_path):
+    lib = build_tree(tmp_path)
+    assert new_j(lib, "yy", "--name", "Wyland", "--level", "country", "--iso-code", "YY",
+                 "--legal-system", "civil-law", "--languages", "fr", "--member-of", "int/eu") == 0
+    assert read_yaml(lib / "yy/jurisdiction.yaml")["parent"] == "int"
+    assert new_j(lib, "int/coe", "--name", "Council", "--level", "supranational",
+                 "--legal-system", "international-law", "--languages", "en", "fr") == 0
+    assert read_yaml(lib / "int/coe/jurisdiction.yaml")["languages"] == ["en", "fr"]
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["xx/North", "--name", "N", "--level", "state"], "invalid id 'xx/North'"),
+        (["xx/courts", "--name", "C", "--level", "state"], "invalid id 'xx/courts'"),
+        (["xx/north", "--name", "N", "--level", "state"], "already exists"),
+        (["zz/east", "--name", "E", "--level", "state"], "parent jurisdiction 'zz' does not exist; create it first"),
+        (["yy", "--name", "Y", "--level", "state", "--legal-system", "civil-law", "--languages", "fr"], "'yy' must have level 'country'"),
+        (["int/coe", "--name", "C", "--level", "country", "--legal-system", "civil-law", "--languages", "fr"], "'int/coe' must have level 'supranational'"),
+        (["xx/north/gamma", "--name", "G", "--level", "country"], "level 'country' cannot be used below 'xx/north'"),
+        (["xx/north/gamma", "--name", "G", "--level", "municipality", "--within", "xx/north/zeta-county"], "'xx/north/zeta-county' is not a jurisdiction in the library"),
+        (["yy", "--name", "Y", "--level", "country"], "a child of int needs --legal-system and --languages"),
+    ],
+)
+def test_new_jurisdiction_refuses(tmp_path, capsys, args, message):
+    lib = build_tree(tmp_path)
+    before = sorted(p.as_posix() for p in lib.rglob("*"))
+    assert new_j(lib, *args) == 1
+    assert message in capsys.readouterr().out
+    assert sorted(p.as_posix() for p in lib.rglob("*")) == before
+
+
+# ----------------------------------------------------------------------------- new_court
+
+COURT_ARGS = ["--name", "Alpha City Municipal Court", "--system", "xx/north", "--kind", "trial-limited",
+              "--site-url", "https://courts.example.gov/alpha-city", "--authority", "https://law.example.gov/code/3.50"]
+
+
+def new_c(lib, *args):
+    return new_court.main([*args, "--library", str(lib)])
+
+
+def test_new_court_writes_a_valid_record(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert new_c(lib, "xx/north/alpha-city", "municipal-court", *COURT_ARGS,
+                 "--authority", "xx/corpora/constitution/constitution#article-i-section-2") == 0
+    meta = read_yaml(lib / "xx/north/alpha-city/courts/municipal-court/court.yaml")
+    assert meta == {
+        "id": "xx/north/alpha-city/courts/municipal-court",
+        "name": "Alpha City Municipal Court",
+        "description": "TODO: what this entry covers. Not a statement of law; those go in notes with sources.",
+        "jurisdiction": "xx/north/alpha-city",
+        "system": "xx/north",
+        "kind": "trial-limited",
+        "territory": ["xx/north/alpha-city"],
+        "territory_complete": True,
+        "official_sources": [{"name": "Alpha City Municipal Court", "url": "https://courts.example.gov/alpha-city", "kind": "site"}],
+        "authority": [{
+            "supports": ["system", "kind", "territory"],
+            "sources": ["https://law.example.gov/code/3.50", "xx/corpora/constitution/constitution#article-i-section-2"],
+            "note": "TODO: say what each source establishes. Use one entry per statement where the sources differ.",
+        }],
+        "verified": date.today().isoformat(),
+    }
+    assert check(tmp_path) == []
+    assert "Next: add divisions, appeals_to and rules" in capsys.readouterr().out
+    assert coverage_report.report(lib)["unfinished_metadata"] == [{"file": "library/xx/north/alpha-city/courts/municipal-court/court.yaml"}]
+
+
+def test_new_court_records_territory_the_library_does_not_hold(tmp_path):
+    lib = build_tree(tmp_path)
+    assert new_c(lib, "xx", "district-north", *COURT_ARGS[:2], "--system", "xx", "--kind", "trial-general", *COURT_ARGS[6:],
+                 "--territory", "xx/north/alpha-county", "--territory-note", "Also Beta and Gamma counties.") == 0
+    meta = read_yaml(lib / "xx/courts/district-north/court.yaml")
+    assert (meta["territory"], meta["territory_complete"], meta["territory_note"]) == (
+        ["xx/north/alpha-county"], False, "Also Beta and Gamma counties."
     )
-    assert r.returncode == 1 and "does not exist" in r.stdout
+    assert check(tmp_path) == []
 
 
-def test_restricted_corpus_gets_no_puller(tmp_path):
-    lib = tmp_path / "library"
-    _jur(lib, "int", "international", None, legal_system="international-law")
-    _jur(lib, "us", "country", "int")
-    pullers = tmp_path / "pullers"
-    subprocess.run(
-        [sys.executable, str(ROOT / "tools/new_corpus.py"), "us", "model-ucc", "--title", "Model UCC",
-         "--type", "code", "--authority", "ALI/ULC", "--source-url", "https://example.org/",
-         "--license-status", "restricted-pointer-only", "--library", str(lib), "--pullers", str(pullers)],
-        check=True, capture_output=True, text=True,
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"jurisdiction": "xx/north/beta-city"}, "'xx/north/beta-city' is not a jurisdiction in the library"),
+        ({"slug": "Municipal_Court"}, "invalid court directory name 'Municipal_Court'"),
+        ({"jurisdiction": "xx/north/alpha-county", "slug": "trial-court"}, "already exists"),
+        ({"--site-url": "http://courts.example.gov/"}, "--site-url must be an https URL"),
+        ({"--system": "yy"}, "--system 'yy' is not a jurisdiction in the library"),
+        ({"jurisdiction": "xx/north/alpha-county", "slug": "probate-court", "--system": "xx/north/alpha-city"},
+         "--system 'xx/north/alpha-city' is not 'xx/north/alpha-county' or a jurisdiction whose law applies there"),
+        ({"--territory": "xx/north/beta-city"}, "--territory 'xx/north/beta-city' is not a jurisdiction in the library"),
+        ({"--territory": "xx"}, "--territory 'xx' lies outside the court's system 'xx/north'"),
+        ({"--authority": "xx/corpora/constitution/constitution#article-ix"}, "--authority 'xx/corpora/constitution/constitution#article-ix': no heading with anchor"),
+    ],
+)
+def test_new_court_refuses(tmp_path, capsys, change, message):
+    lib = build_tree(tmp_path)
+    options = dict(zip(COURT_ARGS[::2], COURT_ARGS[1::2]))
+    jurisdiction = change.pop("jurisdiction", "xx/north/alpha-city")
+    slug = change.pop("slug", "municipal-court")
+    options.update(change)
+    before = sorted(p.as_posix() for p in lib.rglob("*"))
+    assert new_c(lib, jurisdiction, slug, *[x for pair in options.items() for x in pair]) == 1
+    assert message in capsys.readouterr().out
+    assert sorted(p.as_posix() for p in lib.rglob("*")) == before
+
+
+# ----------------------------------------------------------------------------- new_corpus
+
+CORPUS_ARGS = ["--title", "Example Code", "--type", "code", "--authority", "Example Legislature", "--source-url", URL,
+               "--license-status", "government-open", "--license-basis", "edict-of-government"]
+
+
+def new_k(root, *args):
+    return new_corpus.main([*args, "--library", str(root / "library"), "--pullers-root", str(root)])
+
+
+def test_new_corpus_writes_a_stub_and_a_puller_scaffold(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS, "--description", "The code.", "--source-url", "https://law.example.gov/code/toc") == 0
+    assert read_yaml(lib / "xx/corpora/code/corpus.yaml") == {
+        "id": "xx/corpora/code",
+        "title": "Example Code",
+        "jurisdiction": "xx",
+        "type": "code",
+        "authority": "Example Legislature",
+        "description": "The code.",
+        "source_urls": [URL, "https://law.example.gov/code/toc"],
+        "license": {"status": "government-open", "basis": "edict-of-government"},
+        "puller": "pullers/xx/code.py",
+        "status": "stub",
+        "coverage_notes": "TODO: not pulled yet. Say what the corpus will hold and what it will leave out.",
+        "documents": [],
+    }
+    puller = tmp_path / "pullers/xx/code.py"
+    assert os.access(puller, os.X_OK)
+    assert constants(puller) == {
+        "URL": URL, "DOC_STEM": "code", "TITLE": "Example Code", "CITATION": "Example Code", "DOC_TYPE": "code", "LANGUAGE": "en",
+    }
+    assert 'CORPUS_DIR = _ROOT / "library" / "xx" / "corpora" / "code"' in puller.read_text(encoding="utf-8")
+    assert "@@" not in puller.read_text(encoding="utf-8")
+    assert check(tmp_path) == []
+    assert "Next: replace the puller's TODOs" in capsys.readouterr().out
+
+
+def constants(puller: Path) -> dict:
+    """The simple constants a generated puller assigns, read without running it."""
+    wanted = ("URL", "DOC_STEM", "TITLE", "CITATION", "DOC_TYPE", "LANGUAGE")
+    out = {}
+    for node in ast.parse(puller.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in wanted:
+            out[node.targets[0].id] = ast.literal_eval(node.value)
+    return out
+
+
+def test_new_corpus_for_a_court(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    args = [a if a != "code" else "court-order" for a in CORPUS_ARGS]
+    assert new_k(tmp_path, APPEALS, "general-orders", *args, "--doc-stem", "orders", "--citation", "N. App. Gen. Order", "--language", "en-XX") == 0
+    meta = read_yaml(lib / APPEALS / "corpora/general-orders/corpus.yaml")
+    assert (meta["jurisdiction"], meta["court"], meta["puller"]) == ("xx/north", APPEALS, "pullers/xx/north/courts/appeals/general_orders.py")
+    got = constants(tmp_path / meta["puller"])
+    assert (got["DOC_STEM"], got["CITATION"], got["LANGUAGE"], got["DOC_TYPE"]) == ("orders", "N. App. Gen. Order", "en-XX", "court-order")
+    assert check(tmp_path) == []
+    assert "list " not in capsys.readouterr().out  # orders are not a rule set
+
+    # A rule corpus is of no use until its court names it.
+    rules = [a if a != "code" else "court-rule" for a in CORPUS_ARGS]
+    assert new_k(tmp_path, APPEALS, "local-rules", *rules) == 0
+    assert f"Next: list {APPEALS}/corpora/local-rules in rules in library/{APPEALS}/court.yaml" in capsys.readouterr().out
+    assert check(tmp_path) == [f"library/{APPEALS}/court.yaml: the court's own rule corpus '{APPEALS}/corpora/local-rules' is not listed in rules"]
+
+
+def test_new_corpus_without_a_puller(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert new_k(tmp_path, "xx", "annotated-code", "--title", "Annotated Code", "--type", "code", "--authority", "Example Legislature",
+                 "--source-url", "https://publisher.example.com/code", "--license-status", "restricted-pointer-only",
+                 "--license-basis", "none", "--license-terms-url", "https://publisher.example.com/terms",
+                 "--license-notes", "The publisher's terms bar redistribution.") == 0
+    meta = read_yaml(lib / "xx/corpora/annotated-code/corpus.yaml")
+    assert "puller" not in meta
+    assert meta["license"] == {
+        "status": "restricted-pointer-only", "basis": "none", "terms_url": "https://publisher.example.com/terms",
+        "notes": "The publisher's terms bar redistribution.",
+    }
+    assert "never add text to it" in capsys.readouterr().out
+    assert new_k(tmp_path, "xx", "session-laws", *CORPUS_ARGS, "--no-puller") == 0
+    assert "puller" not in read_yaml(lib / "xx/corpora/session-laws/corpus.yaml")
+    assert not (tmp_path / "pullers/xx/annotated_code.py").exists() and not (tmp_path / "pullers/xx/session_laws.py").exists()
+    assert check(tmp_path) == []
+
+
+def test_new_corpus_flags_an_unknown_licence_for_review(tmp_path):
+    lib = build_tree(tmp_path)
+    args = CORPUS_ARGS[:8] + ["--license-status", "unknown", "--license-basis", "unknown"]
+    assert new_k(tmp_path, "xx", "treaties", *args) == 0
+    assert read_yaml(lib / "xx/corpora/treaties/corpus.yaml")["license"] == {"status": "unknown", "basis": "unknown", "needs_review": True}
+
+
+@pytest.mark.parametrize(
+    ("owner", "name", "change", "message"),
+    [
+        ("xx/west", "code", {}, "'xx/west' is not a jurisdiction or a court in the library"),
+        ("xx", "Code_2", {}, "invalid corpus name 'Code_2'"),
+        ("xx", "constitution", {}, "already exists"),
+        ("xx", "code", {"--source-url": "law.example.gov/code"}, "--source-url must be an http(s) URL"),
+        ("xx", "code", {"--license-basis": "none"}, "license status 'government-open' needs a basis"),
+        ("xx", "constitution-2", {}, None),  # control: the same arguments succeed for a free name
+    ],
+)
+def test_new_corpus_refuses(tmp_path, capsys, owner, name, change, message):
+    build_tree(tmp_path)
+    options = dict(zip(CORPUS_ARGS[::2], CORPUS_ARGS[1::2]))
+    options.update(change)
+    code = new_k(tmp_path, owner, name, *[x for pair in options.items() for x in pair])
+    assert code == (1 if message else 0)
+    if message:
+        assert message in capsys.readouterr().out
+        assert not (tmp_path / "library" / owner / "corpora" / name / "corpus.yaml").exists() or name == "constitution"
+
+
+def test_new_corpus_will_not_overwrite_a_puller(tmp_path, capsys):
+    build_tree(tmp_path)
+    (tmp_path / "pullers/xx/code.py").write_text("# someone's work\n", encoding="utf-8")
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS) == 1
+    assert "pullers/xx/code.py already exists" in capsys.readouterr().out
+    assert (tmp_path / "pullers/xx/code.py").read_text(encoding="utf-8") == "# someone's work\n"
+    assert not (tmp_path / "library/xx/corpora/code").exists()
+
+
+def test_a_title_cannot_break_the_generated_puller(tmp_path):
+    build_tree(tmp_path)
+    title = 'The "Model" Code {2026} \\ Part \'A\' """ @@SOURCE_URL@@ '
+    args = [a if a != "Example Code" else title for a in CORPUS_ARGS]
+    assert new_k(tmp_path, "xx", "model-code", *args) == 0
+    puller = tmp_path / "pullers/xx/model_code.py"
+    got = constants(puller)  # parsing proves the file is valid Python
+    assert got["TITLE"] == title and got["CITATION"] == title and got["URL"] == URL
+
+
+# ----------------------------------------------------------------------------- lookup
+
+
+def look(lib, *args):
+    return lookup.main([*args, "--library", str(lib)])
+
+
+def test_lookup_prints_a_section_with_or_without_its_notes(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    ref = "xx/corpora/constitution/constitution#article-i-section-1"
+    assert look(lib, ref) == 0
+    assert capsys.readouterr().out == (
+        f"[{ref}] Test (retrieved 2026-01-01, consolidated)\n"
+        "### Article I, Section 1. Powers\n\nAll power is inherent in the people.\n\n"
+        "#### Notes (not operative text)\n\nAmended 1900. Original text: All power is in the people.\n"
     )
-    meta = yaml.safe_load((lib / "us/corpora/model-ucc/corpus.yaml").read_text())
-    assert meta["puller"] is None
-    assert not pullers.exists()
+    assert look(lib, ref, "--no-notes") == 0
+    assert capsys.readouterr().out.endswith("### Article I, Section 1. Powers\n\nAll power is inherent in the people.\n")
+
+
+def test_lookup_prints_a_document_outline_a_record_or_a_listing(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert look(lib, "xx/corpora/constitution/constitution") == 0
+    out = capsys.readouterr().out
+    assert out.startswith("id: xx/corpora/constitution/constitution\n")
+    assert out.endswith(
+        "Article I  [#article-i]\n  Article I, Section 1. Powers  [#article-i-section-1]\n"
+        "  Article I, Section 2. Courts  [#article-i-section-2]\nArticle II  [#article-ii]\n"
+        "  Article II, Section 1. Seat  [#article-ii-section-1]\n"
+    )
+    assert look(lib, TRIAL) == 0
+    assert capsys.readouterr().out.startswith(f"id: {TRIAL}\nname: Trial Court\n")
+    assert look(lib, "xx/north/courts") == 0
+    assert capsys.readouterr().out == f"{APPEALS}\n"
+
+
+def test_lookup_fails_on_a_reference_that_does_not_resolve(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert look(lib, "xx/corpora/constitution/constitution#article-ix") == 1
+    assert "no heading with anchor 'article-ix'" in capsys.readouterr().err
+    assert look(lib, "xx/corpora/statutes") == 1
+
+
+def test_lookup_reads_the_real_library(capsys):
+    assert lookup.main(["us/wa/corpora/constitution/constitution#article-i-section-7", "--no-notes"]) == 0
+    out = capsys.readouterr().out
+    assert "### Article I, Section 7. INVASION OF PRIVATE AFFAIRS OR HOME PROHIBITED" in out
+    assert "No person shall be disturbed in his private affairs, or his home invaded, without authority of law." in out
+
+
+# ----------------------------------------------------------------------------- every tool starts
+
+
+@pytest.mark.parametrize("tool", sorted(p.name for p in (REPO_ROOT / "tools").glob("*.py")))
+def test_every_tool_answers_help(tool):
+    done = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / tool), "--help"], capture_output=True, text=True)
+    assert done.returncode == 0 and done.stdout.startswith("usage: " + tool), done.stderr
+
+
+# ----------------------------------------------------------------------------- a scaffolded puller, end to end
+
+FILLED = {
+    'PUBLISHER = "TODO"': 'PUBLISHER = "the Example Legislature"',
+    'START_MARKER = "TODO"': "START_MARKER = '<div id=\"content\">'",
+    'END_MARKER = "TODO"': 'END_MARKER = "<footer>"',
+    "HANDLED: dict[str, str] = {}": (
+        'HANDLED: dict[str, str] = {"a": "Links are dropped; the linked words are kept.", '
+        '"i": "Italic type marks the history line; kept as plain text.", '
+        '"s": "Struck text is kept between ~~ marks.", "sup": "Footnote marks are kept in line.", '
+        '"table": "Each table row is one paragraph, cells separated by \' | \'."}'
+    ),
+    "MIN_UNITS = 1": "MIN_UNITS = 3",
+    "MIN_COVERAGE = 0.9": "MIN_COVERAGE = 0.7",  # in a page this short the headings are a quarter of the words
+    'FIRST_WORDS = "TODO"': 'FIRST_WORDS = "Example Code"',
+    'LAST_WORDS = "TODO"': 'LAST_WORDS = "certified on request."',
+    'CURRENCY_NOTE = "TODO"': 'CURRENCY_NOTE = "The page states no date."',
+}
+
+
+@pytest.fixture
+def scaffold(tmp_path, web, monkeypatch):
+    """A library with a freshly scaffolded corpus, its own copy of the puller library, and a
+    development cache that serves the fixture page, so the puller runs without a network."""
+    build_tree(tmp_path)
+    shutil.copytree(REPO_ROOT / "tools" / "lib", tmp_path / "tools" / "lib", ignore=shutil.ignore_patterns("__pycache__"))
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS) == 0
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(cache))
+
+    def serve(page):
+        shutil.rmtree(cache, ignore_errors=True)
+        web[URL] = page
+        pull.fetch_source(URL)
+
+    def run_puller():
+        env = {**os.environ, "LAWLIBRARY_HTTP_CACHE": str(cache)}
+        return subprocess.run([sys.executable, str(tmp_path / "pullers/xx/code.py")], capture_output=True, text=True, env=env)
+
+    def fill():
+        puller = tmp_path / "pullers/xx/code.py"
+        text = puller.read_text(encoding="utf-8")
+        for old, new in FILLED.items():
+            assert text.count(old) == 1, old
+            text = text.replace(old, new)
+        puller.write_text(text, encoding="utf-8")
+
+    serve(PAGE)
+    return tmp_path, serve, run_puller, fill
+
+
+def test_an_untouched_scaffold_refuses_to_run(scaffold):
+    root, _serve, run_puller, _fill = scaffold
+    done = run_puller()
+    assert done.returncode == 1
+    assert done.stderr == "REFUSING TO WRITE: this puller is still a scaffold: replace every TODO first\n"
+    assert not list((root / "library/xx/corpora/code").glob("*.md"))
+
+
+def test_a_filled_scaffold_pulls_a_valid_document(scaffold, capsys):
+    root, _serve, run_puller, fill = scaffold
+    fill()
+    done = run_puller()
+    assert done.returncode == 0, done.stderr
+    assert "verbatim check passed" in done.stdout
+
+    frontmatter, body = read_document(root / "library/xx/corpora/code/code.md")
+    assert (frontmatter["id"], frontmatter["divisions"], frontmatter["units"]) == ("xx/corpora/code/code", 2, 3)
+    assert (frontmatter["source_url"], frontmatter["text_status"], frontmatter["retrieved"]) == (URL, "consolidated", date.today().isoformat())
+    assert body.startswith("\n# Example Code\n\n- Citation: Example Code\n- Source: https://law.example.gov/code\n- Units: 3\n- Retrieved: ")
+    assert "> Verbatim text from the Example Legislature." in body
+    assert '### Section 2. Definitions\n\nIn this code:\n\n1. "Court" means a court of record.\n\n2. "Person" includes a corporation.\n' in body
+    assert "Complaint | $240\n\nAnswer & counterclaim | $50\n\nA fee of ~~$20~~ $25 applies to copies.\n" in body
+    assert "Site footer" not in body and "Home" not in body
+
+    meta = read_yaml(root / "library/xx/corpora/code/corpus.yaml")
+    assert (meta["status"], meta["documents"], meta["unit_heading"]) == ("complete", ["code.md"], r"^Section \d+\. .+$")
+    assert sorted(meta["markup"]) == ["a", "i", "s", "sup", "table"]
+    assert check(root) == []
+    assert look(root / "library", "xx/corpora/code/code#section-1") == 0
+    assert "This code may be cited as the Example Code." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "refusal"),
+    [
+        ("<footer>", "<div>", "REFUSING TO WRITE: end marker not found: '<footer>'"),
+        ('<div id="content">', "<div>", "REFUSING TO WRITE: start marker not found"),
+        ("Copies are certified on request.", "Copies are <ins>not</ins> certified on request.", "<ins> x1"),
+        ("<h3>Section 3. Filing fees</h3>", "<p>Section 3. Filing fees</p>", "REFUSING TO WRITE: parsed 2 units, expected at least 3"),
+        ("Copies are certified on request.</p>", "Copies are certified on request.</p><p>Subscribe to our newsletter.</p>", "does not end with"),
+    ],
+)
+def test_a_changed_page_stops_the_puller_and_leaves_the_library_alone(scaffold, old, new, refusal):
+    root, serve, run_puller, fill = scaffold
+    fill()
+    assert run_puller().returncode == 0
+    document = root / "library/xx/corpora/code/code.md"
+    before = (document.read_bytes(), (root / "library/xx/corpora/code/corpus.yaml").read_bytes())
+
+    assert old in PAGE
+    serve(PAGE.replace(old, new))
+    done = run_puller()
+    assert done.returncode == 1
+    assert refusal in done.stderr, done.stderr
+    assert (document.read_bytes(), (root / "library/xx/corpora/code/corpus.yaml").read_bytes()) == before

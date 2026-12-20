@@ -1,6 +1,10 @@
 id: us/wa
 name: Washington
 official_name: State of Washington
+description: >-
+  Law of the State of Washington. Counties, cities, towns and special districts are children
+  of this layer. A city records the county or counties it lies in with within. Statewide
+  courts are under courts/; a county's superior and district courts are under that county.
 level: state
 parent: us
 iso_code: US-WA
@@ -8,18 +12,43 @@ ocd_id: ocd-division/country:us/state:wa
 fips_code: "53"
 legal_system: common-law
 languages: [en]
-summary: >-
-  U.S. state. Law is made by the Legislature (Revised Code of Washington), state agencies
-  (Washington Administrative Code), the people by initiative and referendum, and the
-  Washington Supreme Court (court rules under its rule-making authority; case law).
-  Counties, cities, and special districts are children of this layer.
-hierarchy_notes: >-
-  Subordinate to federal law (Wash. Const. art. I, sec. 2: "The Constitution of the United
-  States is the supreme law of the land."). Counties and cities exercise only powers granted
-  by the state constitution and statutes; a county may adopt a home rule charter (Wash.
-  Const. art. XI, sec. 4), and local police, sanitary, and other regulations may not
-  conflict with general laws (art. XI, sec. 11). State courts follow Washington Supreme
-  Court rules (CR, ER, GR, RAP, local rules under GR 7 / CR 83).
+notes:
+  - topic: hierarchy
+    text: The state constitution declares the Constitution of the United States the supreme law of the land.
+    sources:
+      - us/wa/corpora/constitution/constitution#article-i-section-2
+    verified: 2026-12-19
+  - topic: lawmaking
+    text: >-
+      Legislative authority is vested in the legislature, a senate and a house of
+      representatives, but the people reserve the power to propose and enact laws by initiative
+      and to approve or reject acts of the legislature by referendum.
+    sources:
+      - us/wa/corpora/constitution/constitution#article-ii-section-1
+    verified: 2026-12-19
+  - topic: hierarchy
+    text: >-
+      Local governments act under the state. Any county may frame a "Home Rule" charter for its
+      own government, subject to the Constitution and laws of the state. A city of ten thousand
+      inhabitants or more may frame a charter, consistent with and subject to the Constitution
+      and laws of the state. Any county, city, town or township may make and enforce within its
+      limits local police, sanitary and other regulations that are not in conflict with general
+      laws.
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-10
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+    verified: 2026-12-19
+  - topic: courts
+    text: >-
+      Judicial power is vested in a supreme court, superior courts, justices of the peace, such
+      inferior courts as the legislature may provide, and a court of appeals established by
+      statute. The administration and procedures of the court of appeals are provided by rules
+      issued by the supreme court.
+    sources:
+      - us/wa/corpora/constitution/constitution#article-iv-section-1
+      - us/wa/corpora/constitution/constitution#article-iv-section-30
+    verified: 2026-12-19
 official_sources:
   - name: Washington State Constitution (Legislature)
     url: https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/
@@ -39,23 +68,22 @@ official_sources:
 case_law_sources:
   - name: Washington Courts opinions
     url: https://www.courts.wa.gov/opinions/
-  - name: CourtListener (courts wash, washctapp)
-    mcp: courtlistener
 children_planned:
-  - id: us/wa/pierce
+  - id: us/wa/seattle
+    name: Seattle
+    level: municipality
+    notes: Lies in King County (within us/wa/king-county). Seattle Municipal Code and City Charter.
+  - id: us/wa/bellevue
+    name: Bellevue
+    level: municipality
+    notes: Lies in King County (within us/wa/king-county).
+  - id: us/wa/pierce-county
     name: Pierce County
     level: county
-  - id: us/wa/snohomish
+  - id: us/wa/snohomish-county
     name: Snohomish County
     level: county
-  - id: us/wa/spokane
+  - id: us/wa/spokane-county
     name: Spokane County
     level: county
-    notes: And the remaining 35 Washington counties.
-external_corpora:
-  - name: Washington court rules (1,233 rules, 35 sets)
-    location: codearranger/claude-legal plugins/wa-court-docs/skills/wa-law-references/references/court-rules/
-    status: migration-planned
-  - name: Revised Code of Washington, civil-practice and consumer-debt chapters (93 chapters)
-    location: codearranger/claude-legal plugins/wa-court-docs/skills/wa-law-references/references/wa-rcw-debt/
-    status: migration-planned
+    notes: And the remaining Washington counties, cities and towns.

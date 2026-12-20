@@ -1,0 +1,16 @@
+id: us/wa/king-county/courts/district-court/corpora/local-rules
+title: King County District Court Local Rules
+jurisdiction: us/wa/king-county
+court: us/wa/king-county/courts/district-court
+type: court-rule
+authority: Judges of the King County District Court
+description: The court's own rules, which add to the statewide rules for courts of limited jurisdiction.
+source_urls:
+- https://kingcounty.gov/en/court/district-court/about-king-county/about-district-court/local-rules
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: Court rules adopted by the judges of the court.
+status: stub
+coverage_notes: Not pulled yet. The format of the published rules has not been examined.
+documents: []

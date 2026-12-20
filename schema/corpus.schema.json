@@ -2,35 +2,66 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/codearranger/lawlibrary/schema/corpus.schema.json",
   "title": "Corpus",
-  "description": "Metadata for one corpus (library/<jurisdiction>/corpora/<corpus-id>/corpus.yaml): a coherent body of law text from one source.",
+  "description": "Metadata for one corpus (library/<owner>/corpora/<name>/corpus.yaml): a coherent body of law text from one source. The owner is a jurisdiction or a court.",
   "type": "object",
   "required": ["id", "title", "jurisdiction", "type", "authority", "source_urls", "license", "status", "documents"],
   "additionalProperties": false,
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
-    "title": {"type": "string"},
-    "jurisdiction": {"type": "string"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*/corpora/[a-z0-9][a-z0-9-]*$",
+      "description": "Path under library/ (us/wa/corpora/constitution, us/courts/wawd/corpora/local-rules)."
+    },
+    "title": {"type": "string", "minLength": 1},
+    "jurisdiction": {"type": "string", "description": "ID of the jurisdiction the corpus sits in."},
+    "court": {"type": "string", "description": "ID of the owning court, when the corpus sits under a court."},
     "type": {
-      "enum": ["constitution", "charter", "treaty", "statute", "code", "regulation", "court-rule",
-               "ordinance", "executive-order", "guidance", "case-law"]
+      "enum": ["constitution", "charter", "treaty", "statute", "code", "regulation", "court-rule", "court-order",
+               "practice-guide", "form-index", "fee-schedule", "ordinance", "executive-order", "guidance",
+               "model-act", "case-law"],
+      "description": "What kind of law the corpus holds. constitution: a constitution or basic law. charter: the founding instrument of a local government. treaty: an international agreement, including the founding treaty of an organization. statute: acts as enacted (one act, or session laws). code: a codification of enacted law arranged by subject, at any level (a national code, a state code, a county or city code). regulation: rules made by an agency under a statute, single or codified. ordinance: local enactments as enacted, where no code holds them. executive-order: orders and proclamations of a chief executive. court-rule: rules of procedure, evidence and practice. court-order: general, standing and administrative orders of a court. practice-guide: a manual a court or agency publishes about its own practice. form-index: a court's or agency's list of forms and where to get each. fee-schedule: a schedule of fees. guidance: agency guidance and interpretive statements that are not regulations. model-act: model or uniform text that is not law until enacted. case-law: reserved; the library holds no decisions."
     },
     "authority": {"type": "string", "description": "Body that enacted or issued the text."},
     "description": {"type": "string"},
     "source_urls": {"type": "array", "items": {"type": "string", "pattern": "^https?://"}, "minItems": 1},
     "license": {
       "type": "object",
-      "required": ["status"],
+      "required": ["status", "basis"],
       "additionalProperties": false,
       "properties": {
-        "status": {"enum": ["public-domain", "government-open", "permitted-with-attribution", "restricted-pointer-only", "unknown"]},
+        "status": {
+          "description": "Whether the library may hold and redistribute the text.",
+          "enum": ["public-domain", "government-open", "permitted-with-attribution", "restricted-pointer-only", "unknown"]
+        },
+        "basis": {
+          "description": "Why: us-federal-work (17 U.S.C. 105), edict-of-government (law text itself is not copyrightable where that doctrine applies), open-license (a named open licence), publisher-permission (the publisher's terms allow it), expired (copyright term has run), none (no basis: pointer only), unknown.",
+          "enum": ["us-federal-work", "edict-of-government", "open-license", "publisher-permission", "expired", "none", "unknown"]
+        },
+        "terms_url": {"type": "string", "pattern": "^https?://", "description": "The publisher's terms or licence, when it states any."},
+        "needs_review": {"type": "boolean", "description": "true when a person should confirm the licence position before the text is relied on or redistributed."},
         "notes": {"type": "string"}
       }
     },
-    "as_of": {"type": ["string", "null"], "description": "Currency of the text as stated by the source (release point, last amendment, 'updated' date)."},
+    "text_status": {
+      "enum": ["consolidated", "as-enacted", "historical"],
+      "description": "consolidated: current text with amendments worked in. as-enacted: original text, later amendments separate. historical: no longer in force."
+    },
+    "source_updated": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The date the publisher states the text was last updated, or null when it states none. Never the retrieval date."
+    },
+    "currency_note": {"type": "string", "description": "What the source says about how current the text is, and any conflicting signals."},
     "retrieved": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
     "puller": {"type": ["string", "null"], "description": "Repo-relative path of the script that refreshes this corpus."},
     "status": {"enum": ["complete", "partial", "stub"]},
     "coverage_notes": {"type": "string"},
+    "unit_heading": {"type": "string", "description": "Regular expression every ### heading in this corpus must match (the citable unit: section, article, rule)."},
+    "markup": {
+      "type": "object",
+      "description": "How the puller treats each kind of meaningful source markup that occurs (tag to one sentence). Written by the puller.",
+      "additionalProperties": {"type": "string"}
+    },
     "documents": {"type": "array", "items": {"type": "string", "pattern": "\\.md$"}}
   }
 }

@@ -2,12 +2,17 @@
 """Report what the library is missing, so an agent can pick the next thing to add.
 
 Sections:
-  stub/partial corpora       corpora with no text yet, or only some of it
+  incomplete corpora         corpora with no text yet (stub) or only some of it (partial)
+  courts without rules       courts whose rule sets are missing or still stubs
+  courts, territory open     courts that also serve places the library does not hold yet
+  no trial court             jurisdictions that no trial court in the library serves
+                             (international and supranational levels are not expected to have one)
   planned jurisdictions      children_planned entries that do not exist yet
-  external corpora           law that still lives outside lawlibrary (e.g. claude-legal), not migrated
-  stale corpora              corpora whose ``retrieved`` date is older than --stale-days
   empty jurisdictions        jurisdictions with no corpora at all
-  unfinished metadata        jurisdiction.yaml / corpus.yaml files still containing "TODO"
+  license review             corpora whose licence position a person still has to confirm
+  stale corpora              corpora whose ``retrieved`` date is older than --stale-days
+  stale records              courts and notes whose ``verified`` date is older than --stale-days
+  unfinished metadata        YAML records still containing "TODO"
 
 Usage:
   python3 tools/coverage_report.py                 # human-readable
@@ -25,78 +30,142 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lib.library import LIBRARY_DIR, load_tree  # noqa: E402
+from lib.library import (  # noqa: E402
+    CORPUS_FILE,
+    COURT_FILE,
+    JURISDICTION_FILE,
+    LIBRARY_DIR,
+    all_courts,
+    court_relations,
+    load_tree,
+)
+
+TRIAL_KINDS = ("trial-general", "trial-limited")
+# Levels whose courts sit above national ones, where a missing trial court is not a gap.
+NO_TRIAL_COURT_EXPECTED = ("international", "supranational")
+
+TITLES = {
+    "incomplete_corpora": "Stub or partial corpora",
+    "courts_without_rules": "Courts whose rules are not all in the library",
+    "courts_territory_open": "Courts that also serve places the library does not hold",
+    "no_trial_court": "Jurisdictions no trial court in the library serves",
+    "planned_jurisdictions": "Planned jurisdictions not yet created",
+    "empty_jurisdictions": "Jurisdictions with no corpora",
+    "license_review": "Corpora whose licence needs review",
+    "stale_corpora": "Corpora retrieved more than {days} days ago",
+    "stale_records": "Courts and notes verified more than {days} days ago",
+    "unfinished_metadata": "Records still containing TODO",
+}
+
+
+def _age(value, today: date) -> int | None:
+    try:
+        return (today - date.fromisoformat(str(value))).days
+    except (TypeError, ValueError):
+        return None
 
 
 def report(library_dir: Path = LIBRARY_DIR, stale_days: int = 180, today: date | None = None) -> dict:
     today = today or date.today()
     tree = load_tree(library_dir)
-    out: dict[str, list] = {
-        "incomplete_corpora": [],
-        "planned_jurisdictions": [],
-        "external_corpora": [],
-        "stale_corpora": [],
-        "empty_jurisdictions": [],
-        "unfinished_metadata": [],
-    }
+    courts = all_courts(tree)
+    serving, within = court_relations(tree)
+    status = {c.id: c.meta.get("status") for j in tree.values() for c in j.all_corpora()}
+    out: dict[str, list] = {key: [] for key in TITLES}
+
+    def unfinished(path: Path) -> None:
+        if path.is_file() and "TODO" in path.read_text(encoding="utf-8"):
+            out["unfinished_metadata"].append({"file": f"library/{path.relative_to(library_dir).as_posix()}"})
+
     for jid in sorted(tree):
         j = tree[jid]
-        jfile = j.path / "jurisdiction.yaml"
-        if jfile.exists() and "TODO" in jfile.read_text(encoding="utf-8"):
-            out["unfinished_metadata"].append({"file": jfile.relative_to(library_dir.parent).as_posix()})
-        for c in j.corpora:
-            cfile = c.path / "corpus.yaml"
-            if cfile.exists() and "TODO" in cfile.read_text(encoding="utf-8"):
-                out["unfinished_metadata"].append({"file": cfile.relative_to(library_dir.parent).as_posix()})
-        if not j.corpora:
+        unfinished(j.path / JURISDICTION_FILE)
+        if not j.all_corpora():
             out["empty_jurisdictions"].append({"jurisdiction": jid, "name": j.meta.get("name")})
         for planned in j.meta.get("children_planned") or []:
             if planned.get("id") not in tree:
                 out["planned_jurisdictions"].append({"parent": jid, **planned})
-        for ext in j.meta.get("external_corpora") or []:
-            if ext.get("status") != "migrated":
-                out["external_corpora"].append({"jurisdiction": jid, **ext})
-        for c in j.corpora:
-            cid = f"{jid}/{c.path.name}"
-            status = c.meta.get("status")
-            if status in ("stub", "partial"):
-                out["incomplete_corpora"].append(
-                    {"corpus": cid, "status": status, "puller": c.meta.get("puller"),
-                     "coverage_notes": c.meta.get("coverage_notes")}
+        if j.meta.get("level") not in NO_TRIAL_COURT_EXPECTED:
+            reach = [e["court"] for e in serving[jid]] + within[jid]
+            if not any(courts[c].meta.get("kind") in TRIAL_KINDS for c in reach):
+                out["no_trial_court"].append({"jurisdiction": jid, "name": j.meta.get("name")})
+        for n, note in enumerate(j.meta.get("notes") or []):
+            age = _age(note.get("verified"), today)
+            if age is not None and age > stale_days:
+                out["stale_records"].append(
+                    {"record": f"library/{jid}/{JURISDICTION_FILE}", "item": f"notes[{n}]",
+                     "verified": str(note.get("verified")), "age_days": age}
                 )
-            retrieved = c.meta.get("retrieved")
-            if retrieved:
-                age = (today - date.fromisoformat(str(retrieved))).days
-                if age > stale_days:
-                    out["stale_corpora"].append(
-                        {"corpus": cid, "retrieved": str(retrieved), "age_days": age, "puller": c.meta.get("puller")}
+
+        for court in j.courts:
+            unfinished(court.path / COURT_FILE)
+            meta = court.meta
+            refs = [r.get("ref") for r in meta.get("rules") or []]
+            missing = [r for r in refs if status.get(r) in (None, "stub")]
+            if not refs or missing:
+                out["courts_without_rules"].append(
+                    {"court": court.id, "name": meta.get("name"), "rules": len(refs), "not_pulled": missing}
+                )
+            if meta.get("territory_complete") is False:
+                notes = [meta.get("territory_note")] + [d.get("territory_note") for d in meta.get("divisions") or []]
+                out["courts_territory_open"].append(
+                    {"court": court.id, "name": meta.get("name"), "notes": [n for n in notes if n]}
+                )
+            dated = [("verified", meta.get("verified"))]
+            dated += [(f"notes[{n}]", note.get("verified")) for n, note in enumerate(meta.get("notes") or [])]
+            for item, verified in dated:
+                age = _age(verified, today)
+                if age is not None and age > stale_days:
+                    out["stale_records"].append(
+                        {"record": f"library/{court.id}/{COURT_FILE}", "item": item,
+                         "verified": str(verified), "age_days": age}
                     )
+
+        for c in j.all_corpora():
+            unfinished(c.path / CORPUS_FILE)
+            meta = c.meta
+            if meta.get("status") in ("stub", "partial"):
+                out["incomplete_corpora"].append(
+                    {"corpus": c.id, "status": meta.get("status"), "type": meta.get("type"),
+                     "puller": meta.get("puller"), "coverage_notes": meta.get("coverage_notes")}
+                )
+            lic = meta.get("license") or {}
+            if lic.get("needs_review") or lic.get("status") == "unknown":
+                out["license_review"].append(
+                    {"corpus": c.id, "license": lic.get("status"), "documents": len(c.documents),
+                     "notes": lic.get("notes")}
+                )
+            age = _age(meta.get("retrieved"), today)
+            if age is not None and age > stale_days:
+                out["stale_corpora"].append(
+                    {"corpus": c.id, "retrieved": str(meta.get("retrieved")), "age_days": age,
+                     "puller": meta.get("puller")}
+                )
     return out
 
 
 def render_text(data: dict, stale_days: int) -> str:
-    titles = {
-        "incomplete_corpora": "Stub or partial corpora",
-        "planned_jurisdictions": "Planned jurisdictions not yet created",
-        "external_corpora": "External corpora not yet migrated",
-        "stale_corpora": f"Corpora retrieved more than {stale_days} days ago",
-        "empty_jurisdictions": "Jurisdictions with no corpora",
-        "unfinished_metadata": "Metadata files still containing TODO",
-    }
     lines = []
-    for key, title in titles.items():
+    for key, title in TITLES.items():
         items = data[key]
-        lines.append(f"## {title} ({len(items)})")
+        lines.append(f"## {title.format(days=stale_days)} ({len(items)})")
         for it in items:
             if key == "incomplete_corpora":
-                lines.append(f"- {it['corpus']} [{it['status']}] puller={it['puller']}")
+                lines.append(f"- {it['corpus']} [{it['status']}, {it['type']}] puller={it['puller']}")
+            elif key == "courts_without_rules":
+                what = ", ".join(it["not_pulled"]) if it["not_pulled"] else "no rule sets listed"
+                lines.append(f"- {it['court']}: {what}")
+            elif key == "courts_territory_open":
+                lines.append(f"- {it['court']}: {' '.join(it['notes'])}")
             elif key == "planned_jurisdictions":
                 note = f" ({it['notes']})" if it.get("notes") else ""
                 lines.append(f"- {it['id']}: {it['name']} [{it['level']}] under {it['parent']}{note}")
-            elif key == "external_corpora":
-                lines.append(f"- {it['jurisdiction']}: {it['name']} [{it.get('status', 'external')}] at {it['location']}")
+            elif key == "license_review":
+                lines.append(f"- {it['corpus']} [{it['license']}] documents={it['documents']}")
             elif key == "stale_corpora":
                 lines.append(f"- {it['corpus']} retrieved {it['retrieved']} ({it['age_days']} days) puller={it['puller']}")
+            elif key == "stale_records":
+                lines.append(f"- {it['record']} {it['item']} verified {it['verified']} ({it['age_days']} days)")
             elif key == "unfinished_metadata":
                 lines.append(f"- {it['file']}")
             else:
@@ -105,13 +174,13 @@ def render_text(data: dict, stale_days: int) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--stale-days", type=int, default=180)
-    ap.add_argument("--library", default=str(LIBRARY_DIR))
-    args = ap.parse_args()
-    data = report(Path(args.library), args.stale_days)
+    ap.add_argument("--library", type=Path, default=LIBRARY_DIR)
+    args = ap.parse_args(argv)
+    data = report(args.library, args.stale_days)
     print(json.dumps(data, indent=2, ensure_ascii=False) if args.json else render_text(data, args.stale_days))
     return 0
 

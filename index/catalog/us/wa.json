@@ -1,0 +1,66 @@
+{
+  "format_version": 2,
+  "jurisdiction": "us/wa",
+  "name": "Washington",
+  "corpora": [
+    {
+      "id": "us/wa/corpora/constitution",
+      "jurisdiction": "us/wa",
+      "court": null,
+      "title": "Constitution of the State of Washington",
+      "type": "constitution",
+      "authority": "Constitutional convention at Olympia (1889), as amended by the voters",
+      "status": "complete",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/"
+      ],
+      "path": "library/us/wa/corpora/constitution",
+      "record": "library/us/wa/corpora/constitution/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/wa/corpora/constitution/constitution",
+          "title": "Constitution of the State of Washington",
+          "citation": "Wash. Const.",
+          "path": "library/us/wa/corpora/constitution/constitution.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/?showall=true",
+          "source_updated": null,
+          "retrieved": "2026-12-19",
+          "divisions": 34,
+          "units": 277,
+          "bytes": 367995
+        }
+      ]
+    },
+    {
+      "id": "us/wa/corpora/court-rules",
+      "jurisdiction": "us/wa",
+      "court": null,
+      "title": "Washington State Court Rules",
+      "type": "court-rule",
+      "authority": "Washington Supreme Court",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.courts.wa.gov/court_rules/"
+      ],
+      "path": "library/us/wa/corpora/court-rules",
+      "record": "library/us/wa/corpora/court-rules/corpus.yaml",
+      "documents": []
+    }
+  ]
+}

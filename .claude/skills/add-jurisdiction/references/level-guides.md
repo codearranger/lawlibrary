@@ -1,85 +1,143 @@
-# What to record at each level
+# Placing and describing a jurisdiction, level by level
 
-Use this list when filling `jurisdiction.yaml`. The "first corpus" column says which document
-to add first with `add-corpus`.
+Use this with `add-jurisdiction`. It says where each kind of jurisdiction goes, what to record,
+and which document to add first.
+
+This file is a guide to research, not a source. Its examples say what to look for. Never copy
+a statement from here into a `notes` entry: read the provision and cite it.
+
+## The two questions for every placement
+
+1. **Which one jurisdiction always wholly contains this type of place?** That is the parent
+   directory. If the answer can vary from place to place or over time, it is not the parent.
+2. **Which other jurisdictions' law can apply there?** Those go in `within` (geography) or
+   `member_of` (supranational bodies). Either one puts that layer into the place's
+   `applicable` list in the index.
+
+`within` and `member_of` say a layer's law *can* apply, not how far. A `hierarchy` note with
+sources says how far.
+
+When you work out the scheme for a country that is new to the library, write it down once in a
+`placement` note on that country's record, so the next agent files the country's other units
+the same way.
 
 ## International root (`int`)
 
-Exists already. New international instruments go in as corpora under `int`, not as new
-jurisdictions. Exception: a body with its own law-making organs (EU, Council of Europe, African
-Union, ASEAN, OAS) becomes a supranational child.
+Exists already. A treaty, convention or founding instrument that is not the law of any one
+state is a corpus under `int`, not a new jurisdiction.
 
-## Supranational body (`int/<acronym>`)
+## Supranational body (`int/<name>`)
 
-| Field | Guidance |
+A body is a jurisdiction when it has its own law-making organs or its own court, so that there
+is a body of law to file under it.
+
+| Field | What to record |
 |---|---|
-| `level` | `supranational` |
-| `legal_system` | `international-law`, even for the EU; explain direct effect and primacy in `hierarchy_notes` |
-| `languages` | All official/authentic languages of its instruments |
-| `hierarchy_notes` | Whether its acts bind member states directly (EU regulations: direct effect and primacy; directives: need transposition; Council of Europe conventions: bind states that ratify, enforced by its court) |
-| `official_sources` | Official journal or gazette (EUR-Lex), treaty office, its court |
-| First corpus | Founding treaty (TEU + TFEU; Statute of the Council of Europe + ECHR) |
+| ID | The body's usual short name, lower case: `int/eu`, `int/coe` |
+| `level` | `supranational` (the validator requires it for a child of `int`) |
+| `legal_system` | `international-law` |
+| `languages` | The authentic languages of its law. `--languages` is required. |
+| `notes`, topic `hierarchy` | Whether and how its acts bind members, each kind of act separately, citing the founding treaty's articles |
+| `official_sources` | Its official journal or legislation database, its treaty office, its court |
+| First corpus | The founding treaties |
 
-## Country (`<iso2>`)
+Members name the body in `member_of`. Add that to each member's record that the library
+holds, with a source for the membership in a note.
 
-| Field | Guidance |
+## Country (top-level directory)
+
+| Field | What to record |
 |---|---|
-| `level` | `country`, `parent: int` |
-| `iso_code` | ISO 3166-1 alpha-2 uppercase |
-| `ocd_id` | `ocd-division/country:<iso2>` |
-| `legal_system` | `common-law` (UK, US, Canada except Quebec, Australia, India), `civil-law` (most of Europe, Latin America, East Asia), `mixed` (Quebec within Canada at province level, Scotland, South Africa, Philippines, Louisiana at state level), `religious` or `customary` where that is the primary source |
-| `languages` | Languages in which law is officially published; note which is authentic if translations exist |
-| `hierarchy_notes` | Constitution's supremacy clause, federal vs unitary structure, monist or dualist treatment of treaties, whether courts can strike down statutes |
-| `official_sources` | Constitution text, legislation database, official gazette, regulations, highest courts |
-| First corpus | National constitution (or Basic Law / constitutional statutes where uncodified, e.g. UK: note the absence and start with a key statute) |
+| ID | ISO 3166-1 alpha-2, lower case: `ca`, `gb`, `de`. Use the ISO code even where another abbreviation is more common (`gb`, not `uk`). |
+| `level` | `country`, with `parent: int` |
+| `iso_code` | The same code in upper case |
+| `ocd_id` | `ocd-division/country:<code>` |
+| `legal_system` | The system its own official sources describe: `common-law`, `civil-law`, `mixed`, `religious`, `customary`. Use `mixed` when the country says so or when its parts differ, and say which in a note. `--legal-system` is required. |
+| `languages` | Languages in which the law is officially published. Say in a note which text is authentic where there are several. `--languages` is required. |
+| `notes`, topic `hierarchy` | The supremacy of the constitution, federal or unitary structure, how treaties take effect in domestic law, whether courts review legislation. Cite the constitutional provisions. |
+| `official_sources` | Constitution, legislation database, official gazette, regulations, highest courts |
+| First corpus | The constitution. Where it is not one document, say so in `description` and start with the instruments the country's own publisher lists as constitutional. |
+
+At the top level, `country` is a position in the tree: an entry filed under its own ISO 3166-1
+code. It is not a finding about statehood. `kind` gives the place's own term.
+
+### Dependencies, territories and disputed places
+
+- A territory goes under the state that governs it, as a first-level subdivision, when that
+  state's legislature and courts have authority there and its ISO 3166-2 list includes the
+  place. Use the ISO 3166-2 suffix and `level: territory`.
+- A place that runs its own legal order (its own legislature and its own final courts for most
+  matters), or whose status is disputed, gets the top-level directory of its own ISO 3166-1
+  code. If another state's law can apply there, name that state in `within`.
+- Either way, add a `placement` note with sources saying why it is filed where it is. The test
+  is practical: whose enactments and whose judgments operate there today. The library files
+  law where a reader will look for it and does not rule on sovereignty.
 
 ## First-level subdivision (state, province, territory, region)
 
-| Field | Guidance |
+| Field | What to record |
 |---|---|
-| `level` | `state`, `province`, `territory`, or `region` (as the country names them) |
-| `iso_code` | ISO 3166-2 (`US-OR`, `CA-ON`, `DE-BY`) |
-| `ocd_id` | `ocd-division/country:us/state:or`, `ocd-division/country:ca/province:on` |
-| `fips_code` | U.S. state FIPS (2 digits, quoted) |
-| `hierarchy_notes` | Subordination to national law (cite the national supremacy clause and the state's own acknowledgment), what local governments may do (home rule, Dillon's rule) |
-| `official_sources` | State constitution, statutes, administrative code, register, court rules, appellate opinions |
-| First corpus | State constitution |
+| ID | The suffix of its ISO 3166-2 code, lower case: `us/or`, `ca/on`, `de/by` |
+| `level` | `state`, `province`, `territory` or `region`, whichever is closest. `kind` carries the country's own word (Land, canton, autonomous community, federal district). |
+| `iso_code` | ISO 3166-2, upper case (`US-OR`) |
+| `ocd_id`, `fips_code` | Where they exist. FIPS is U.S. only; quote it, because it can start with a zero. |
+| `notes`, topic `hierarchy` | Its place under national law (cite both the national and its own provision), and what it lets local governments do |
+| `official_sources` | Constitution, statutes, administrative code, register, court rules, appellate opinions |
+| First corpus | Its constitution or basic statute |
 
-U.S. state checklist: constitution, code (RCW, ORS, ...), administrative code, register, court
-rules page, supreme court and court of appeals opinions. claude-legal covers WA, OR, CA, CO, IN,
-NY, OH, TN, MI, AZ, ID, TX, GA: record its corpora in `external_corpora`.
+ISO 3166-2 lists more than one tier for some countries. Use the ISO suffix for the first tier
+below the country only. Lower tiers are named, and their ISO code goes in `iso_code`.
 
-## County, district, borough
+## County, district, parish, borough
 
-| Field | Guidance |
+| Field | What to record |
 |---|---|
-| `level` | `county` (use `region` for non-U.S. second-level units if "county" is wrong) |
-| `ocd_id` | `ocd-division/country:us/state:wa/county:king` |
-| `fips_code` | 5-digit county FIPS, quoted |
-| `summary` | Charter or general-law county; who legislates (council, commissioners) |
-| `hierarchy_notes` | Charter authority (state constitution article), limits (no conflict with general law), where county ordinances apply (unincorporated areas vs countywide functions), local court rules sitting under state rules |
-| `official_sources` | Charter, county code, legislation search, local court rules |
-| First corpus | Charter (home-rule counties) or county code |
+| ID | The place's own name with its type word: `us/wa/king-county`, `us/la/orleans-parish` |
+| `level` | `county`, or `region` where "county" would mislead. `kind` carries the local term (home rule charter county, Landkreis). |
+| `ocd_id`, `fips_code` | `ocd-division/country:us/state:wa/county:king`; five-digit FIPS, quoted |
+| `notes` | Who legislates, under what authority (charter or general law), and the limits state law sets. Cite the state constitution and the charter. |
+| `official_sources` | Charter, code, the council clerk's legislation search |
+| First corpus | The charter, or the code where there is no charter |
+
+The county's trial courts are filed under the county even when they are state courts. See
+`add-court`.
 
 ## Municipality (city, town, village)
 
-| Field | Guidance |
+| Field | What to record |
 |---|---|
-| `level` | `municipality` |
+| ID | The city's name, under the unit that always wholly contains cities. In the United States that is the state, because a city can lie in more than one county: `us/wa/seattle`. |
+| `within` | The county or counties it lies in. Each must already be in the library, so add the county first. |
+| `level` | `municipality`. `kind` carries the local class (first class charter city, code city, town). |
 | `ocd_id` | `ocd-division/country:us/state:wa/place:seattle` |
-| `hierarchy_notes` | Charter vs code city, limits under state law, relation to the county |
-| `official_sources` | City charter, municipal code (often hosted by a codifier such as Municode, American Legal Publishing, or Code Publishing: check the license, many are `restricted-pointer-only`), council legislation, municipal court |
-| First corpus | City charter |
+| `notes` | Charter or general-law city, the limits state law sets, its relation to the county |
+| `official_sources` | Charter, municipal code, council legislation. Codes are often hosted by a commercial codifier: read `../../add-corpus/references/license-checklist.md` before planning a puller. |
+| First corpus | The charter |
+
+Two places with the same name under one parent: keep the type word that tells them apart
+(`us/ny/albany-county` beside `us/ny/albany`).
+
+A consolidated city and county is one jurisdiction. File it once, by the name it uses, and
+explain the consolidation in a `placement` note.
+
+## Township
+
+`level: township`, under the unit that always wholly contains it (in most U.S. states, the
+county). Add one only when it makes law a user needs.
 
 ## Tribal nation
 
-`level: tribal`, placed under the country that recognizes it (`us/<slug>`). `hierarchy_notes`
-must describe tribal sovereignty and the federal/state relationship accurately (for the U.S.:
-inherent sovereignty, federal plenary power, Public Law 280 where it applies). Use the nation's
-own published constitution and code as sources; record the license as stated by the nation and
-default to `restricted-pointer-only` when it is not stated.
+| Field | What to record |
+|---|---|
+| ID | The nation's own name, under the country that recognizes it: `us/tulalip-tribes`, `us/navajo-nation`. Not under a state: a nation's lands can lie in several. |
+| `level` | `tribal` |
+| `within` | A state only when you can cite the law under which that state's law reaches the nation's lands, together with a `hierarchy` note saying how far. When in doubt, leave it out and describe the location in `description`. |
+| `notes`, topic `hierarchy` | The nation's relation to the national government and to the states around it, from the governing treaties, statutes and the nation's own constitution. This area is easy to get wrong: cite every sentence. |
+| `official_sources` | The nation's own published constitution and code, and its court |
+| First corpus | Its constitution. Record the licence as the nation states it. Where it states none, the corpus is a stub with `restricted-pointer-only`. |
 
 ## Special district
 
-`level: special-district`, under the jurisdiction that created it (port, transit, school,
-utility district). Usually only resolutions and a few statutes; add only when a user needs it.
+`level: special-district`, under the jurisdiction that created it or that always wholly
+contains it (a port, transit, school or utility district). Name any county or city it lies in
+with `within`. Add one only when it makes rules a user needs.

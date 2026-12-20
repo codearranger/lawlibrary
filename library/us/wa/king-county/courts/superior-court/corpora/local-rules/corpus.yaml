@@ -1,0 +1,36 @@
+id: us/wa/king-county/courts/superior-court/corpora/local-rules
+title: King County Superior Court Local Rules
+jurisdiction: us/wa/king-county
+court: us/wa/king-county/courts/superior-court
+type: court-rule
+authority: Judges of the King County Superior Court
+description: 'The court''s own rules of practice, which add to the statewide Washington court rules: general (LGR), civil (LCR), civil arbitration (LCAR), guardian ad litem (LGALR), criminal (LCrR), mental proceedings (LMPR), juvenile court (LJuCR), appeals from courts of limited jurisdiction (LRALJ), and family law (LFLR).'
+source_urls:
+- https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: Court rules adopted by the judges of the court and published by the Superior Court Clerk.
+text_status: consolidated
+source_updated: '2026-09-01'
+currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026." Emergency changes adopted under GR 7 to LCR 40, LCR 40.1, LJuCR 3.4 are published as separate PDFs linked from those rules. They are not reproduced here, and the rule pages do not say whether their text already includes them.'
+retrieved: '2026-12-19'
+puller: pullers/us/wa/king-county/courts/superior-court/local_rules.py
+status: partial
+coverage_notes: 'All 9 rule sets on the index page, 170 rules, one document per set, from the rule pages. Not reproduced: the page of rescinded Local Zero Rules, proposed rules out for comment, the administrative orders listed on the index page, and the yearly PDF compilations. Emergency-change PDFs for LCR 40, LCR 40.1, LJuCR 3.4 are linked, not reproduced.'
+unit_heading: ^L[A-Za-z]+ \d+(\.\d+)*(\([a-z0-9]+\))?\. .+$
+markup:
+  a: Kept as a Markdown link. A link to another rule in this corpus points at that rule's heading here; any other link keeps the source's address.
+  em: Italic type sets off subsection captions and signals such as See. Kept as plain text.
+  i: Italic type, used like em. Kept as plain text.
+  table: Each table row is one paragraph, cells separated by ' | '.
+documents:
+- lgr.md
+- lcr.md
+- lcar.md
+- lgalr.md
+- lcrr.md
+- lmpr.md
+- ljucr.md
+- lralj.md
+- lflr.md

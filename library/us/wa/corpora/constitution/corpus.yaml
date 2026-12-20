@@ -1,0 +1,25 @@
+id: us/wa/corpora/constitution
+title: Constitution of the State of Washington
+jurisdiction: us/wa
+type: constitution
+authority: Constitutional convention at Olympia (1889), as amended by the voters
+description: 'Preamble, Articles I-XXXII, and the certificate. Each section carries the Legislature''s notes: cross-references and every superseded version of the section.'
+source_urls:
+- https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/
+license:
+  status: government-open
+  basis: edict-of-government
+  notes: State constitution text and the Legislature's own annotations, published by the Washington State Legislature.
+text_status: consolidated
+source_updated: null
+currency_note: The page states no revision date. The highest-numbered amendment cited in the current text is Amendment 110, approved November 4, 2025.
+retrieved: '2026-12-19'
+puller: pullers/us/wa/constitution.py
+status: complete
+coverage_notes: The Legislature's table of amendments (in order of adoption) and the subject index are not reproduced.
+unit_heading: ^Article [IVXL]+, (Section \d+[A-Z]?(\([a-z]\))?(\. .+)?|First|Second|Third|Fourth)$
+markup:
+  em: Italics set superseded versions and cross-references inside the Legislature's notes, and a few words of current text (Provided, amendment numbers, Anno Domini). Italics are not reproduced. All notes sit under a notes heading, and the puller stops if an italic passage appears outside one.
+  table: 'Two tables: the 1889 ballot form (Art. XXVII, sec. 18) and the signatures in the certificate. Each row is one paragraph, with cells separated by '' | ''.'
+documents:
+- constitution.md

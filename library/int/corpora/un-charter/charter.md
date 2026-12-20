@@ -1,33 +1,39 @@
 ---
-id: int/un-charter/charter
+id: int/corpora/un-charter/charter
 title: Charter of the United Nations
 citation: U.N. Charter
 jurisdiction: int
-corpus: un-charter
-type: charter
+corpus: int/corpora/un-charter
+type: treaty
+text_status: consolidated
+language: en
 source_url: https://www.un.org/en/about-us/un-charter/full-text
 retrieved: '2026-12-19'
-as_of: Text as amended (Articles 23, 27, 61, 109); see Note on Amendments
+source_updated: null
+currency_note: The page states no revision date. Its closing note records amendments to Articles 23, 27, 61 and 109, the latest in force from 24 September 1973; the article text shown includes them.
+source_sha256: 63a9ea8cb5a5d24b9abfe0be5734bc73bf8038ce3b547b7007f8798e6c1a5e9a
 verbatim: true
-language: en
-sections: 111
+divisions: 37
+units: 111
 ---
 
 # Charter of the United Nations
 
 - Citation: U.N. Charter
-- Signed: San Francisco, 26 June 1945; entered into force 24 October 1945
 - Source: https://www.un.org/en/about-us/un-charter/full-text
+- Chapters: 19; articles: 111
 - Retrieved: 2026-12-19
-- Articles: 111
 
 > Verbatim text from the United Nations (un.org), English text. Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:
 > verify against the official source before relying on it.
+> Numbers and letters at the start of list items come from the source's list markup.
+> The closing Note on Amendments is the UN's commentary and sits under a notes heading.
+> Licence not settled: un.org's terms of use restrict reuse. See corpus.yaml.
 
 ## Preamble
 
-**WE THE PEOPLES OF THE UNITED NATIONS DETERMINED**
+WE THE PEOPLES OF THE UNITED NATIONS DETERMINED
 
 to save succeeding generations from the scourge of war, which twice in our lifetime has brought untold sorrow to mankind, and
 
@@ -37,7 +43,7 @@ to establish conditions under which justice and respect for the obligations aris
 
 to promote social progress and better standards of life in larger freedom,
 
-**AND FOR THESE ENDS**
+AND FOR THESE ENDS
 
 to practice tolerance and live together in peace with one another as good neighbours, and
 
@@ -47,7 +53,7 @@ to ensure, by the acceptance of principles and the institution of methods, that 
 
 to employ international machinery for the promotion of the economic and social advancement of all peoples,
 
-**HAVE RESOLVED TO COMBINE OUR EFFORTS TO ACCOMPLISH THESE AIMS.**
+HAVE RESOLVED TO COMBINE OUR EFFORTS TO ACCOMPLISH THESE AIMS.
 
 Accordingly, our respective Governments, through representatives assembled in the city of San Francisco, who have exhibited their full powers found to be in good and due form, have agreed to the present Charter of the United Nations and do hereby establish an international organization to be known as the United Nations.
 
@@ -117,7 +123,7 @@ The United Nations shall place no restrictions on the eligibility of men and wom
 
 ## Chapter IV: The General Assembly
 
-**COMPOSITION**
+## Chapter IV, COMPOSITION
 
 ### Article 9
 
@@ -125,7 +131,7 @@ The United Nations shall place no restrictions on the eligibility of men and wom
 
 2. Each Member shall have not more than five representatives in the General Assembly.
 
-**FUNCTIONS AND POWERS**
+## Chapter IV, FUNCTIONS AND POWERS
 
 ### Article 10
 
@@ -179,7 +185,7 @@ The General Assembly shall perform such functions with respect to the internatio
 
 3. The General Assembly shall consider and approve any financial and budgetary arrangements with specialized agencies referred to in Article 57 and shall examine the administrative budgets of such specialized agencies with a view to making recommendations to the agencies concerned.
 
-**VOTING**
+## Chapter IV, VOTING
 
 ### Article 18
 
@@ -193,7 +199,7 @@ The General Assembly shall perform such functions with respect to the internatio
 
 A Member of the United Nations which is in arrears in the payment of its financial contributions to the Organization shall have no vote in the General Assembly if the amount of its arrears equals or exceeds the amount of the contributions due from it for the preceding two full years. The General Assembly may, nevertheless, permit such a Member to vote if it is satisfied that the failure to pay is due to conditions beyond the control of the Member.
 
-**PROCEDURE**
+## Chapter IV, PROCEDURE
 
 ### Article 20
 
@@ -209,7 +215,7 @@ The General Assembly may establish such subsidiary organs as it deems necessary 
 
 ## Chapter V: The Security Council
 
-**COMPOSITION**
+## Chapter V, COMPOSITION
 
 ### Article 23
 
@@ -219,7 +225,7 @@ The General Assembly may establish such subsidiary organs as it deems necessary 
 
 3. Each member of the Security Council shall have one representative.
 
-**FUNCTIONS AND POWERS**
+## Chapter V, FUNCTIONS AND POWERS
 
 ### Article 24
 
@@ -237,7 +243,7 @@ The Members of the United Nations agree to accept and carry out the decisions of
 
 In order to promote the establishment and maintenance of international peace and security with the least diversion for armaments of the world's human and economic resources, the Security Council shall be responsible for formulating, with the assistance of the Military Staff Committee referred to in Article 47, plans to be submitted to the Members of the United Nations for the establishment of a system for the regulation of armaments.
 
-**VOTING**
+## Chapter V, VOTING
 
 ### Article 27
 
@@ -247,7 +253,7 @@ In order to promote the establishment and maintenance of international peace and
 
 3. Decisions of the Security Council on all other matters shall be made by an affirmative vote of nine members including the concurring votes of the permanent members; provided that, in decisions under Chapter VI, and under paragraph 3 of Article 52, a party to a dispute shall abstain from voting.
 
-**PROCEDURE**
+## Chapter V, PROCEDURE
 
 ### Article 28
 
@@ -435,7 +441,7 @@ Responsibility for the discharge of the functions of the Organization set forth 
 
 ## Chapter X: The Economic and Social Council
 
-**COMPOSITION**
+## Chapter X, COMPOSITION
 
 ### Article 61
 
@@ -447,7 +453,7 @@ Responsibility for the discharge of the functions of the Organization set forth 
 
 4. Each member of the Economic and Social Council shall have one representative.
 
-**FUNCTIONS AND POWERS**
+## Chapter X, FUNCTIONS AND POWERS
 
 ### Article 62
 
@@ -483,7 +489,7 @@ The Economic and Social Council may furnish information to the Security Council 
 
 3. It shall perform such other functions as are specified elsewhere in the present Charter or as may be assigned to it by the General Assembly.
 
-**VOTING**
+## Chapter X, VOTING
 
 ### Article 67
 
@@ -491,7 +497,7 @@ The Economic and Social Council may furnish information to the Security Council 
 
 2. Decisions of the Economic and Social Council shall be made by a majority of the members present and voting.
 
-**PROCEDURE**
+## Chapter X, PROCEDURE
 
 ### Article 68
 
@@ -607,7 +613,7 @@ It shall be the duty of the administering authority to ensure that the trust ter
 
 ## Chapter XIII: The Trusteeship Council
 
-**COMPOSITION**
+## Chapter XIII, COMPOSITION
 
 ### Article 86
 
@@ -621,7 +627,7 @@ c. as many other Members elected for three-year terms by the General Assembly as
 
 2. Each member of the Trusteeship Council shall designate one specially qualified person to represent it therein.
 
-**FUNCTIONS AND POWERS**
+## Chapter XIII, FUNCTIONS AND POWERS
 
 ### Article 87
 
@@ -639,7 +645,7 @@ d. take these and other actions in conformity with the terms of the trusteeship 
 
 The Trusteeship Council shall formulate a questionnaire on the political, economic, social, and educational advancement of the inhabitants of each trust territory, and the administering authority for each trust territory within the competence of the General Assembly shall make an annual report to the General Assembly upon the basis of such questionnaire.
 
-**VOTING**
+## Chapter XIII, VOTING
 
 ### Article 89
 
@@ -647,7 +653,7 @@ The Trusteeship Council shall formulate a questionnaire on the political, econom
 
 2. Decisions of the Trusteeship Council shall be made by a majority of the members present and voting.
 
-**PROCEDURE**
+## Chapter XIII, PROCEDURE
 
 ### Article 90
 
@@ -782,6 +788,8 @@ The present Charter, of which the Chinese, French, Russian, English, and Spanish
 In Faith Whereof the representatives of the Governments of the United Nations have signed the present Charter. DONE at the city of San Francisco the twenty-sixth day of June, one thousand nine hundred and forty-five.
 
 ## Note on Amendments to Articles 23, 27, 61, 109
+
+#### Notes (not operative text)
 
 Amendments to Articles 23, 27 and 61 of the Charter were adopted by the General Assembly on 17 December 1963 and came into force on 31 August 1965. A further amendment to Article 61 was adopted by the General Assembly on 20 December 1971, and came into force on 24 September 1973. An amendment to Article 109, adopted by the General Assembly on 20 December 1965, came into force on 12 June 1968.
 

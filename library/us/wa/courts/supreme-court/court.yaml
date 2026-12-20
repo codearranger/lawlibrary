@@ -1,0 +1,52 @@
+id: us/wa/courts/supreme-court
+name: Washington Supreme Court
+description: Washington's court of last resort.
+jurisdiction: us/wa
+system: us/wa
+kind: last-resort
+territory:
+- us/wa
+territory_complete: true
+appeals_to:
+- court: us/courts/scotus
+  route: >-
+    Writ of certiorari to review a final judgment, limited to the federal questions listed in
+    28 U.S.C. 1257(a).
+rules:
+- ref: us/wa/corpora/court-rules
+  scope: Rules of Appellate Procedure (RAP) and the rules of general application.
+official_sources:
+- name: Washington Courts, Supreme Court
+  url: https://www.courts.wa.gov/appellate_trial_courts/SupremeCourt/
+  kind: site
+- name: Washington Court Rules
+  url: https://www.courts.wa.gov/court_rules/
+  kind: rules
+- name: Washington State Appellate Courts Filing Portal
+  url: https://ac.courts.wa.gov/
+  kind: efiling
+- name: Opinions
+  url: https://www.courts.wa.gov/opinions/
+  kind: opinions
+- name: Court Forms
+  url: https://www.courts.wa.gov/forms/
+  kind: forms
+authority:
+- supports: [system, kind, territory]
+  sources:
+  - us/wa/corpora/constitution/constitution#article-iv-section-1
+  - us/wa/corpora/constitution/constitution#article-iv-section-4
+  note: >-
+    Article IV, section 1 vests the judicial power of the state in a supreme court and the other
+    courts it names. Section 4 gives the supreme court appellate jurisdiction in all actions and
+    proceedings, with the exceptions it states.
+- supports: [appeals_to]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/1257?type=usc&year=mostrecent&link-type=html
+- supports: [rules]
+  sources:
+  - https://app.leg.wa.gov/RCW/default.aspx?cite=2.04.190
+  note: >-
+    RCW 2.04.190: the supreme court prescribes by rule the pleading, practice and procedure used
+    in the supreme court, superior courts and district courts.
+verified: '2026-12-19'

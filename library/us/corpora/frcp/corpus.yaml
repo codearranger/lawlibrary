@@ -1,0 +1,15 @@
+id: us/corpora/frcp
+title: Federal Rules of Civil Procedure
+jurisdiction: us
+type: court-rule
+authority: Supreme Court of the United States, under 28 U.S.C. 2072
+description: Procedure in civil actions in the United States district courts.
+source_urls:
+- https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: Not pulled yet. The Administrative Office of the U.S. Courts publishes the rules as a PDF pamphlet; the edition dated December 1, 2025 was the one linked on 2026-12-19. A puller needs PDF text extraction, which the pull helpers do not have yet.
+documents: []

@@ -5,16 +5,16 @@
     "url": "https://github.com/codearranger"
   },
   "metadata": {
-    "description": "A jurisdiction-tree law library for AI agents: verbatim primary law (treaties, constitutions, charters, statutes, rules) organized international > country > state > county > city, with machine-readable metadata and a generated index. Companion to the claude-legal marketplace.",
-    "version": "0.1.0"
+    "description": "A law library for AI agents: verbatim primary law and court records filed by jurisdiction (international, country, state, county, city), with machine-readable metadata at every level and a generated index.",
+    "version": "2026.1219.0"
   },
   "plugins": [
     {
       "name": "lawlibrary",
-      "source": "./",
-      "description": "Reference library of verbatim primary law organized by jurisdiction (international, United States, Washington, King County to start), with a law-library skill that resolves a place to its jurisdiction chain and reads the applicable law layer by layer. Full detail in the README.",
+      "source": "./plugins/lawlibrary",
+      "description": "Reference library of verbatim primary law and court records filed by jurisdiction (international, United States, Washington, King County to start), with a law-library skill that resolves a place to the layers of law and the courts that apply there and quotes the text with its source. Full detail in the README.",
       "category": "legal",
-      "keywords": ["legal", "law-library", "primary-law", "jurisdiction", "constitution", "charter", "treaty", "statutes", "reference"]
+      "keywords": ["legal", "law-library", "primary-law", "jurisdiction", "courts", "court-rules", "constitution", "charter", "treaty", "reference"]
     }
   ]
 }

@@ -1,0 +1,16 @@
+id: us/courts/scotus/corpora/rules
+title: Rules of the Supreme Court of the United States
+jurisdiction: us
+court: us/courts/scotus
+type: court-rule
+authority: Supreme Court of the United States
+description: The Court's own rules of practice.
+source_urls:
+- https://www.supremecourt.gov/filingandrules/rules_guidance.aspx
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: Not pulled yet. The Court publishes its rules as one PDF, linked from the Rules and Guidance page. A puller needs PDF text extraction, which the pull helpers do not have yet.
+documents: []

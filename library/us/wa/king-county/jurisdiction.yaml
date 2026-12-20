@@ -1,0 +1,59 @@
+id: us/wa/king-county
+name: King County
+description: >-
+  Law of King County, Washington. Cities in the county (Seattle, Bellevue and others) are
+  separate jurisdictions under us/wa that name this county in within. The county's superior
+  and district courts are under courts/.
+level: county
+kind: home rule charter county
+parent: us/wa
+ocd_id: ocd-division/country:us/state:wa/county:king
+fips_code: "53033"
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: overview
+    text: >-
+      The county is governed under a charter, which gives it "all of the powers which it is
+      possible for a home rule county to have under the state constitution".
+    sources:
+      - us/wa/king-county/corpora/charter/charter#section-110
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+    verified: 2026-12-19
+  - topic: lawmaking
+    text: >-
+      The county council is the policy determining body of the county. It holds all legislative
+      powers of the county under the charter and exercises them by adopting ordinances.
+    sources:
+      - us/wa/king-county/corpora/charter/charter#section-220-20
+    verified: 2026-12-19
+  - topic: hierarchy
+    text: >-
+      A county charter is framed "subject to the Constitution and laws of this state", and county
+      regulations may not conflict with general laws. The charter says that it and county
+      ordinances supersede inconsistent special and general laws "to the extent permitted by the
+      state constitution".
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+      - us/wa/king-county/corpora/charter/charter#section-130
+    verified: 2026-12-19
+  - topic: courts
+    text: >-
+      The superior court in the county is a state court: the state constitution places a superior
+      court in each organized county. A home rule charter may not affect the election of superior
+      court judges or justices of the peace, or the jurisdiction of the courts.
+    sources:
+      - us/wa/corpora/constitution/constitution#article-iv-section-5
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+    verified: 2026-12-19
+official_sources:
+  - name: King County Charter
+    url: https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm
+    kind: charter
+  - name: King County Code
+    url: https://kingcounty.gov/en/dept/council/governance-leadership/county-legislation-codes/king-county-code
+    kind: code
+  - name: King County legislation search (council clerk)
+    url: https://mkcclegisearch.kingcounty.gov/
+    kind: legislation

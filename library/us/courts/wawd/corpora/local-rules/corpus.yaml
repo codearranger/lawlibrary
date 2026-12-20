@@ -1,0 +1,16 @@
+id: us/courts/wawd/corpora/local-rules
+title: Local Rules of the United States District Court for the Western District of Washington
+jurisdiction: us
+court: us/courts/wawd
+type: court-rule
+authority: United States District Court for the Western District of Washington
+description: The court's own rules, which add to the federal rules of civil and criminal procedure.
+source_urls:
+- https://www.wawd.uscourts.gov/local-rules-and-orders
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: 'Not pulled yet. The court publishes its Local Civil Rules, Local Criminal Rules, Local Magistrate Judge Rules, Local Supplemental Admiralty Rules and Local Supplemental Patent Rules as separate PDFs. Plan: one document per set. A puller needs PDF text extraction, which the pull helpers do not have yet.'
+documents: []

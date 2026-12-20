@@ -1,0 +1,215 @@
+{
+  "format_version": 2,
+  "jurisdiction": "us/wa/king-county",
+  "name": "King County",
+  "corpora": [
+    {
+      "id": "us/wa/king-county/corpora/charter",
+      "jurisdiction": "us/wa/king-county",
+      "court": null,
+      "title": "King County Charter",
+      "type": "charter",
+      "authority": "Voters of King County, as amended by charter amendments",
+      "status": "complete",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": "2023-01-10",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm"
+      ],
+      "path": "library/us/wa/king-county/corpora/charter",
+      "record": "library/us/wa/king-county/corpora/charter/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/wa/king-county/corpora/charter/charter",
+          "title": "King County Charter",
+          "citation": "King County Charter",
+          "path": "library/us/wa/king-county/corpora/charter/charter.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm",
+          "source_updated": "2023-01-10",
+          "retrieved": "2026-12-19",
+          "divisions": 10,
+          "units": 118,
+          "bytes": 91550
+        }
+      ]
+    },
+    {
+      "id": "us/wa/king-county/courts/district-court/corpora/local-rules",
+      "jurisdiction": "us/wa/king-county",
+      "court": "us/wa/king-county/courts/district-court",
+      "title": "King County District Court Local Rules",
+      "type": "court-rule",
+      "authority": "Judges of the King County District Court",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://kingcounty.gov/en/court/district-court/about-king-county/about-district-court/local-rules"
+      ],
+      "path": "library/us/wa/king-county/courts/district-court/corpora/local-rules",
+      "record": "library/us/wa/king-county/courts/district-court/corpora/local-rules/corpus.yaml",
+      "documents": []
+    },
+    {
+      "id": "us/wa/king-county/courts/superior-court/corpora/local-rules",
+      "jurisdiction": "us/wa/king-county",
+      "court": "us/wa/king-county/courts/superior-court",
+      "title": "King County Superior Court Local Rules",
+      "type": "court-rule",
+      "authority": "Judges of the King County Superior Court",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": "2026-09-01",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules"
+      ],
+      "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules",
+      "record": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lgr",
+          "title": "King County Superior Court Local General Rules (LGR)",
+          "citation": "LGR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lgr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-general-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 8,
+          "bytes": 29598
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lcr",
+          "title": "King County Superior Court Local Civil Rules (LCR)",
+          "citation": "LCR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lcr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-civil-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 46,
+          "bytes": 159581
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lcar",
+          "title": "King County Superior Court Local Civil Arbitration Rules (LCAR)",
+          "citation": "LCAR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lcar.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-rules-civil-arbitration",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 16,
+          "bytes": 19937
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lgalr",
+          "title": "King County Superior Court Local Guardian Ad Litem Rules (LGALR)",
+          "citation": "LGALR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lgalr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-guardian-ad-litem-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 7,
+          "bytes": 9663
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lcrr",
+          "title": "King County Superior Court Local Criminal Rules (LCrR)",
+          "citation": "LCrR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lcrr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-criminal-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 11,
+          "bytes": 17177
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lmpr",
+          "title": "King County Superior Court Local Mental Proceedings Rules (LMPR)",
+          "citation": "LMPR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lmpr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-mental-proceedings-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 10,
+          "bytes": 10539
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/ljucr",
+          "title": "King County Superior Court Local Juvenile Court Rules (LJuCR)",
+          "citation": "LJuCR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/ljucr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-juvenile-court-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 40,
+          "bytes": 71254
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lralj",
+          "title": "King County Superior Court Local Rules for Appeal of Decisions of Courts of Limited Jurisdiction (LRALJ)",
+          "citation": "LRALJ (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lralj.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-ralj",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 8,
+          "bytes": 6056
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lflr",
+          "title": "King County Superior Court Local Family Law Rules (LFLR)",
+          "citation": "LFLR (King County Superior Court)",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/lflr.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-family-law-rules",
+          "source_updated": "2026-09-01",
+          "retrieved": "2026-12-19",
+          "divisions": 0,
+          "units": 24,
+          "bytes": 85597
+        }
+      ]
+    }
+  ]
+}

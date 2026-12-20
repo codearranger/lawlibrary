@@ -1,12 +1,21 @@
 {
-  "index_version": 1,
+  "format_version": 2,
   "jurisdictions": [
     {
       "id": "int",
       "name": "International",
+      "official_name": null,
       "level": "international",
+      "kind": null,
       "parent": null,
-      "ancestors": [],
+      "within": [],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "int",
+          "relation": "self"
+        }
+      ],
       "children": [
         "us"
       ],
@@ -16,6 +25,7 @@
       ],
       "iso_code": null,
       "ocd_id": null,
+      "fips_code": null,
       "legal_system": "international-law",
       "languages": [
         "en",
@@ -25,18 +35,34 @@
         "zh",
         "ar"
       ],
-      "path": "library/int",
       "corpora": [
-        "int/un-charter"
-      ]
+        "int/corpora/un-charter"
+      ],
+      "courts": [],
+      "courts_serving": [],
+      "courts_within": [],
+      "path": "library/int",
+      "record": "library/int/jurisdiction.yaml",
+      "catalog": "index/catalog/int.json"
     },
     {
       "id": "us",
       "name": "United States",
+      "official_name": "United States of America",
       "level": "country",
+      "kind": null,
       "parent": "int",
-      "ancestors": [
-        "int"
+      "within": [],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us",
+          "relation": "self"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
       ],
       "children": [
         "us/wa"
@@ -49,69 +75,193 @@
       ],
       "iso_code": "US",
       "ocd_id": "ocd-division/country:us",
+      "fips_code": null,
       "legal_system": "common-law",
       "languages": [
         "en"
       ],
-      "path": "library/us",
       "corpora": [
-        "us/us-constitution"
-      ]
+        "us/corpora/constitution",
+        "us/corpora/frap",
+        "us/corpora/frcp",
+        "us/corpora/frcrp",
+        "us/corpora/fre"
+      ],
+      "courts": [
+        "us/courts/ca9",
+        "us/courts/scotus",
+        "us/courts/wawd"
+      ],
+      "courts_serving": [
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [
+        "us/courts/wawd",
+        "us/courts/ca9"
+      ],
+      "path": "library/us",
+      "record": "library/us/jurisdiction.yaml",
+      "catalog": "index/catalog/us.json"
     },
     {
       "id": "us/wa",
       "name": "Washington",
+      "official_name": "State of Washington",
       "level": "state",
+      "kind": null,
       "parent": "us",
-      "ancestors": [
-        "us",
-        "int"
+      "within": [],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us/wa",
+          "relation": "self"
+        },
+        {
+          "id": "us",
+          "relation": "ancestor"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
       ],
       "children": [
-        "us/wa/king"
+        "us/wa/king-county"
       ],
       "children_planned": [
-        "us/wa/pierce",
-        "us/wa/snohomish",
-        "us/wa/spokane"
+        "us/wa/seattle",
+        "us/wa/bellevue",
+        "us/wa/pierce-county",
+        "us/wa/snohomish-county",
+        "us/wa/spokane-county"
       ],
       "iso_code": "US-WA",
       "ocd_id": "ocd-division/country:us/state:wa",
+      "fips_code": "53",
       "legal_system": "common-law",
       "languages": [
         "en"
+      ],
+      "corpora": [
+        "us/wa/corpora/constitution",
+        "us/wa/corpora/court-rules"
+      ],
+      "courts": [
+        "us/wa/courts/court-of-appeals",
+        "us/wa/courts/supreme-court"
+      ],
+      "courts_serving": [
+        {
+          "court": "us/wa/courts/court-of-appeals",
+          "via": "us/wa",
+          "divisions": []
+        },
+        {
+          "court": "us/wa/courts/supreme-court",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/ca9",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [
+        "us/wa/king-county/courts/district-court",
+        "us/wa/king-county/courts/superior-court",
+        "us/courts/wawd"
       ],
       "path": "library/us/wa",
-      "corpora": [
-        "us/wa/wa-constitution"
-      ]
+      "record": "library/us/wa/jurisdiction.yaml",
+      "catalog": "index/catalog/us/wa.json"
     },
     {
-      "id": "us/wa/king",
+      "id": "us/wa/king-county",
       "name": "King County",
+      "official_name": null,
       "level": "county",
+      "kind": "home rule charter county",
       "parent": "us/wa",
-      "ancestors": [
-        "us/wa",
-        "us",
-        "int"
+      "within": [],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us/wa/king-county",
+          "relation": "self"
+        },
+        {
+          "id": "us/wa",
+          "relation": "ancestor"
+        },
+        {
+          "id": "us",
+          "relation": "ancestor"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
       ],
       "children": [],
-      "children_planned": [
-        "us/wa/king/seattle",
-        "us/wa/king/bellevue",
-        "us/wa/king/kent"
-      ],
+      "children_planned": [],
       "iso_code": null,
       "ocd_id": "ocd-division/country:us/state:wa/county:king",
+      "fips_code": "53033",
       "legal_system": "common-law",
       "languages": [
         "en"
       ],
-      "path": "library/us/wa/king",
       "corpora": [
-        "us/wa/king/king-county-charter"
-      ]
+        "us/wa/king-county/corpora/charter"
+      ],
+      "courts": [
+        "us/wa/king-county/courts/district-court",
+        "us/wa/king-county/courts/superior-court"
+      ],
+      "courts_serving": [
+        {
+          "court": "us/wa/king-county/courts/district-court",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/wa/king-county/courts/superior-court",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/wa/courts/court-of-appeals",
+          "via": "us/wa/king-county",
+          "divisions": [
+            "Division One"
+          ]
+        },
+        {
+          "court": "us/wa/courts/supreme-court",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/wawd",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/courts/ca9",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [],
+      "path": "library/us/wa/king-county",
+      "record": "library/us/wa/king-county/jurisdiction.yaml",
+      "catalog": "index/catalog/us/wa/king-county.json"
     }
   ]
 }

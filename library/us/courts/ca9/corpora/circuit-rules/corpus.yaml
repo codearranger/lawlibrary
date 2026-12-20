@@ -1,0 +1,16 @@
+id: us/courts/ca9/corpora/circuit-rules
+title: Ninth Circuit Rules
+jurisdiction: us
+court: us/courts/ca9
+type: court-rule
+authority: United States Court of Appeals for the Ninth Circuit
+description: The court's own rules, which add to the Federal Rules of Appellate Procedure.
+source_urls:
+- https://www.ca9.uscourts.gov/rules/
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Federal court rules are works of the United States Government.
+status: stub
+coverage_notes: Not pulled yet. The format of the published rules has not been examined.
+documents: []

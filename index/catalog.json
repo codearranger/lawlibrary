@@ -1,130 +1,357 @@
 {
-  "index_version": 1,
+  "format_version": 2,
   "corpora": [
     {
-      "id": "int/un-charter",
+      "id": "int/corpora/un-charter",
       "jurisdiction": "int",
+      "court": null,
       "title": "Charter of the United Nations",
-      "type": "charter",
+      "type": "treaty",
       "authority": "United Nations Conference on International Organization (San Francisco, 1945)",
       "status": "complete",
-      "license": "permitted-with-attribution",
-      "as_of": "Text as amended (Articles 23, 27, 61, 109)",
+      "text_status": "consolidated",
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
       "retrieved": "2026-12-19",
       "source_urls": [
         "https://www.un.org/en/about-us/un-charter/full-text"
       ],
+      "documents": 1,
+      "units": 111,
+      "bytes": 60185,
       "path": "library/int/corpora/un-charter",
-      "documents": [
-        {
-          "id": "int/un-charter/charter",
-          "title": "Charter of the United Nations",
-          "citation": "U.N. Charter",
-          "path": "library/int/corpora/un-charter/charter.md",
-          "source_url": "https://www.un.org/en/about-us/un-charter/full-text",
-          "as_of": "Text as amended (Articles 23, 27, 61, 109); see Note on Amendments",
-          "retrieved": "2026-12-19",
-          "sections": 111,
-          "bytes": 59515
-        }
-      ]
+      "record": "library/int/corpora/un-charter/corpus.yaml",
+      "catalog": "index/catalog/int.json"
     },
     {
-      "id": "us/us-constitution",
+      "id": "us/corpora/constitution",
       "jurisdiction": "us",
+      "court": null,
       "title": "Constitution of the United States",
       "type": "constitution",
       "authority": "Constitutional Convention (1787); amendments proposed by Congress and ratified by the states",
       "status": "complete",
-      "license": "public-domain",
-      "as_of": "Amendments I-XXVII",
+      "text_status": "as-enacted",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
       "retrieved": "2026-12-19",
       "source_urls": [
         "https://www.archives.gov/founding-docs/constitution-transcript",
         "https://www.archives.gov/founding-docs/bill-of-rights-transcript",
         "https://www.archives.gov/founding-docs/amendments-11-27"
       ],
-      "path": "library/us/corpora/us-constitution",
-      "documents": [
-        {
-          "id": "us/us-constitution/constitution",
-          "title": "Constitution of the United States",
-          "citation": "U.S. Const.",
-          "path": "library/us/corpora/us-constitution/constitution.md",
-          "source_url": "https://www.archives.gov/founding-docs/constitution-transcript",
-          "as_of": "Original 1787 text; see amendments.md for changes",
-          "retrieved": "2026-12-19",
-          "sections": 7,
-          "bytes": 27559
-        },
-        {
-          "id": "us/us-constitution/amendments",
-          "title": "Amendments to the Constitution of the United States",
-          "citation": "U.S. Const. amend.",
-          "path": "library/us/corpora/us-constitution/amendments.md",
-          "source_url": "https://www.archives.gov/founding-docs/amendments-11-27",
-          "as_of": "Amendments I-XXVII (XXVII ratified May 7, 1992)",
-          "retrieved": "2026-12-19",
-          "sections": 27,
-          "bytes": 22182
-        }
-      ]
+      "documents": 2,
+      "units": 54,
+      "bytes": 51749,
+      "path": "library/us/corpora/constitution",
+      "record": "library/us/corpora/constitution/corpus.yaml",
+      "catalog": "index/catalog/us.json"
     },
     {
-      "id": "us/wa/wa-constitution",
+      "id": "us/corpora/frap",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Appellate Procedure",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-appellate-procedure"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/corpora/frap",
+      "record": "library/us/corpora/frap/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/corpora/frcp",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Civil Procedure",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/corpora/frcp",
+      "record": "library/us/corpora/frcp/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/corpora/frcrp",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Criminal Procedure",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-criminal-procedure"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/corpora/frcrp",
+      "record": "library/us/corpora/frcrp/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/corpora/fre",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Federal Rules of Evidence",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States, under 28 U.S.C. 2072, and Congress",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-evidence"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/corpora/fre",
+      "record": "library/us/corpora/fre/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/courts/ca9/corpora/circuit-rules",
+      "jurisdiction": "us",
+      "court": "us/courts/ca9",
+      "title": "Ninth Circuit Rules",
+      "type": "court-rule",
+      "authority": "United States Court of Appeals for the Ninth Circuit",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.ca9.uscourts.gov/rules/"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/courts/ca9/corpora/circuit-rules",
+      "record": "library/us/courts/ca9/corpora/circuit-rules/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/courts/scotus/corpora/rules",
+      "jurisdiction": "us",
+      "court": "us/courts/scotus",
+      "title": "Rules of the Supreme Court of the United States",
+      "type": "court-rule",
+      "authority": "Supreme Court of the United States",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.supremecourt.gov/filingandrules/rules_guidance.aspx"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/courts/scotus/corpora/rules",
+      "record": "library/us/courts/scotus/corpora/rules/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/courts/wawd/corpora/local-rules",
+      "jurisdiction": "us",
+      "court": "us/courts/wawd",
+      "title": "Local Rules of the United States District Court for the Western District of Washington",
+      "type": "court-rule",
+      "authority": "United States District Court for the Western District of Washington",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.wawd.uscourts.gov/local-rules-and-orders"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/courts/wawd/corpora/local-rules",
+      "record": "library/us/courts/wawd/corpora/local-rules/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
+      "id": "us/wa/corpora/constitution",
       "jurisdiction": "us/wa",
+      "court": null,
       "title": "Constitution of the State of Washington",
       "type": "constitution",
-      "authority": "Washington constitutional convention (1889), as amended by the people",
+      "authority": "Constitutional convention at Olympia (1889), as amended by the voters",
       "status": "complete",
-      "license": "government-open",
-      "as_of": "As published by the Legislature on 2026-12-19",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
       "retrieved": "2026-12-19",
       "source_urls": [
         "https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/"
       ],
-      "path": "library/us/wa/corpora/wa-constitution",
-      "documents": [
-        {
-          "id": "us/wa/wa-constitution/constitution",
-          "title": "Constitution of the State of Washington",
-          "citation": "Wash. Const.",
-          "path": "library/us/wa/corpora/wa-constitution/constitution.md",
-          "source_url": "https://leg.wa.gov/state-laws-and-rules/washington-state-constitution/?showall=true",
-          "as_of": "As published by the Legislature on 2026-12-19",
-          "retrieved": "2026-12-19",
-          "sections": 277,
-          "bytes": 364491
-        }
-      ]
+      "documents": 1,
+      "units": 277,
+      "bytes": 367995,
+      "path": "library/us/wa/corpora/constitution",
+      "record": "library/us/wa/corpora/constitution/corpus.yaml",
+      "catalog": "index/catalog/us/wa.json"
     },
     {
-      "id": "us/wa/king/king-county-charter",
-      "jurisdiction": "us/wa/king",
+      "id": "us/wa/corpora/court-rules",
+      "jurisdiction": "us/wa",
+      "court": null,
+      "title": "Washington State Court Rules",
+      "type": "court-rule",
+      "authority": "Washington Supreme Court",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://www.courts.wa.gov/court_rules/"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/wa/corpora/court-rules",
+      "record": "library/us/wa/corpora/court-rules/corpus.yaml",
+      "catalog": "index/catalog/us/wa.json"
+    },
+    {
+      "id": "us/wa/king-county/corpora/charter",
+      "jurisdiction": "us/wa/king-county",
+      "court": null,
       "title": "King County Charter",
       "type": "charter",
-      "authority": "Voters of King County (adopted 1968), as amended by charter amendments",
+      "authority": "Voters of King County, as amended by charter amendments",
       "status": "complete",
-      "license": "government-open",
-      "as_of": "Updated January 10, 2023 (per source)",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": "2023-01-10",
       "retrieved": "2026-12-19",
       "source_urls": [
         "https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm"
       ],
-      "path": "library/us/wa/king/corpora/king-county-charter",
-      "documents": [
-        {
-          "id": "us/wa/king/king-county-charter/charter",
-          "title": "King County Charter",
-          "citation": "King County Charter",
-          "path": "library/us/wa/king/corpora/king-county-charter/charter.md",
-          "source_url": "https://aqua.kingcounty.gov/council/clerk/code/03_Charter.htm",
-          "as_of": "Updated January 10, 2023 (per source)",
-          "retrieved": "2026-12-19",
-          "sections": 118,
-          "bytes": 91061
-        }
-      ]
+      "documents": 1,
+      "units": 118,
+      "bytes": 91550,
+      "path": "library/us/wa/king-county/corpora/charter",
+      "record": "library/us/wa/king-county/corpora/charter/corpus.yaml",
+      "catalog": "index/catalog/us/wa/king-county.json"
+    },
+    {
+      "id": "us/wa/king-county/courts/district-court/corpora/local-rules",
+      "jurisdiction": "us/wa/king-county",
+      "court": "us/wa/king-county/courts/district-court",
+      "title": "King County District Court Local Rules",
+      "type": "court-rule",
+      "authority": "Judges of the King County District Court",
+      "status": "stub",
+      "text_status": null,
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": null,
+      "source_urls": [
+        "https://kingcounty.gov/en/court/district-court/about-king-county/about-district-court/local-rules"
+      ],
+      "documents": 0,
+      "units": 0,
+      "bytes": 0,
+      "path": "library/us/wa/king-county/courts/district-court/corpora/local-rules",
+      "record": "library/us/wa/king-county/courts/district-court/corpora/local-rules/corpus.yaml",
+      "catalog": "index/catalog/us/wa/king-county.json"
+    },
+    {
+      "id": "us/wa/king-county/courts/superior-court/corpora/local-rules",
+      "jurisdiction": "us/wa/king-county",
+      "court": "us/wa/king-county/courts/superior-court",
+      "title": "King County Superior Court Local Rules",
+      "type": "court-rule",
+      "authority": "Judges of the King County Superior Court",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": false
+      },
+      "source_updated": "2026-09-01",
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules"
+      ],
+      "documents": 9,
+      "units": 170,
+      "bytes": 409402,
+      "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules",
+      "record": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/corpus.yaml",
+      "catalog": "index/catalog/us/wa/king-county.json"
     }
   ]
 }

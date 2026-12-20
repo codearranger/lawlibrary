@@ -1,0 +1,52 @@
+id: us/courts/scotus
+name: Supreme Court of the United States
+description: The federal court of last resort. Its own rules are a corpus under this court.
+jurisdiction: us
+system: us
+kind: last-resort
+territory:
+- us
+territory_complete: true
+rules:
+- ref: us/courts/scotus/corpora/rules
+  scope: Practice before the Court.
+official_sources:
+- name: Supreme Court of the United States
+  url: https://www.supremecourt.gov/
+  kind: site
+- name: Rules and Guidance
+  url: https://www.supremecourt.gov/filingandrules/rules_guidance.aspx
+  kind: rules
+- name: Electronic Filing
+  url: https://www.supremecourt.gov/filingandrules/electronicfiling.aspx
+  kind: efiling
+- name: Opinions
+  url: https://www.supremecourt.gov/opinions/opinions.aspx
+  kind: opinions
+authority:
+- supports: [system, kind, territory]
+  sources:
+  - us/corpora/constitution/constitution#article-iii-section-1
+  - us/corpora/constitution/constitution#article-iii-section-2
+  note: >-
+    Article III, section 1 vests the judicial power of the United States in one supreme Court and
+    in the inferior courts Congress establishes. Section 2 gives the supreme Court original
+    jurisdiction in the cases it names and appellate jurisdiction in the others.
+- supports: [rules]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/2071?type=usc&year=mostrecent&link-type=html
+  note: >-
+    28 U.S.C. 2071(a): the Supreme Court and all courts established by Act of Congress may
+    prescribe rules for the conduct of their business.
+notes:
+- topic: jurisdiction
+  text: >-
+    Reviews cases in the federal courts of appeals by writ of certiorari or on a certified
+    question of law (28 U.S.C. 1254), and final judgments of the highest court of a state by writ
+    of certiorari where a federal question of the kinds listed in 28 U.S.C. 1257(a) is drawn in
+    question.
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/1254?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/28/1257?type=usc&year=mostrecent&link-type=html
+  verified: '2026-12-19'
+verified: '2026-12-19'

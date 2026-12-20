@@ -1,0 +1,44 @@
+{
+  "format_version": 2,
+  "jurisdiction": "int",
+  "name": "International",
+  "corpora": [
+    {
+      "id": "int/corpora/un-charter",
+      "jurisdiction": "int",
+      "court": null,
+      "title": "Charter of the United Nations",
+      "type": "treaty",
+      "authority": "United Nations Conference on International Organization (San Francisco, 1945)",
+      "status": "complete",
+      "text_status": "consolidated",
+      "license": {
+        "status": "unknown",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-19",
+      "source_urls": [
+        "https://www.un.org/en/about-us/un-charter/full-text"
+      ],
+      "path": "library/int/corpora/un-charter",
+      "record": "library/int/corpora/un-charter/corpus.yaml",
+      "documents": [
+        {
+          "id": "int/corpora/un-charter/charter",
+          "title": "Charter of the United Nations",
+          "citation": "U.N. Charter",
+          "path": "library/int/corpora/un-charter/charter.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.un.org/en/about-us/un-charter/full-text",
+          "source_updated": null,
+          "retrieved": "2026-12-19",
+          "divisions": 37,
+          "units": 111,
+          "bytes": 60185
+        }
+      ]
+    }
+  ]
+}

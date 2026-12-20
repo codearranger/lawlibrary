@@ -1,0 +1,28 @@
+id: us/corpora/constitution
+title: Constitution of the United States
+jurisdiction: us
+type: constitution
+authority: Constitutional Convention (1787); amendments proposed by Congress and ratified by the states
+description: The U.S. Constitution (Preamble, Articles I-VII) and all 27 ratified amendments, from the National Archives transcriptions.
+source_urls:
+- https://www.archives.gov/founding-docs/constitution-transcript
+- https://www.archives.gov/founding-docs/bill-of-rights-transcript
+- https://www.archives.gov/founding-docs/amendments-11-27
+license:
+  status: public-domain
+  basis: us-federal-work
+  notes: Transcription published by the U.S. National Archives, a federal agency; the text itself dates from 1787 to 1992 and is law.
+text_status: as-enacted
+source_updated: null
+currency_note: Original 1787 text and each amendment as ratified. The source page states no revision date. The server's Last-Modified header only records when the page was generated.
+retrieved: '2026-12-19'
+puller: pullers/us/constitution.py
+status: complete
+coverage_notes: Original text as engrossed, and each amendment as ratified. Passages that later amendments changed are marked the way the source marks them (links in constitution.md, notes in amendments.md). Signatures are not reproduced.
+unit_heading: ^(Article [IVX]+|Amendment [IVX]+), Section \d+$
+markup:
+  a: In constitution.md a hyperlinked passage is one a later amendment changed or superseded (the source says the blue hyperlinked text indicates subsequent amendments). It is kept as a Markdown link to that amendment in amendments.md. Any other link stops the puller.
+  em: Italics in the amendments pages mark the National Archives' own annotations (dates of passage and ratification, footnotes). Those paragraphs are placed under a notes heading.
+documents:
+- constitution.md
+- amendments.md

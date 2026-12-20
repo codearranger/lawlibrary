@@ -1,0 +1,86 @@
+id: us/courts/wawd
+name: United States District Court for the Western District of Washington
+description: Federal trial court for the judicial district that includes King County.
+jurisdiction: us
+system: us
+kind: trial-general
+territory:
+- us/wa/king-county
+territory_complete: false
+territory_note: >-
+  Under 28 U.S.C. 128(b) the Western District also comprises the counties of Clallam, Clark,
+  Cowlitz, Grays Harbor, Island, Jefferson, Kitsap, Lewis, Mason, Pacific, Pierce, San Juan,
+  Skagit, Skamania, Snohomish, Thurston, Wahkiakum, and Whatcom. None of them is in the library
+  yet.
+appeals_to:
+- court: us/courts/ca9
+  route: >-
+    Appeal from final decisions (28 U.S.C. 1291), taken to the court of appeals for the circuit
+    embracing the district (28 U.S.C. 1294(1)). Excepted: appeals within the Federal Circuit's
+    jurisdiction under 28 U.S.C. 1292(c), 1292(d) and 1295, and cases where direct review may be
+    had in the Supreme Court.
+rules:
+- ref: us/courts/wawd/corpora/local-rules
+  scope: >-
+    The court's own civil, criminal, magistrate judge, admiralty and patent rules, which add to
+    the federal rules.
+- ref: us/corpora/frcp
+  scope: Civil actions.
+- ref: us/corpora/frcrp
+  scope: Criminal proceedings.
+- ref: us/corpora/fre
+  scope: Evidence.
+official_sources:
+- name: Western District of Washington
+  url: https://www.wawd.uscourts.gov/
+  kind: site
+- name: Local Rules and General Orders
+  url: https://www.wawd.uscourts.gov/local-rules-and-orders
+  kind: rules
+- name: Current General Orders by Topic
+  url: https://www.wawd.uscourts.gov/general-orders-current
+  kind: orders
+- name: CM/ECF
+  url: https://www.wawd.uscourts.gov/attorneys/cmecf
+  kind: efiling
+- name: Court Forms
+  url: https://www.wawd.uscourts.gov/court-forms
+  kind: forms
+authority:
+- supports: [system, kind]
+  sources:
+  - us/corpora/constitution/constitution#article-iii-section-1
+  - https://www.govinfo.gov/link/uscode/28/132?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/28/1331?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/18/3231?type=usc&year=mostrecent&link-type=html
+  note: >-
+    28 U.S.C. 132 creates a district court in each judicial district. The district courts have
+    original jurisdiction of civil actions arising under federal law (28 U.S.C. 1331) and of
+    offenses against the laws of the United States (18 U.S.C. 3231). They are classed
+    trial-general here as the federal system's trial courts; federal jurisdiction is itself
+    limited to the cases the Constitution and Congress assign.
+- supports: [territory]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/128?type=usc&year=mostrecent&link-type=html
+  note: 28 U.S.C. 128(b) lists the counties of the Western District.
+- supports: [appeals_to]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/1291?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/28/1294?type=usc&year=mostrecent&link-type=html
+- supports: [rules]
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/2072?type=usc&year=mostrecent&link-type=html
+  - https://www.govinfo.gov/link/uscode/28/2071?type=usc&year=mostrecent&link-type=html
+  note: >-
+    28 U.S.C. 2072: the Supreme Court prescribes general rules of practice and procedure and
+    rules of evidence for the district courts. 28 U.S.C. 2071: a district court may prescribe
+    rules for the conduct of its own business, consistent with those general rules.
+notes:
+- topic: other
+  text: >-
+    28 U.S.C. 128(b) directs that court for the Western District be held at Bellingham, Seattle,
+    Tacoma, Mount Vernon, and Vancouver.
+  sources:
+  - https://www.govinfo.gov/link/uscode/28/128?type=usc&year=mostrecent&link-type=html
+  verified: '2026-12-19'
+verified: '2026-12-19'
