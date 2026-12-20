@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.2.3
+version: 0.3.0
 ---
 
 # Delegate Library Work
@@ -64,7 +64,9 @@ Two limits on running at the same time:
 
 - **One worker per publisher.** Give each worker a different site to read. The rail makes
   processes on one machine take turns at a site, so two workers on one site only wait for each
-  other, and the publisher sees one slow client either way.
+  other, and the publisher sees one slow client either way. A unit that only looks at a
+  source (a page and a file or two, as a second look at a stub does) may share a publisher
+  with another such unit: there is little to wait for.
 - **No more than you can review.** Every unit is read by you before it lands. Three to five
   at a time is a batch.
 
@@ -95,6 +97,7 @@ one when you start the worker.
 | Unit | Tier | Why |
 |---|---|---|
 | A stub corpus with its record | small | Scaffold, licence fields, coverage notes. No judgment about text. |
+| A second look at a stub (`add-corpus`, "A stub that is looked at again") | small | The probe's counts decide whether a puller can read the source. You read the note line by line, and for a PDF you look at its pages yourself. |
 | A jurisdiction record | small or mid | A few sourced statements. The check proves each quote. You judge whether the quote carries the statement. |
 | A court record | mid | Every field is a statement of law, and the provisions have to be found |
 | A puller for one page with regular headings | mid | The rails catch what goes wrong. The headings and notes need care. |
@@ -113,6 +116,15 @@ writes a stub or a jurisdiction record that passes the check, and words its stat
 notes more loosely than the quotes allow, so read those line by line. The mid tier finds the
 provisions for a court record and gets a puller's text right. What a unit costs is the
 review, so brief well and keep each unit small.
+
+What a batch of five second looks at stubs showed: the small tier opened the right pages and
+reported the right counts in all five, in one and a half to six minutes each, side by side.
+Its notes were written in the probe's labels and had to be written again, which is why
+`add-corpus` now says how a stub's note is worded. And the two real findings came from the
+review, from looking at rendered pages: a file that both libraries read alike and that still
+calls section signs by wrong characters, and "underlining" that was the white borders of
+table cells. No count showed either. A file's pages are looked at by the reviewer before
+anything is said about what a puller can do with it.
 
 ## 5. Prepare a worktree and a work directory
 
@@ -157,12 +169,15 @@ DECISIONS ALREADY MADE (do not reopen them)
 LEAVE OUT
 - ...
 
-Start every shell command with the PREFIX line. Your last message is the report the contract
-describes, with every heading.
+Start every shell command with the PREFIX line. Use only the tools that read, search and edit
+files, the shell, and a web search where the contract allows one. Your last message is the
+report the contract describes, with every heading.
 ```
 
 Write facts as facts with their source ("the City Clerk's page links the code at ..."), and
-leave out what you only believe. Under `DECISIONS ALREADY MADE` put what is settled and not
+leave out what you only believe. Name the fact a worker is to find, never the line of a tool
+it is to copy: a worker told to record "the words after `verdict`" wrote the probe's advice
+to pullers into a record. Under `DECISIONS ALREADY MADE` put what is settled and not
 the worker's to change: the ID, the licence fields of a stub that is getting its text, a
 heading form the neighbouring corpora use. Under `LEAVE OUT`, name the neighbouring units by ID, so the
 worker does not wander into them: the place's courts, its corpora, its children.
@@ -172,6 +187,11 @@ worker does not wander into them: the place's courts, its corpora, its children.
 - Start the workers of one batch in one message, so that they run at the same time.
 - Use the `library-worker` agent (`.claude/agents/library-worker.md`) where the session offers
   it. Otherwise start a general agent with the same brief. The brief alone is enough.
+- The agent file gives a worker the tools that read, search and edit files, the shell and a
+  web search, and nothing else. A session may offer a general agent far more: tools that
+  message, schedule, publish or start other sessions. The brief's sentence on tools and rule
+  10 of the contract are then the only limit, so never leave that sentence out. One worker
+  without it started an empty session by mistake.
 - Name the model tier when you start each worker.
 - While a worker has a unit, leave the unit alone. Do your own work elsewhere: the next
   briefs, a review, a tool.

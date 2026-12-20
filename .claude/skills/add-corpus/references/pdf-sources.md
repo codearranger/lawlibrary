@@ -107,11 +107,11 @@ pamphlets have the first three.
 | The two readings differ | The probe's line `pages the two libraries read differently:` gives a number above 0, and a `WARNING: page ...` line names each page | `pdf_text()` refuses the whole file when one page reads differently in the two libraries. It does so also when that page is a cover, or when the difference lies in a running head. |
 | The file holds more than the text | Around the rules stand a cover, a title page, a table of contents, an index, forms or an appendix | The helpers cannot yet bound the text inside a file, as `between()` bounds it on a page. The whole file is compared, so the other parts cannot be left out. |
 | Words are broken at the ends of lines | The probe's line `lines that end in a letter and a hyphen:` says `more than one in fifty`. In `--lines` such a row ends like `com-` above `pilation`. | The reader keeps such a hyphen, because the file does not say whether it belongs to the word. A text full of broken words cannot be searched or quoted. |
-
 | The file calls a glyph by a wrong character | The page shows one character and the probe gives another for it: a section sign on the page where the text has an apostrophe | Both libraries read what the file says, so the document would hold the wrong character and every check would pass. A puller may not correct the text, and the helpers cannot yet be told what the page shows. |
 
 A file of any of these shapes stays a stub. Follow "When the source cannot be read" in the
-skill, and in `coverage_notes` say after "Holds no text yet.": what the publisher
+skill, word the note as "How a stub's note is written" there says, and in `coverage_notes`
+say after "Holds no text yet.": what the publisher
 publishes and at which address, the day you looked, how many pages the file has, and which
 of the four shapes stops a puller: for the first and the third the count as the probe
 printed it, for the fourth the face, the character the file gives and the character the

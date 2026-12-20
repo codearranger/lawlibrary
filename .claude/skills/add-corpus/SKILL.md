@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.8.0
+version: 0.9.0
 ---
 
 # Add a Corpus
@@ -332,6 +332,37 @@ script, or a PDF the probe refuses (a scan, an encrypted file):
 5. Check the unit (step 8) and report. A person may be able to get permission, or a bulk
    download the publisher offers.
 
+### How a stub's note is written
+
+`coverage_notes` is read by an agent or a person who has never seen the probe, a puller or
+your brief. It is what the next look at the stub starts from.
+
+1. Whole sentences, in this order: what the publisher publishes and at which address, the day
+   you looked, and what stood in the way, with the counts.
+2. Say what happened, never what a tool calls it. "The probe's own words" are the facts it
+   printed: the status, the address a redirect led to, a count, a page number. Its labels
+   and its advice stay out of the record: not `OPEN`, `REFUSED`, `verdict` or `HANDLED`, and
+   not a sentence such as "A puller refuses this file".
+3. Quote the publisher's own words for a title or a date, in quotation marks, as the page or
+   the file prints them.
+4. Only what you saw today. Nothing about the work: not what you did not do, not what a later
+   worker should do, not who or what wrote the note. The one plain fact that may stand is "No
+   puller has been written for it yet."
+5. Do not count the reasons ("for three reasons"). A later look may find another.
+
+The note of the Rules of the Supreme Court is a pattern (the corpus
+`us/courts/scotus/corpora/rules`):
+
+```text
+Holds no text yet. The Court publishes its rules as one PDF, which its Rules and Guidance page
+links as "Rules of the Supreme Court":
+https://www.supremecourt.gov/filingandrules/2026RulesoftheCourt_WEB.pdf. As read on 2026-12-20
+the file has 86 pages, and its cover says "ADOPTED FEBRUARY 17, 2026" and "EFFECTIVE MARCH 16,
+2026". The library's PDF reader cannot take this file as it stands. The reader reads a file
+with two libraries and takes it only when both give the same text: here they differ on 4 of
+the 86 pages (43, 49, 73 and 77). ...
+```
+
 ## A stub that is looked at again
 
 A stub's `coverage_notes` say why the library holds no text, and the reason can stop being
@@ -345,9 +376,11 @@ steps 3 and 4 are too unless the look shows otherwise.
 2. If a puller can read the text today, the stub can get its text: that is this skill from
    step 4 on, with `tools/new_puller.py`. A brief may end the unit at the look, because the
    puller needs a stronger model. Then leave the stub as a stub, and say in `coverage_notes`
-   and in your report what the probe showed and that nothing it showed stops a puller.
-3. If a puller cannot, write `coverage_notes` anew with today's date, as "When the source
-   cannot be read" says, and for a PDF as "A file that cannot be pulled yet" in
+   what the look showed, as "How a stub's note is written" says. Say in your report, not in
+   the record, that nothing the probe showed stops a puller: for a PDF that is settled only
+   by a look at its pages, which the reviewer repeats.
+3. If a puller cannot, write `coverage_notes` anew with today's date, as "How a stub's note
+   is written" says, and for a PDF as "A file that cannot be pulled yet" in
    `references/pdf-sources.md` says. Keep a sentence of the old note only when today's look
    showed the same thing. What it did not show is left out, or kept with the day it was
    seen and the words that it was not seen again today.

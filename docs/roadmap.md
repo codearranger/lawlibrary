@@ -67,9 +67,15 @@ whole publisher.
   running head differently; a rule for words broken at the ends of lines; a way for a puller
   to say what the page shows for a glyph the file calls by a wrong character; tables and
   pages set in columns; and scans, which need character recognition and a second reading to
-  check it against. The pamphlet of the Federal Rules of Evidence, looked at on 2026-12-20,
-  needs the first three: its two readings differ on 37 of its 44 pages, and about one
-  line in six ends in a letter and a hyphen.
+  check it against. Eight files of court rules were looked at on 2026-12-20, and their
+  corpora say what each look showed. One can be read as it stands: the Local Supplemental
+  Admiralty Rules of the W.D. Wash. The Rules of the Supreme Court are the nearest of the
+  others, and need the first three steps: their two readings differ on 4 of 86 pages, the
+  file holds a table of contents and an index, and about one line in eight ends in a letter
+  and a hyphen. The pamphlet of the Federal Rules of Evidence needs the same three, with 37
+  of its 44 pages read differently. The W.D. Wash. magistrate judge rules need the fourth
+  step alone. The Ninth Circuit's handbook, the W.D. Wash. civil, criminal and patent rules
+  read differently on nearly every page, and why has not been looked into.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
   regulations, Akoma Ntoso, and the legislation XML that the United Kingdom and the European
   Union publish.
