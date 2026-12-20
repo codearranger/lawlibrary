@@ -9,16 +9,18 @@ territory:
 territory_complete: false
 territory_note: >-
   The court as a whole serves the state. Each division reviews trial court decisions from its own
-  counties. Only King County is in the library, so Divisions Two and Three list no territory yet.
+  counties. None of Division Three's counties is in the library yet, so that division lists no
+  territory.
 divisions:
 - name: Division One
   territory:
   - us/wa/king-county
   territory_note: Also Island, San Juan, Skagit, Snohomish, and Whatcom counties (RAP 4.1(b)(1)).
 - name: Division Two
-  territory: []
+  territory:
+  - us/wa/pierce-county
   territory_note: >-
-    Clallam, Clark, Cowlitz, Grays Harbor, Jefferson, Kitsap, Lewis, Mason, Pacific, Pierce,
+    Also Clallam, Clark, Cowlitz, Grays Harbor, Jefferson, Kitsap, Lewis, Mason, Pacific,
     Skamania, Thurston, and Wahkiakum counties (RAP 4.1(b)(2)).
 - name: Division Three
   territory: []

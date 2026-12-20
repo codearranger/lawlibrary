@@ -120,7 +120,9 @@
         },
         {
           "name": "Division Two",
-          "territory": []
+          "territory": [
+            "us/wa/pierce-county"
+          ]
         },
         {
           "name": "Division Three",
