@@ -1,0 +1,33 @@
+id: us/corpora/cfr-title-29
+title: 'Code of Federal Regulations, Title 29: Labor'
+jurisdiction: us
+type: regulation
+authority: U.S. Government Publishing Office (govinfo.gov)
+description: Title 29 of the Code of Federal Regulations, Labor, as published in the 2025 annual edition on govinfo.gov.
+source_urls:
+- https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.govinfo.gov/about/policies
+  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+text_status: consolidated
+source_updated: null
+currency_note: Each file's metadata gives the date "2025-07-01" for its volume, Title 29, Volume 4, of the 2025 edition of the Code of Federal Regulations. The files state no other date. The server's Last-Modified header gives the same day, 2026-11-10, for every file read.
+retrieved: '2026-12-20'
+puller: pullers/us/cfr_title_29.py
+status: partial
+coverage_notes: Holds Part 1630 of Title 29 and no other part of it. Section 1630.1 says "The purpose of this part is to implement title I of the Americans with Disabilities Act (ADA)". The source is the 2025 edition of the Code of Federal Regulations, which the U.S. Government Publishing Office publishes on govinfo.gov as one XML file per part; the file's metadata gives the date "2025-07-01". The file is https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml. On 2026-12-20 a request for the eCFR page of the part, https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XIV/part-1630, was redirected to https://unblock.federalregister.gov/, so the text is not taken from eCFR. The part's sections are held as printed. Under the notes headings are the authority and source notes of the part and the source note of each section. The "Appendix to Part 1630—Interpretive Guidance on Title I of the Americans With Disabilities Act" is held as a document of its own, all of its text under a notes heading. The part's table of contents is left out.
+unit_heading: ^29 CFR \d+\.\d+[a-z]?([-–]\d+\.\d+[a-z]?)?(\. .+)?$
+markup:
+  CITA: The source note of a section or an appendix (the Federal Register citations that made and amended it). It is kept under a notes heading.
+  E: Emphasis (a change of type face) sets, for example, paragraph headings and defined terms. The words are kept as plain text.
+  EAR: The running head of a part or an appendix ("Pt. 36, App. A"). It is left out; the heading says the same.
+  FTNT: A footnote. It is kept as paragraphs at the place the file gives it.
+  FTREF: Marks a superscript as a reference to a footnote. Nothing is added for it.
+  NOTE: A note printed in the text of a section is kept in place as text. A note at the head of an appendix is kept with the appendix, under its notes heading.
+  PRTPAGE: A page break of the printed volume, with its page number. It is left out.
+  SU: A superscript is a footnote mark in the text or at the head of a footnote. Its digits stay in the text; where the file sets the mark on a line of its own, a space parts it from the word before.
+documents:
+- part-1630.md
+- part-1630-appendix.md

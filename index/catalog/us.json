@@ -196,6 +196,57 @@
       ]
     },
     {
+      "id": "us/corpora/cfr-title-29",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Code of Federal Regulations, Title 29: Labor",
+      "type": "regulation",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml"
+      ],
+      "path": "library/us/corpora/cfr-title-29",
+      "record": "library/us/corpora/cfr-title-29/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/corpora/cfr-title-29/part-1630",
+          "title": "Code of Federal Regulations, Title 29: Labor, Part 1630. REGULATIONS TO IMPLEMENT THE EQUAL EMPLOYMENT PROVISIONS OF THE AMERICANS WITH DISABILITIES ACT",
+          "citation": "29 CFR",
+          "path": "library/us/corpora/cfr-title-29/part-1630.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 1,
+          "units": 16,
+          "bytes": 58955
+        },
+        {
+          "id": "us/corpora/cfr-title-29/part-1630-appendix",
+          "title": "Code of Federal Regulations, Title 29: Labor, Appendix to Part 1630. Interpretive Guidance on Title I of the Americans With Disabilities Act",
+          "citation": "29 CFR",
+          "path": "library/us/corpora/cfr-title-29/part-1630-appendix.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 1,
+          "units": 0,
+          "bytes": 234504
+        }
+      ]
+    },
+    {
       "id": "us/corpora/constitution",
       "jurisdiction": "us",
       "court": null,

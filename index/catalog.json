@@ -53,6 +53,31 @@
       "catalog": "index/catalog/us.json"
     },
     {
+      "id": "us/corpora/cfr-title-29",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Code of Federal Regulations, Title 29: Labor",
+      "type": "regulation",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml"
+      ],
+      "documents": 2,
+      "units": 16,
+      "bytes": 293459,
+      "path": "library/us/corpora/cfr-title-29",
+      "record": "library/us/corpora/cfr-title-29/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
       "id": "us/corpora/constitution",
       "jurisdiction": "us",
       "court": null,

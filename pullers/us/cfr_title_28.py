@@ -178,7 +178,7 @@ def main() -> int:
         if len(pieces) != len(apps):
             raise LayoutError(f"part {number}: {len(apps)} appendices in the tree, {len(pieces)} in the text")
         stems = [appendix_name(a, number)[0] for a in apps]
-        expected = [f"part-{number}-appendix-{x}" for x in spec["appendices"]]
+        expected = [f"part-{number}-appendix" + (f"-{x}" if x else "") for x in spec["appendices"]]
         if stems != expected:
             raise LayoutError(f"part {number}: appendices {stems}, expected {expected}")
         if text[text.rfind("</APPENDIX>"):].find("<P>") != -1:
