@@ -19,9 +19,12 @@ Every file is deterministic (sorted, no timestamps), so ``--check`` can fail CI 
 committed index is stale. Paths are relative to the directory that holds ``library/`` and
 ``index/``.
 
+It also writes the three coverage tables in the README.md beside ``index/``, between two
+marker comments, so the tables are never edited by hand and cannot drift from the index.
+
 Usage:
-  python3 tools/build_index.py            # write index/ and remove files no longer produced
-  python3 tools/build_index.py --check    # exit 1 if index/ differs from a fresh build
+  python3 tools/build_index.py            # write index/ and the README tables
+  python3 tools/build_index.py --check    # exit 1 if either differs from a fresh build
 """
 
 from __future__ import annotations
@@ -47,6 +50,9 @@ from lib.library import (  # noqa: E402
 
 FORMAT_VERSION = 2
 WARN_BYTES = 2_000_000
+README = "README.md"
+TABLES_START = "<!-- coverage tables: written by tools/build_index.py -->"
+TABLES_END = "<!-- end of coverage tables -->"
 
 
 def _catalog_path(jid: str) -> str:
@@ -196,9 +202,41 @@ def render(obj: dict) -> str:
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
+def readme_tables(built: dict[str, dict]) -> str:
+    """The README's coverage tables: every jurisdiction, court and corpus in the index."""
+
+    def table(header: list[str], rows: list[list[str]]) -> list[str]:
+        return ["| " + " | ".join(header) + " |", "|" + "---|" * len(header), *("| " + " | ".join(row) + " |" for row in rows), ""]
+
+    lines = table(["Jurisdiction", "Name", "Level"], [[f"`{j['id']}`", j["name"], j["level"]] for j in built["jurisdictions.json"]["jurisdictions"]])
+    lines += table(["Court", "Name", "Kind"], [[f"`{c['id']}`", c["name"], c["kind"]] for c in built["courts.json"]["courts"]])
+    lines += table(
+        ["Corpus", "Title", "Status", "Units"],
+        [[f"`{c['id']}`", c["title"], c["status"], str(c["units"])] for c in built["catalog.json"]["corpora"]],
+    )
+    return "\n".join(lines)
+
+
+def with_tables(readme: str, tables: str) -> str | None:
+    """``readme`` with the text between the two markers replaced, or None when a marker is missing."""
+    a, b = readme.find(TABLES_START), readme.find(TABLES_END)
+    if a < 0 or b < a:
+        return None
+    return readme[: a + len(TABLES_START)] + "\n\n" + tables + "\n" + readme[b:]
+
+
 def stale(built: dict[str, dict], index_dir: Path = INDEX_DIR) -> list[str]:
-    """Differences between ``index_dir`` and a fresh build: files missing, changed, or left over."""
+    """Differences between ``index_dir`` and a fresh build: files missing, changed, or left over.
+    The README beside it counts as one more file."""
     out = []
+    readme = index_dir.parent / README
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8")
+        fresh = with_tables(text, readme_tables(built))
+        if fresh is None:
+            out.append(f"{README}: the two coverage table markers are missing")
+        elif fresh != text:
+            out.append(f"{README}: coverage tables out of date")
     for name, obj in built.items():
         target = index_dir / name
         if not target.is_file():
@@ -213,6 +251,15 @@ def stale(built: dict[str, dict], index_dir: Path = INDEX_DIR) -> list[str]:
 
 
 def write(built: dict[str, dict], index_dir: Path = INDEX_DIR) -> None:
+    readme = index_dir.parent / README
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8")
+        fresh = with_tables(text, readme_tables(built))
+        if fresh is None:
+            print(f"WARNING: {README} has no coverage table markers; its tables were not written")
+        elif fresh != text:
+            readme.write_text(fresh, encoding="utf-8")
+            print(f"wrote the coverage tables in {README}")
     for name, obj in built.items():
         target = index_dir / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -246,7 +293,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"STALE {p}")
             print("Index is stale. Run: python3 tools/build_index.py")
             return 1
-        print(f"Index is up to date ({len(built)} files).")
+        tables = " and the README tables" if (args.index.parent / README).is_file() else ""
+        print(f"Index is up to date ({len(built)} files{tables}).")
         return 0
     write(built, args.index)
     return 0

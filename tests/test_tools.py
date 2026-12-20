@@ -13,13 +13,17 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from conftest import FakeResponse
 from helpers import build_tree, corpus, edit_yaml, read_yaml
 
+import build_index
+import check_unit
 import coverage_report
 import lookup
 import new_corpus
 import new_court
 import new_jurisdiction
+import probe
 import validate
 from lib import pull
 from lib.library import REPO_ROOT, read_document
@@ -573,3 +577,248 @@ def test_a_changed_page_stops_the_puller_and_leaves_the_library_alone(scaffold, 
     assert done.returncode == 1
     assert refusal in done.stderr, done.stderr
     assert (document.read_bytes(), (root / "library/xx/corpora/code/corpus.yaml").read_bytes()) == before
+
+
+# ----------------------------------------------------------------------------- the probe
+
+ROBOTS = "https://law.example.gov/robots.txt"
+
+
+def test_the_probe_reports_what_a_puller_will_get(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[ROBOTS] = "User-agent: *\nCrawl-delay: 3\nDisallow: /search\n"
+    web[URL] = PAGE
+    args = [URL, "--headings", "--links", "", "--find", "Section 1", "--between", '<div id="content">', "<footer>"]
+    assert probe.main(args) == 0
+    out = capsys.readouterr().out
+    assert "rules     robots.txt allows this client (lawlibrary-puller/0.2)" in out
+    assert "crawl delay: 3; content signals: none" in out and "AI readers turned away: none" in out
+    assert "verdict   OPEN\n" in out and "page      html, " in out and "title | Example Code" in out
+    assert "h3 | Section 2. Definitions" in out
+    assert "find      1 places match 'Section 1'" in out
+    assert "start marker occurs 1 time(s), end marker 1 time(s)" in out
+    assert "markup a puller must account for (HANDLED): <a> x1, <i> x1, <s> x1, <sup> x1, <table> x1" in out
+    assert "first | Example Code" in out and "last  | Copies are certified on request." in out
+    assert web.fetched == [ROBOTS, URL]
+    assert probe.main([URL]) == 0  # the second look is read from the cache
+    assert "verdict   OPEN (read from the cache; --fresh fetches it again)" in capsys.readouterr().out
+    assert web.fetched == [ROBOTS, URL]
+
+
+def test_the_probe_fetches_no_page_a_puller_may_not_fetch(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[ROBOTS] = "User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n"
+    web[URL] = PAGE
+    assert probe.main([URL]) == 1
+    out = capsys.readouterr().out
+    assert "content signals: ai-train=no, search=yes" in out and "AI readers turned away: GPTBot" in out
+    assert "verdict   REFUSED: robots.txt on law.example.gov reserves a use of its pages" in out
+    assert web.fetched == [ROBOTS]
+
+
+def test_the_probe_can_read_the_rules_alone_and_names_what_it_cannot_read(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL] = PAGE
+    web[URL + ".pdf"] = "%PDF-1.6 binary"
+    web[URL + "/moved"] = FakeResponse("<h1>Error</h1>", "https://law.example.gov/error.html")
+    assert probe.main(["--rules", URL]) == 0
+    assert "no page was fetched" in capsys.readouterr().out and URL not in web.fetched
+    assert probe.main([URL + ".pdf"]) == 0
+    assert "page      pdf, " in capsys.readouterr().out
+    assert probe.main([URL + "/moved", URL + "/missing"]) == 1
+    out = capsys.readouterr().out
+    assert "verdict   REFUSED: https://law.example.gov/code/moved redirects to https://law.example.gov/error.html" in out
+    assert "verdict   REFUSED: could not fetch https://law.example.gov/code/missing: HTTP Error 404" in out
+
+
+def test_the_probe_keeps_its_own_cache_only_while_it_runs(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(probe.tempfile, "gettempdir", lambda: str(tmp_path))
+    web[URL] = PAGE
+    assert probe.main([URL]) == 0
+    assert f"cache: {tmp_path / 'lawlibrary-probe-cache'}" in capsys.readouterr().out
+    assert "LAWLIBRARY_HTTP_CACHE" not in os.environ and len(list((tmp_path / "lawlibrary-probe-cache").iterdir())) == 1
+
+
+# ----------------------------------------------------------------------------- the README tables
+
+
+def test_the_readme_tables_are_written_from_the_index(tmp_path, capsys):
+    lib, index = build_tree(tmp_path), tmp_path / "index"
+    built = build_index.build(lib)
+    readme = tmp_path / "README.md"
+    readme.write_text(f"# Library\n\n{build_index.TABLES_START}\n\nold\n\n{build_index.TABLES_END}\n\nMore.\n", encoding="utf-8")
+    build_index.write(built, index)
+    assert "README.md: coverage tables out of date" not in build_index.stale(built, index)
+    text = readme.read_text(encoding="utf-8")
+    assert text.startswith("# Library\n\n" + build_index.TABLES_START + "\n\n| Jurisdiction | Name | Level |\n|---|---|---|\n| `int` | International | international |\n")
+    assert "| `xx/north/courts/appeals` | Appeals | appellate |\n" in text
+    assert "| `xx/north/corpora/court-rules` | North Court Rules | stub | 0 |\n" in text
+    assert text.endswith("| Local Rules | complete | 2 |\n\n" + build_index.TABLES_END + "\n\nMore.\n")
+    build_index.write(built, index)  # a second run changes nothing
+    assert readme.read_text(encoding="utf-8") == text
+
+    readme.write_text(text.replace("| stub | 0 |", "| complete | 12 |"), encoding="utf-8")
+    assert build_index.stale(built, index) == ["README.md: coverage tables out of date"]
+    readme.write_text("# Library\n", encoding="utf-8")
+    assert build_index.stale(built, index) == ["README.md: the two coverage table markers are missing"]
+    readme.unlink()  # an index kept without a README beside it has nothing to check
+    assert build_index.stale(built, index) == []
+
+
+# ----------------------------------------------------------------------------- the unit check
+
+
+def git(root, *args):
+    done = subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *args],
+        capture_output=True, text=True,
+    )
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+FINISHED = {
+    "Output: TODO name the files and the heading scheme (see\n.claude/skills/add-corpus/references/heading-patterns.md).": "Output: code.md, one unit per section.",
+    "Coverage: TODO say what is included and what is deliberately left out, in the same words as\ncoverage_notes in corpus.yaml.": "Coverage: the whole code as the page shows it.",
+    "        # TODO: map the source's headings": "        # The source's headings map",
+    (
+        '    if "TODO" in (PUBLISHER, START_MARKER, END_MARKER, FIRST_WORDS, LAST_WORDS, CURRENCY_NOTE):\n'
+        '        raise LayoutError("this puller is still a scaffold: replace every TODO first")\n'
+    ): "",
+}
+
+
+@pytest.fixture
+def unit(scaffold):
+    """A repository whose last commit holds a stub corpus, and a working tree in which that
+    corpus has been pulled: one unit of growth, not yet committed."""
+    root, serve, run_puller, fill = scaffold
+    (root / ".gitignore").write_text("cache/\n__pycache__/\n", encoding="utf-8")
+    shutil.copy(REPO_ROOT / "tools" / "build_index.py", root / "tools" / "build_index.py")
+    build_index.write(build_index.build(root / "library"), root / "index")
+    git(root, "init", "-q", "-b", "main")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "base")
+    fill()
+    # What is left of the scaffold goes too: a finished unit says TODO nowhere.
+    puller = root / "pullers/xx/code.py"
+    text = puller.read_text(encoding="utf-8")
+    for old, new in FINISHED.items():
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    puller.write_text(text, encoding="utf-8")
+    assert run_puller().returncode == 0
+    edit_yaml(root / "library/xx/corpora/code/corpus.yaml", coverage_notes="The whole code as the page shows it.")
+    build_index.write(build_index.build(root / "library"), root / "index")
+    return root
+
+
+def verdict(root, **kwargs):
+    lines, result = check_unit.check("HEAD", root, run_suite=False, timeout=120, **kwargs)
+    return result, "\n".join(lines)
+
+
+def test_a_pulled_corpus_is_one_unit_and_its_puller_writes_it_again(unit):
+    result, out = verdict(unit)
+    assert result == "OK", out
+    assert "unit      text of corpus xx/corpora/code" in out
+    assert "PASS scope" in out and "PASS one unit" in out and "PASS no TODO" in out
+    assert "PASS from source pullers/xx/code.py writes the same 2 files again, from the cache at " in out
+    assert "PASS cut short   10% refused, 35% refused, 60% refused, 85% refused" in out
+    assert check_unit.changed_paths("HEAD", unit) == {
+        "index/catalog.json": "M",
+        "index/catalog/xx.json": "M",
+        "library/xx/corpora/code/code.md": "A",
+        "library/xx/corpora/code/corpus.yaml": "M",
+        "pullers/xx/code.py": "M",
+    }
+
+
+def test_text_edited_by_hand_is_not_what_the_puller_writes(unit):
+    document = unit / "library/xx/corpora/code/code.md"
+    document.write_text(document.read_text(encoding="utf-8").replace("a court of record", "a court of law"), encoding="utf-8")
+    result, out = verdict(unit)
+    assert result == "NOT OK"
+    assert "FAIL from source" in out and "code.md differs from what the puller writes" in out
+    assert '-1. "Court" means a court of law.' in out and '+1. "Court" means a court of record.' in out
+
+
+def test_text_with_no_puller_behind_it_is_refused(unit):
+    typed = unit / "library/xx/north/corpora/court-rules/rules.md"
+    typed.write_text("---\nid: xx/north/corpora/court-rules/rules\n---\n\n### Rule 1\n\nTyped from memory.\n", encoding="utf-8")
+    result, out = verdict(unit)
+    assert result == "NOT OK"
+    assert "library/xx/north/corpora/court-rules: documents changed but the corpus names no puller that exists" in out
+    assert "this change holds 2 units" in out
+
+
+def test_a_puller_that_writes_part_of_a_page_is_caught(unit):
+    """Without an end marker, a check of the last words and a real least count, a page that
+    arrives cut short is written as if it were whole."""
+    puller = unit / "pullers/xx/code.py"
+    text = puller.read_text(encoding="utf-8")
+    for old, new in {
+        "fragment = between(source.text, START_MARKER, END_MARKER)": "fragment = source.text[source.text.index(START_MARKER):].split(END_MARKER)[0]",
+        "expect_edges(lines, first=FIRST_WORDS, last=LAST_WORDS)": "expect_edges(lines, first=FIRST_WORDS)",
+        "MIN_UNITS = 3": "MIN_UNITS = 1",
+    }.items():
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    puller.write_text(text, encoding="utf-8")
+    result, out = verdict(unit)
+    assert result == "NOT OK"
+    assert "PASS from source" in out  # the whole page still gives the same text
+    assert "FAIL cut short" in out and "wrote a different text instead of refusing" in out
+
+
+def test_the_puller_checks_need_the_cache_or_say_what_was_not_proven(unit, monkeypatch):
+    result, out = verdict(unit, pull=False)
+    assert result == "NOT PROVEN" and "SKIP from source  --no-pull" in out
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(unit / "nowhere"))
+    result, out = verdict(unit)
+    assert result == "NOT OK" and "did not run again" in out  # no cache and, in a test, no network
+
+
+def test_a_unit_keeps_to_its_own_files(unit):
+    (unit / "tools" / "lib" / "pull.py").write_text((unit / "tools/lib/pull.py").read_text(encoding="utf-8") + "\n# easier\n", encoding="utf-8")
+    (unit / "docs").mkdir()
+    (unit / "docs" / "notes.md").write_text("Notes.\n", encoding="utf-8")
+    (unit / "plugins/lawlibrary/.claude-plugin").mkdir(parents=True)
+    (unit / "plugins/lawlibrary/.claude-plugin/plugin.json").write_text("{}\n", encoding="utf-8")
+    edit_yaml(unit / "library/xx/jurisdiction.yaml", description="TODO")
+    result, out = verdict(unit, pull=False)
+    assert result == "NOT OK"
+    assert "tools/lib/pull.py: a unit does not change this file" in out
+    assert "docs/notes.md: a unit does not change this file" in out
+    assert "plugins/lawlibrary/.claude-plugin/plugin.json: the version is bumped by whoever lands the unit" in out
+    assert "library/xx/jurisdiction.yaml: still says TODO" in out
+
+
+def test_one_change_holds_one_unit(unit):
+    assert new_jurisdiction.main(["xx/east", "--name", "East", "--level", "state", "--library", str(unit / "library")]) == 0
+    result, out = verdict(unit, pull=False)
+    assert "unit      new jurisdiction xx/east" in out and "unit      text of corpus xx/corpora/code" in out
+    assert "FAIL one unit" in out and "this change holds 2 units. Land them one at a time" in out
+
+
+def test_the_readme_changes_only_between_its_markers(unit):
+    readme = unit / "README.md"
+    readme.write_text(f"# Library\n\n{build_index.TABLES_START}\n\n{build_index.TABLES_END}\n", encoding="utf-8")
+    git(unit, "add", "README.md")
+    git(unit, "commit", "-q", "-m", "readme")
+    build_index.write(build_index.build(unit / "library"), unit / "index")
+    assert "README.md" in check_unit.changed_paths("HEAD", unit)
+    assert check_unit.scope_problems({"README.md": "M"}, "HEAD", unit) == []
+    readme.write_text(readme.read_text(encoding="utf-8").replace("# Library", "# My library"), encoding="utf-8")
+    assert check_unit.scope_problems({"README.md": "M"}, "HEAD", unit) == [
+        "README.md: changed outside the coverage tables that tools/build_index.py writes"
+    ]
+
+
+def test_nothing_to_check_is_not_a_pass(unit):
+    git(unit, "add", "-A")
+    git(unit, "commit", "-q", "-m", "unit")
+    result, out = verdict(unit)
+    assert result == "NOT OK" and "nothing differs from HEAD" in out
+    lines, result = check_unit.check("HEAD~1", unit, run_suite=False, timeout=120)
+    assert result == "OK", lines

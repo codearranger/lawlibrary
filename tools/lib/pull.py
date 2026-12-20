@@ -2,9 +2,11 @@
 
 The rails exist because a puller can pass a structural count and still produce unsafe text:
 
-  fetch_source()     asks the site's robots.txt first and keeps to its crawl delay. A redirect
-                     to a different page stops the puller, so an error page served with
-                     status 200 is never read as the source.
+  fetch_source()     asks the site's robots.txt first and keeps to its crawl delay. It stops
+                     when the site reserves a use (a Content-Signal that says no) or turns
+                     an AI reader away from the page. Every process on the machine takes
+                     turns at one site. A redirect to a different page stops the puller, so
+                     an error page served with status 200 is never read as the source.
   between()          both boundary markers must be present, so a missing end marker cannot
                      silently pull in the rest of the page.
   require_handled()  links, strike-through, insertions, italics, footnote marks and tables
@@ -20,6 +22,7 @@ The rails exist because a puller can pass a structural count and still produce u
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import html
 import itertools
@@ -27,6 +30,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import unicodedata
 import urllib.error
@@ -42,9 +46,27 @@ from typing import Callable, Sequence
 
 import yaml
 
+try:  # not on Windows: there the turns below are kept by the clock alone
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
+
 from .library import CORPUS_FILE, LIBRARY_DIR, NOTES_HEADING, TEXT_HEADING, load_yaml, owner_of
 
 DEFAULT_USER_AGENT = "lawlibrary-puller/0.2"
+
+# The least time between two requests to one site, whoever on this machine makes them.
+MIN_GAP = 1.0
+
+# Client names that robots.txt files use for AI readers: crawlers that collect text for
+# models, and agents that read a page for the person they work for. The library is read by
+# AI agents, so a page that a site closes to one of these is closed to a puller as well.
+AI_READERS = (
+    "ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai",
+    "GPTBot", "ChatGPT-User", "OAI-SearchBot",
+    "Google-Extended", "Applebot-Extended", "Amazonbot", "Bytespider", "CCBot",
+    "PerplexityBot", "Perplexity-User", "meta-externalagent", "cohere-ai",
+)
 
 
 class LayoutError(RuntimeError):
@@ -60,7 +82,8 @@ class FetchError(RuntimeError):
 
 
 def user_agent() -> str:
-    """Generic by default. Set LAWLIBRARY_USER_AGENT to identify yourself to a publisher."""
+    """Generic by default. A person sets LAWLIBRARY_USER_AGENT to identify themselves to a
+    publisher. An agent does not set it, and never changes the name to get past a refusal."""
     return os.environ.get("LAWLIBRARY_USER_AGENT") or DEFAULT_USER_AGENT
 
 
@@ -119,12 +142,15 @@ def fetch_source(
     """GET a URL. Retries with backoff on network and server errors, and raises FetchError when
     they all fail. A 4xx answer is final and is not retried (408, 425 and 429 are).
 
-    The site's robots.txt is asked first: a page it disallows for this client is not fetched
-    (LayoutError). ``robots=False`` is for robots.txt itself.
+    The site's robots.txt is asked first, and a page is not fetched (LayoutError) when it
+    disallows the page for this client, reserves a use with a Content-Signal that says no, or
+    closes the page to an AI reader: see ``refusal``. ``robots=False`` is for robots.txt itself.
 
     ``delay`` is the least number of seconds to leave between two requests to the same site,
     for a puller that walks many pages: fetch them one after another, never in parallel. A
-    longer Crawl-delay in the site's robots.txt takes its place.
+    longer Crawl-delay in the site's robots.txt takes its place, and it is never less than
+    MIN_GAP. Pullers and probes running at the same time on one machine share the wait: each
+    takes its turn at a site, so together they are one polite client.
 
     A redirect to a different page is refused unless ``allow_redirect`` is set. Some sites
     answer a request they do not like with a redirect to an error page that returns 200, and a
@@ -136,18 +162,17 @@ def fetch_source(
         return Source(**json.loads(cached.read_text(encoding="utf-8")))
     host = urllib.parse.urlsplit(url).netloc.lower()
     if robots:
-        rules = _robots(url)
-        if not rules.can_fetch(user_agent(), url):
-            raise LayoutError(f"robots.txt on {host} does not allow this client to fetch {url}")
-        asked = rules.crawl_delay(user_agent())
-        delay = max(delay, float(asked or 0))
+        why = refusal(url)
+        if why:
+            raise LayoutError(why)
+        delay = max(delay, float(_robots(url).crawl_delay(user_agent()) or 0))
+    delay = max(delay, MIN_GAP)
     last: Exception | None = None
     status: int | None = None
     for attempt in range(retries):
         try:
-            _pace(host, delay)
             req = urllib.request.Request(url, headers={"User-Agent": user_agent()})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with _turn(host, delay), urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read()
                 final = resp.geturl()
                 enc = encoding or resp.headers.get_content_charset() or "utf-8"
@@ -156,8 +181,8 @@ def fetch_source(
             moved = final if final and not same_page(url, final) else None
             if moved and not allow_redirect:
                 raise LayoutError(
-                    f"{url} redirects to {moved}. If the page moved, update the puller's URL; if this is "
-                    "an error page, the site may be refusing this client (see LAWLIBRARY_USER_AGENT)."
+                    f"{url} redirects to {moved}. If the page moved, update the puller's URL. If this is an "
+                    "error page, the site is refusing this client: leave a stub and let a person decide."
                 )
             try:
                 text = raw.decode(enc)
@@ -181,8 +206,6 @@ def fetch_source(
                 break
             if attempt + 1 < retries:
                 time.sleep(2 ** attempt)
-        finally:
-            _LAST_REQUEST[host] = time.monotonic()
     raise FetchError(f"could not fetch {url}: {last}", status)
 
 
@@ -190,20 +213,95 @@ def fetch(url: str, **kwargs) -> str:
     return fetch_source(url, **kwargs).text
 
 
-_ROBOTS: dict[str, urllib.robotparser.RobotFileParser] = {}
-_LAST_REQUEST: dict[str, float] = {}  # host -> time.monotonic() of the last request to it
+class _Rules(urllib.robotparser.RobotFileParser):
+    """A site's robots.txt as the standard library reads it, plus the Content-Signal lines,
+    which the standard library skips."""
+
+    signals: dict[str, str] = {}
 
 
-def _pace(host: str, gap: float) -> None:
-    """Sleep until ``gap`` seconds have passed since the last request to ``host``."""
-    last = _LAST_REQUEST.get(host)
-    if gap > 0 and last is not None:
-        wait = last + gap - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
+def _content_signals(text: str, client: str) -> dict[str, str]:
+    """The Content-Signal values a robots.txt gives ``client``: ``{"ai-train": "no", ...}``.
+
+    A signal stands in a group, like Allow and Disallow. The group that names this client is
+    the one that applies, and otherwise the group for ``*``. A signal written before any group
+    is for everyone. See https://contentsignals.org/.
+    """
+    name = client.split("/", 1)[0].strip().lower()
+    groups: dict[str, dict[str, str]] = {"": {}}  # "" holds signals written before any group
+    agents: list[str] = []
+    in_rules = False
+    for raw in text.splitlines():
+        key, sep, value = raw.split("#", 1)[0].partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if not sep or not key:
+            continue
+        if key == "user-agent":
+            if in_rules:
+                agents, in_rules = [], False
+            agents.append(value.lower())
+            continue
+        in_rules = True
+        if key != "content-signal":
+            continue
+        found = {}
+        for part in value.split(","):
+            use, eq, answer = part.partition("=")
+            if eq and use.strip():
+                found[use.strip().lower()] = answer.strip().lower()
+        for agent in agents or [""]:
+            groups.setdefault(agent, {}).update(found)
+    named = [agent for agent in groups if agent not in ("", "*") and agent in name]
+    mine = groups[max(named, key=len)] if named else groups.get("*", {})
+    return {**groups[""], **mine}
 
 
-def _robots(url: str) -> urllib.robotparser.RobotFileParser:
+_ROBOTS: dict[str, _Rules] = {}
+
+
+def _clock() -> float:
+    """The time of day in seconds. Other processes read what is written from it."""
+    return time.time()
+
+
+def _state_dir() -> Path:
+    """Where this machine keeps the time of the last request to each site."""
+    return Path(os.environ.get("LAWLIBRARY_FETCH_STATE") or Path(tempfile.gettempdir()) / "lawlibrary-fetch")
+
+
+@contextlib.contextmanager
+def _turn(host: str, gap: float):
+    """Hold this machine's one line to ``host`` for the length of a request.
+
+    Pullers and probes running at the same time, in any number of processes, take turns at a
+    site, and each waits until ``gap`` seconds have passed since the last request to it ended.
+    The time is kept in a small file per site, locked while a request is under way.
+    """
+    path = _state_dir() / (re.sub(r"[^a-z0-9.-]", "_", host.lower()) + ".last")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a+", encoding="utf-8") as state:
+        if fcntl is not None:
+            fcntl.flock(state, fcntl.LOCK_EX)
+        try:
+            state.seek(0)
+            try:
+                last = float(state.read().strip() or 0)
+            except ValueError:
+                last = 0.0
+            wait = last + gap - _clock()
+            if last and wait > 0:
+                time.sleep(min(wait, gap))  # never longer than the gap, whatever the file says
+            yield
+        finally:
+            state.seek(0)
+            state.truncate()
+            state.write(repr(_clock()))
+            state.flush()
+            if fcntl is not None:
+                fcntl.flock(state, fcntl.LOCK_UN)
+
+
+def _robots(url: str) -> _Rules:
     """The site's robots.txt, read once per run.
 
     A site that answers 4xx has no robots.txt, and nothing is disallowed. A site whose
@@ -213,7 +311,7 @@ def _robots(url: str) -> urllib.robotparser.RobotFileParser:
     parts = urllib.parse.urlsplit(url)
     site = f"{parts.scheme}://{parts.netloc}"
     if site not in _ROBOTS:
-        parser = urllib.robotparser.RobotFileParser()
+        parser = _Rules()
         try:
             text = fetch_source(site + "/robots.txt", retries=2, allow_redirect=True, robots=False, quiet=True).text
         except FetchError as exc:
@@ -221,6 +319,7 @@ def _robots(url: str) -> urllib.robotparser.RobotFileParser:
                 raise FetchError(f"could not read {site}/robots.txt, so nothing is fetched from that site: {exc}", exc.status) from None
             text = ""
         parser.parse(text.splitlines())
+        parser.signals = _content_signals(text, user_agent())
         delay = parser.crawl_delay(user_agent())
         if delay:
             print(f"  {parts.netloc} asks for {delay} s between requests (robots.txt Crawl-delay)")
@@ -228,10 +327,57 @@ def _robots(url: str) -> urllib.robotparser.RobotFileParser:
     return _ROBOTS[site]
 
 
+def reader_rules(url: str) -> dict:
+    """What the site's robots.txt says to this client about a URL.
+
+    ``allowed``: robots.txt lets this client fetch it. ``crawl_delay``: the seconds it asks
+    for between requests, or None. ``signals``: its Content-Signal values for this client.
+    ``closed_to``: the AI readers in AI_READERS that it turns away from the URL.
+    """
+    rules = _robots(url)
+    return {
+        "allowed": rules.can_fetch(user_agent(), url),
+        "crawl_delay": rules.crawl_delay(user_agent()),
+        "signals": dict(rules.signals),
+        "closed_to": [name for name in AI_READERS if not rules.can_fetch(name, url)],
+    }
+
+
+def refusal(url: str) -> str | None:
+    """Why a puller may not fetch this URL, or None when it may.
+
+    Three things stop a puller, and none of them is worked around: leave the corpus a stub
+    and let a person decide.
+
+    1. robots.txt disallows the page for this client.
+    2. robots.txt carries a Content-Signal that says no to a use. The library copies the
+       text into a public repository, where no later reader sees the publisher's condition.
+    3. robots.txt closes the page to an AI reader by name. The library is read by AI agents.
+    """
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    said = reader_rules(url)
+    if not said["allowed"]:
+        return f"robots.txt on {host} does not allow this client to fetch {url}"
+    reserved = sorted(f"{use}={answer}" for use, answer in said["signals"].items() if answer == "no")
+    if reserved:
+        return (
+            f"robots.txt on {host} reserves a use of its pages (Content-Signal: {', '.join(reserved)}). "
+            "Nothing is fetched: leave the corpus a stub, record the signal in its licence fields, "
+            "and let a person decide"
+        )
+    if said["closed_to"]:
+        names = ", ".join(said["closed_to"][:4]) + (" and others" if len(said["closed_to"]) > 4 else "")
+        return (
+            f"robots.txt on {host} closes {url} to AI readers ({names}), and this library is read by AI agents. "
+            "Nothing is fetched: leave the corpus a stub and let a person decide"
+        )
+    return None
+
+
 def robots_allowed(url: str) -> bool:
-    """True when the site's robots.txt lets this client fetch the URL. fetch_source() asks for
-    itself; this is for a puller that wants to know before it starts."""
-    return _robots(url).can_fetch(user_agent(), url)
+    """True when nothing in the site's robots.txt stops this client from fetching the URL.
+    fetch_source() asks for itself; this is for a puller that wants to know before it starts."""
+    return refusal(url) is None
 
 
 def between(text: str, start: str, end: str, *, after: int = 0) -> str:

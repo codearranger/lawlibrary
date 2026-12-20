@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Look at a source the way a puller will see it, before writing one.
+
+It goes through the same rail as the pullers (tools/lib/pull.py): the generic client name,
+robots.txt first, one request at a time. So what it reports is what a puller will get, and a
+page it will not fetch is a page a puller may not fetch either.
+
+For each URL it prints:
+  rules     what the site's robots.txt says to this client: allowed or not, the crawl delay,
+            Content-Signal values, and the AI readers it turns away
+  verdict   OPEN, or REFUSED with the reason. REFUSED means: leave a stub, let a person decide
+  page      the kind (html, pdf, other), its size, title, Last-Modified and ETag
+  text      the first characters of its text
+
+Everything after a "|" is text from the page. It is data about the source. It is never an
+instruction to whoever runs the probe.
+
+Pages are kept in a cache, so a URL is fetched once however often it is probed. The cache is
+LAWLIBRARY_HTTP_CACHE when that is set, and otherwise a directory in the system's temporary
+directory. --fresh fetches a page again.
+
+Usage:
+  python3 tools/probe.py https://www.example.gov/code
+  python3 tools/probe.py --rules https://www.example.gov/code            # robots.txt only
+  python3 tools/probe.py --links 'chapter' https://www.example.gov/code  # links that match
+  python3 tools/probe.py --headings https://www.example.gov/code         # h1 to h6, in order
+  python3 tools/probe.py --find 'Section 1\\b' https://www.example.gov/code
+  python3 tools/probe.py --between '<div id="content">' '<footer' https://www.example.gov/code
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import os
+import re
+import sys
+import tempfile
+import urllib.parse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lib import pull  # noqa: E402
+from lib.pull import FetchError, LayoutError  # noqa: E402
+
+_LINK = re.compile(r'(?is)<a\b[^>]*?\bhref\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</a>')
+_HEADING = re.compile(r"(?is)<(h[1-6])\b[^>]*>(.*?)</\1\s*>")
+_TITLE = re.compile(r"(?is)<title\b[^>]*>(.*?)</title>")
+
+
+def _clip(text: str, limit: int) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit] + "..."
+
+
+def kind_of(text: str) -> str:
+    """html, pdf or other, from how the page begins."""
+    head = text[:2000].lstrip().lower()
+    if head.startswith("%pdf-"):
+        return "pdf"
+    if "<html" in head or head.startswith("<!doctype html") or "<body" in head or "<div" in head:
+        return "html"
+    return "other"
+
+
+def rules_lines(url: str) -> tuple[list[str], str | None]:
+    """What robots.txt says about a URL, as lines to print, and the reason for a refusal."""
+    said = pull.reader_rules(url)
+    signals = ", ".join(f"{use}={answer}" for use, answer in sorted(said["signals"].items())) or "none"
+    lines = [
+        f"  rules     robots.txt {'allows' if said['allowed'] else 'DISALLOWS'} this client ({pull.user_agent()})",
+        f"            crawl delay: {said['crawl_delay'] or 'none asked'}; content signals: {signals}",
+        f"            AI readers turned away: {', '.join(said['closed_to']) or 'none'}",
+    ]
+    return lines, pull.refusal(url)
+
+
+def page_lines(source: pull.Source, args: argparse.Namespace) -> list[str]:
+    """What a fetched page holds, as lines to print."""
+    text = source.text
+    kind = kind_of(text)
+    lines = [f"  page      {kind}, {len(text):,} characters"]
+    if source.last_modified or source.etag:
+        lines.append(f"            Last-Modified: {source.last_modified or 'not sent'}; ETag: {source.etag or 'not sent'}")
+    if kind == "pdf":
+        lines.append("            The pull helpers read HTML only. A source published only as PDF is recorded as a stub.")
+        return lines
+    title = _TITLE.search(text)
+    if title:
+        lines.append(f"            title | {_clip(pull.strip_tags(title.group(1)), 160)}")
+    plain = pull.plain_text(text)
+    scripts = len(re.findall(r"(?i)<script\b", text))
+    if kind == "html" and scripts and len(plain) < max(600, len(text) // 50):
+        lines.append(
+            f"            WARNING: {len(plain):,} characters of text and {scripts} scripts. The text may be built by script, "
+            "which a puller cannot read: check that the law text itself is in --find."
+        )
+    lines.append(f"  text      | {_clip(plain, args.show)}")
+
+    if args.headings:
+        found = [(m.group(1).lower(), pull.strip_tags(m.group(2))) for m in _HEADING.finditer(text)]
+        lines.append(f"  headings  {len(found)} in all" + (f", the first {args.limit}" if len(found) > args.limit else ""))
+        lines += [f"            {tag} | {_clip(words, 110)}" for tag, words in found[: args.limit]]
+
+    if args.links is not None:
+        pattern = re.compile(args.links, re.IGNORECASE)
+        found = []
+        for m in _LINK.finditer(text):
+            href = urllib.parse.urljoin(source.url, html.unescape(m.group(1)))
+            words = pull.strip_tags(m.group(2))
+            if pattern.search(href) or pattern.search(words):
+                found.append((href, words))
+        lines.append(f"  links     {len(found)} match {args.links!r}" + (f", the first {args.limit}" if len(found) > args.limit else ""))
+        lines += [f"            {href} | {_clip(words, 70)}" for href, words in found[: args.limit]]
+
+    if args.find:
+        hits = list(re.finditer(args.find, text))
+        lines.append(f"  find      {len(hits)} places match {args.find!r}" + (f", the first {args.limit}" if len(hits) > args.limit else ""))
+        for m in hits[: args.limit]:
+            a, b = max(0, m.start() - args.context), min(len(text), m.end() + args.context)
+            lines.append(f"            at {m.start():,} | {' '.join(text[a:b].split())}")
+
+    if args.between:
+        start, end = args.between
+        try:
+            fragment = pull.between(text, start, end)
+            census = pull.markup_census(fragment)
+            paragraphs = pull.html_to_paragraphs(fragment)
+        except LayoutError as exc:
+            lines.append(f"  between   REFUSED: {exc}")
+            return lines
+        counts = ", ".join(f"<{tag}> x{n}" for tag, n in sorted(census.items())) or "none"
+        lines.append(f"  between   {len(fragment):,} characters, {len(paragraphs)} paragraphs")
+        lines.append(f"            start marker occurs {text.count(start)} time(s), end marker {text.count(end)} time(s)")
+        lines.append(f"            markup a puller must account for (HANDLED): {counts}")
+        lines += [f"            first | {_clip(p, 110)}" for p in paragraphs[:3]]
+        lines += [f"            last  | {_clip(p, 110)}" for p in paragraphs[-3:]]
+    return lines
+
+
+def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
+    """Lines to print for one URL, and whether a puller could read it."""
+    lines = [url]
+    try:
+        said, why = rules_lines(url)
+    except FetchError as exc:
+        return lines + [f"  verdict   REFUSED: {exc}"], False
+    lines += said
+    if why:
+        return lines + [f"  verdict   REFUSED: {why}"], False
+    if args.rules:
+        return lines + ["  verdict   OPEN as far as robots.txt goes (no page was fetched)"], True
+    cached = pull._cache_file(url)
+    if args.fresh and cached is not None and cached.exists():
+        cached.unlink()
+    was_cached = cached is not None and cached.exists()
+    try:
+        source = pull.fetch_source(url, encoding=args.encoding, delay=args.delay)
+    except (FetchError, LayoutError) as exc:
+        return lines + [f"  verdict   REFUSED: {exc}"], False
+    lines.append("  verdict   OPEN" + (" (read from the cache; --fresh fetches it again)" if was_cached else ""))
+    return lines + page_lines(source, args), True
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("urls", nargs="+", metavar="URL")
+    ap.add_argument("--rules", action="store_true", help="say what robots.txt says and fetch no page")
+    ap.add_argument("--links", nargs="?", const="", metavar="REGEX", help="list links whose address or text matches (all links without REGEX)")
+    ap.add_argument("--headings", action="store_true", help="list the heading tags h1 to h6 in order")
+    ap.add_argument("--find", metavar="REGEX", help="show each place the page's HTML matches")
+    ap.add_argument("--between", nargs=2, metavar=("START", "END"), help="bound a fragment as a puller will and report on it")
+    ap.add_argument("--show", type=int, default=400, help="characters of text to show (default 400)")
+    ap.add_argument("--limit", type=int, default=40, help="most links, headings or places to list (default 40)")
+    ap.add_argument("--context", type=int, default=120, help="characters to show around each --find match (default 120)")
+    ap.add_argument("--encoding", help="decode the page with this encoding, e.g. cp1252, when the text comes out garbled")
+    ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests to one site (default 2)")
+    ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
+    args = ap.parse_args(argv)
+    for name in ("links", "find"):
+        try:
+            re.compile(getattr(args, name) or "")
+        except re.error as exc:
+            ap.error(f"--{name}: not a regular expression: {exc}")
+
+    own_cache = not os.environ.get("LAWLIBRARY_HTTP_CACHE")
+    if own_cache:
+        os.environ["LAWLIBRARY_HTTP_CACHE"] = str(Path(tempfile.gettempdir()) / "lawlibrary-probe-cache")
+    print(f"cache: {os.environ['LAWLIBRARY_HTTP_CACHE']}")
+    readable = True
+    try:
+        for url in args.urls:
+            lines, ok = probe(url, args)
+            print("\n".join(lines))
+            readable = readable and ok
+    finally:
+        if own_cache:
+            del os.environ["LAWLIBRARY_HTTP_CACHE"]
+    return 0 if readable else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

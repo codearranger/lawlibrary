@@ -32,6 +32,8 @@ format contract: what is here, how it is named, and how to read it safely.
 
 The seed is one complete chain, from international law down to a county and its courts.
 
+<!-- coverage tables: written by tools/build_index.py -->
+
 | Jurisdiction | Name | Level |
 |---|---|---|
 | `int` | International | international |
@@ -66,9 +68,11 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/wa/king-county/courts/district-court/corpora/local-rules` | King County District Court Local Rules | stub | 0 |
 | `us/wa/king-county/courts/superior-court/corpora/local-rules` | King County Superior Court Local Rules | partial | 170 |
 
+<!-- end of coverage tables -->
+
 A unit is one citable piece: a section, an article, a rule. A `stub` holds no text yet and
-points to where the official text is published. The three tables are checked against `index/`
-by the tests, so they cannot drift.
+points to where the official text is published. The three tables are written by
+`tools/build_index.py` from `index/`, so they cannot drift.
 
 Each jurisdiction record also names its official sources, where its case law is published, and
 the jurisdictions planned beneath it. The library holds no case law.

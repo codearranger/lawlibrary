@@ -385,13 +385,27 @@ Each puller also checks a structural count of its own (the least number of units
 
 **Fetching as a guest.**
 
-- The default User-Agent is generic (`lawlibrary-puller/0.2`). Set `LAWLIBRARY_USER_AGENT` to
-  identify yourself to a publisher.
-- `fetch_source()` asks the site's robots.txt first. A page it disallows is not fetched. A
-  robots.txt that answers with a 4xx status allows everything; any other failure to read it
-  means nothing is fetched from that site.
-- Requests to one site go one after another, never in parallel, and keep to the longer of the
-  puller's own delay and the site's Crawl-delay.
+- The default User-Agent is generic (`lawlibrary-puller/0.2`). Only a person sets
+  `LAWLIBRARY_USER_AGENT`, to identify themselves to a publisher. An agent never sets it, and
+  never changes the client name to get past a refusal.
+- `fetch_source()` asks the site's robots.txt first. A robots.txt that answers with a 4xx status
+  allows everything; any other failure to read it means nothing is fetched from that site.
+- Three things in robots.txt stop a fetch:
+
+  | robots.txt says | Why it stops a puller |
+  |---|---|
+  | The page is disallowed for this client | The site asked not to be fetched |
+  | A `Content-Signal` says no to a use (`ai-train=no`, `ai-input=no`, `search=no`) | The library copies the text into a public repository, where no later reader sees the publisher's condition |
+  | The page is closed to an AI reader by name (the list is `AI_READERS` in `tools/lib/pull.py`) | The library is read by AI agents, so a door closed to one of them is closed to its puller |
+
+  None of the three is worked around. The corpus stays a stub, its licence fields record what
+  the site said, and a person decides. `python3 tools/probe.py <url>` shows what a site says
+  before any page is fetched.
+- Requests to one site go one after another, never in parallel, at least one second apart, and
+  keep to the longer of the puller's own delay and the site's Crawl-delay. The wait is shared
+  by every process on the machine, so pullers and probes that run at the same time are one
+  polite client. `LAWLIBRARY_FETCH_STATE` names the directory where the times are kept; the
+  default is in the system's temporary directory.
 - A redirect to a different page stops the puller. Some sites answer a request they do not like
   with a redirect to an error page, and a page that moved means the recorded source URL is out
   of date.

@@ -65,14 +65,15 @@ class FakeWeb(dict):
 
 
 @pytest.fixture
-def web(monkeypatch):
+def web(monkeypatch, tmp_path_factory):
     """Stand in for the network and the clock. No test reaches a real site."""
     fake = FakeWeb()
     monkeypatch.delenv("LAWLIBRARY_HTTP_CACHE", raising=False)
     monkeypatch.delenv("LAWLIBRARY_USER_AGENT", raising=False)
+    # The time of the last request to each site is kept on disk, so each test gets its own.
+    monkeypatch.setenv("LAWLIBRARY_FETCH_STATE", str(tmp_path_factory.mktemp("fetch-state")))
     monkeypatch.setattr(pull.urllib.request, "urlopen", fake.urlopen)
     monkeypatch.setattr(pull.time, "sleep", fake.sleep)
-    monkeypatch.setattr(pull.time, "monotonic", lambda: fake.now)
+    monkeypatch.setattr(pull, "_clock", lambda: fake.now)
     monkeypatch.setattr(pull, "_ROBOTS", {})
-    monkeypatch.setattr(pull, "_LAST_REQUEST", {})
     return fake

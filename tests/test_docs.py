@@ -240,10 +240,11 @@ def _index(name: str, key: str) -> list[dict]:
 
 
 def test_the_readme_tables_say_what_the_index_says():
-    """README.md lists every jurisdiction, court and corpus. Update its tables when the index changes.
+    """README.md lists every jurisdiction, court and corpus. tools/build_index.py writes the
+    three tables between two markers, and its --check fails when they are out of date.
 
     When the lists outgrow a README, replace them with a summary per jurisdiction and change
-    this test with them."""
+    this test and the tool with them."""
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert table(readme, ["Jurisdiction", "Name", "Level"]) == [
         [f"`{j['id']}`", j["name"], j["level"]] for j in _index("jurisdictions.json", "jurisdictions")
