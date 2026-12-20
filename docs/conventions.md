@@ -488,9 +488,11 @@ another day. With the variable unset every page is fetched each time.
 **Formats.** The helpers read HTML and PDF.
 
 A PDF is fetched like a page: `fetch_source()` keeps the file in `Source.data`, and its text
-is read only with `pdf_text()`. The reader gives lines, each with where it starts, the gap
-above it, its type size and whether it is bold or italic. The puller groups them into
-paragraphs with `pdf_paragraphs()` and joins each with `pdf_join()`, passes the file's bytes
+is read only with `pdf_text()`. The reader gives lines, each with where it starts and ends,
+the gap above it, its type size, whether it is bold or italic, and how wide its first word
+is. The puller groups them into paragraphs with `pdf_paragraphs()`: a line set in from the
+margin, a larger gap, a change of size, or room left at the end of the line above
+(`pdf_room_left()`) can each begin one. It joins each with `pdf_join()`, passes the file's bytes
 as `fragments` and the second reading as `verify_text`, and says with `expect_edges()` how
 the text begins and ends. `python3 tools/probe.py --lines <url>` shows the lines and the
 marks before a puller is written.

@@ -100,6 +100,7 @@ class Line:
     underlined: int = 0  # glyphs a rule is drawn under
     coloured: int = 0  # glyphs in a colour other than black or a tone near it
     words: str | None = None  # the glyphs alone, as the reader found them; None on a line made by hand
+    first: float = 0.0  # how wide the first word is, in points
 
     @property
     def plain(self) -> str:
@@ -293,6 +294,7 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
         row.sort(key=lambda p: p.x0)
         glyphs: list[tuple[str, bool, str | None]] = []
         chars = []
+        first_word: list = []  # the glyphs before the first space
         for piece in row:
             if glyphs:
                 glyphs.append((" ", False, None))
@@ -301,6 +303,8 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
                 if not isinstance(obj, LTChar) or not text.strip():
                     glyphs.append((" ", False, None))
                     continue
+                if len(first_word) == len(chars) and (not glyphs or not glyphs[-1][0].isspace() or not chars):
+                    first_word.append(obj)
                 struck = under = False
                 for n, rule in enumerate(rules):
                     if not rule.x0 - 0.5 <= (obj.x0 + obj.x1) / 2 <= rule.x1 + 0.5 or obj.height <= 0:
@@ -336,6 +340,7 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
             page=number,
             text=marked,
             words=_squeeze("".join(ch for ch, *_ in glyphs)),
+            first=round(max(c.x1 for c in first_word) - min(c.x0 for c in first_word), 1),
             indent=round(min(c.x0 for c, *_ in chars), 1),
             right=round(max(c.x1 for c, *_ in chars), 1),
             top=round(layout.height - max(c.y1 for c, *_ in chars), 1),
@@ -519,6 +524,16 @@ def without_furniture(read: PdfRead, furniture: Sequence[str]) -> tuple[list[Lin
         shown = ", ".join(repr(text[:60]) for text in taken[n][:3]) + (", ..." if len(taken[n]) > 3 else "")
         report.append(f"{hits[n]} line(s) matching {pattern!r}: {shown}")
     return kept, check_pages, report
+
+
+def room_left(previous: Line, line: Line, right: float) -> bool:
+    """Whether the first word of ``line`` would have fitted at the end of ``previous``, in a
+    block of text whose lines may run as far as ``right`` (points from the left edge of the
+    page). Running text is broken only where the next word does not fit, so room left over
+    means the break was made on purpose: a paragraph ends there, or a line was broken by
+    hand. The right edge of the widest line of the block is a safe value for ``right``. Do
+    not use this across blocks that are set to different widths."""
+    return previous.right + 0.25 * line.size + line.first + 0.5 <= right
 
 
 def paragraphs(lines: Iterable[Line], starts: Callable[[Line | None, Line], bool]) -> list[list[Line]]:

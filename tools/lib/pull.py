@@ -502,6 +502,7 @@ def require_handled(fragment: str, handled: dict[str, str]) -> dict[str, str]:
 PdfLine = pdf.Line
 pdf_paragraphs = pdf.paragraphs
 pdf_join = pdf.join
+pdf_room_left = pdf.room_left
 
 
 @dataclass

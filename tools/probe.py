@@ -161,11 +161,13 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
     lines.append(f"  text      | {_clip(plain, args.show)}")
     if args.lines:
         lines.append(f"  lines     {len(read.lines)} in all" + (f", the first {args.limit}" if len(read.lines) > args.limit else ""))
-        lines.append("            page, where the line starts (points from the left), the gap above it, type size, B bold, I italic")
+        lines.append("            page, where the line starts and ends (points from the left), the gap above it, type size, B bold, I italic")
         for line in read.lines[: args.limit]:
             gap = "top" if line.gap is None else f"{line.gap:.1f}"
             face = ("B" if line.bold else "-") + ("I" if line.italic else "-")
-            lines.append(f"            p{line.page} at {line.indent:5.1f} gap {gap:>5} size {line.size:4.1f} {face} | {_clip(line.text, 110)}")
+            lines.append(
+                f"            p{line.page} at {line.indent:5.1f} to {line.right:5.1f} gap {gap:>5} size {line.size:4.1f} {face} | {_clip(line.text, 110)}"
+            )
     if args.text:
         hits = list(re.finditer(args.text, plain))
         lines.append(f"  in text   {len(hits)} places match {args.text!r}" + (f", the first {args.limit}" if len(hits) > args.limit else ""))

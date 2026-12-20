@@ -216,6 +216,21 @@ def test_the_puller_says_which_lines_start_a_paragraph():
     ]
 
 
+def test_room_left_at_the_end_of_a_line_tells_a_paragraph_end_from_a_wrapped_line():
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "A motion shall be filed with the clerk of the court within ten days of"),
+        ("text", 72, 686, "service."),
+        ("text", 72, 672, "(B) Agreed orders are presented to the clerk."),  # starts at the margin, like the lines above
+    ]))
+    wrapped, last, unindented = read.lines
+    right = max(line.right for line in read.lines)
+    assert (wrapped.first, last.first, unindented.first) == (7.3, 37.9, 14.7)  # "A", "service.", "(B)"
+    assert not pdf.room_left(wrapped, last, right)  # "service." would not have fitted: the line was wrapped
+    assert pdf.room_left(last, unindented, right)  # "(B)" would have: the break was made on purpose
+    groups = pdf.paragraphs(read.lines, lambda previous, line: pdf.room_left(previous, line, right))
+    assert [len(group) for group in groups] == [2, 1]
+
+
 def test_joining_keeps_a_hyphen_and_makes_one_run_of_a_strike_that_goes_over_a_line_end():
     def line(text):
         return pdf.Line(page=1, text=text, indent=72.0, right=500.0, top=0.0, size=11.0, gap=None, bold=False, italic=False)

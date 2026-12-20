@@ -1167,8 +1167,8 @@ def test_the_probe_reads_a_pdf_the_way_a_puller_will(web, tmp_path, monkeypatch,
     assert "page      pdf, " in out and ", 1 page(s), 4 lines of text" in out
     assert "marks a puller must account for (HANDLED): struck x" in out
     assert "Struck text is text taken out. It is written ~~like this~~ below" in out
-    assert "p1 at 100.0 gap   top size 11.0 B- | RULE 1. JURISDICTION" in out
-    assert "p1 at  72.0 gap   3.0 size 11.0 -- | in all civil cases." in out
+    assert "p1 at 100.0 to 222.8 gap   top size 11.0 B- | RULE 1. JURISDICTION" in out
+    assert "p1 at  72.0 to 150.8 gap   3.0 size 11.0 -- | in all civil cases." in out
     assert "in text   1 places match 'original'" in out and "has original jurisdiction in all civil cases. ~~(b) An appeal" in out
     assert "twice     the second copy is the same file, byte for byte" in out
 
