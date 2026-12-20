@@ -114,8 +114,14 @@ Rules:
   not name your place or your court. Say what the provision says of the class. To say that
   your place belongs to the class, cite a second source that names it. If the only one the
   probe reads is the place's or the court's own official page, say whose words they are and
-  quote them: `The City Clerk says that ...`. This is the one exception to the rule above,
-  and it covers nothing else.
+  quote them: `The City Clerk says that ...`. This is one of two exceptions to the rule
+  above.
+- The other exception: when a place's charter or code is published only on a site the probe
+  refuses, you may quote what the place's own official page says about the place's own
+  institutions (its council, its form of government). Say whose words they are, quote them,
+  and add that the charter or the code itself was not read. Neither exception covers anything
+  else: never a guide, an encyclopedia, a news page or another government's page, and never
+  a sentence in the library's own voice.
 - An address that the probe will not read can still be recorded as an official source, so that
   a person can follow it, but only when an official page that the probe does read links to it.
   Prove the link with an entry of this form, and say in the record that the address was not

@@ -350,8 +350,14 @@ The library's promise is verbatim text, so its own words are kept apart and mark
   provision says of the class. To say that this place belongs to it, the statement cites a
   source that names the place: its charter, an ordinance, a court rule. Where the only such
   source this client can read is the place's or the court's own official page, the statement
-  says whose words they are (`The City Clerk says that ...`) and quotes them. That is the
-  only use of a page about the law as a source.
+  says whose words they are (`The City Clerk says that ...`) and quotes them.
+- A page about the law (an official "about" page, a guide) is a source in two cases only. The
+  first is the one above: the page names the place or the court as a member of a class. The
+  second: a place's own official page describes the place's own institutions, and the
+  instrument behind the description (its charter, its code) is published only where this
+  client is not given it. In both cases the statement says whose words they are and quotes
+  them, and never repeats them in the library's own voice. In the second it also says that the
+  instrument was not read.
 - A statement stands on a quote. For each source an entry cites, one unbroken passage copied
   from that source is kept in an evidence file while the unit is made, and
   `tools/check_unit.py` finds the passage in the source, word for word. The check prints each

@@ -14,7 +14,7 @@ description: >
   honest, and whether three units read the same as the live page. It ends
   in one decision: land, send back, take over, or reduce to a stub.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.2.0
+version: 0.2.1
 ---
 
 # Review a Unit
@@ -100,6 +100,12 @@ The check printed each new statement with its quotes. For each one:
   four hundred thousand", "courts of limited jurisdiction") does not say that this one belongs
   to the class. Look for the source that names it. Where the only readable one is the place's
   or the court's own official page, the statement says whose words they are and quotes them.
+- **Is a page about the law used only where it may be?** `docs/conventions.md` section 8
+  allows two cases, and in both the statement names the speaker and quotes the words. For
+  the second case (a place's own page on its own institutions), check that the charter or
+  code really is out of this client's reach, and that the statement says it was not read.
+- **Does it keep every condition?** Read the whole sentence of the provision beside the
+  statement. Words such as "within its limits" or "subject to" are part of the law.
 - **Was the quote cut from the page?** A quote typed from memory of the page fails the check
   on one changed character, and one that passes may still have been shortened to fit the
   statement. Read the words around it with `python3 tools/probe.py <url> --text '<first words>'`.
