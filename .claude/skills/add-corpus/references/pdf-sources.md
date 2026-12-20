@@ -185,6 +185,18 @@ character the probe lists for a face of symbols and says that the page shows the
 each, as the file says." A sentence cannot make a wrong character right: where the page
 shows another one, the file is not pulled.
 
+Call a face a face of symbols only when its name says so. The probe counts a second kind of
+face under the same label: one from which the file takes hardly a letter (step 1). Of such a
+face say what you saw and no more: "Two glyphs that the file takes from another face than
+the rest of its text (CourierNewPSMT) and gives as an equals sign (=)". The probe's label
+is how the tool sorts the glyph. It is no finding about the face.
+
+A file can also give a character that looks wrong and is what the page shows: an equals
+sign in "marshal=s", where the same word has an apostrophe elsewhere in the file. That is
+the publisher's text. Keep it, say in the `symbol` sentence that the page shows the same
+sign, and name each place in `coverage_notes`. Only a character the page does not show
+stops a puller.
+
 **Furniture patterns.** A pattern is a regular expression that matches a whole line. It
 takes a line only at the top or the bottom of a page. The run prints, for each pattern, how
 many lines it took and up to three different ones of them. Write the pattern as narrowly
@@ -238,6 +250,25 @@ comment, a note) goes under `notes_heading()` as in any puller. Raise `LayoutErr
 anything you did not expect: text before the first heading, a heading of an unknown shape,
 a number that goes backwards.
 
+Three things about headings that the first whole rule set showed:
+
+- **The second line of a centred heading comes as a group of its own.** It is set in, so the
+  set-in sign of `starts()` cuts it off. Join it to the heading in `parse()`: a group in the
+  heading's type that stands closer than `BLOCK_GAP` under the heading and is no heading
+  itself.
+- **A caption inside a unit is text.** A line such as "(a) Scope" on a line of its own stays
+  a paragraph of its own, whether the file sets it in bold type or in plain type. One file
+  did both, from one rule to the next. Never tell a caption by its type alone, and never
+  make it a heading.
+- **The file's own title.** A file that opens with a title over the first unit ("SUPPLEMENTAL
+  ADMIRALTY RULES") has one line that belongs to no unit. Drop it in `parse()`, and stop
+  when the file opens another way. Whether `left_out` names the line depends on the
+  document's title: when the title, or a heading, carries the words of that line in order,
+  the check counts the line as kept and refuses a `left_out` entry for it. Otherwise name
+  the line in `left_out`. The same holds for a heading the file prints in another form than
+  yours ("LAR102 THROUGH 104" for "LAR 102 THROUGH 104"): the two differ, so name the
+  file's line.
+
 When you are done, delete the two lines at the top of `main()` that stop a scaffold, and
 every comment that says TODO.
 
@@ -289,6 +320,27 @@ Give the result of each of the seven under `DECISIONS` in your report. The revie
 Never change a constant to get a failing run through. Each refusal means the puller's
 picture of the file is wrong, or the file is one the helpers cannot read.
 
+## When the address of the file stands on a page
+
+A publisher often puts a date into the name of a file, and the name changes with the next
+amendment. Then the corpus's `source_urls` is the page that links the file, and the puller
+reads the address from that page on every run:
+
+- `fetch_source()` the page, and take the links with `page_links(page.text, page.url)`, which
+  gives the address and the words of each. Take the one link whose words name the set. Stop
+  with a `LayoutError` unless there is exactly one, and unless its address is an `https`
+  address that ends in `.pdf`.
+- Fetch that address with `fetch_source()`. This second source is the document's
+  (`sources=[source]`, `fragments=[source.data]`), and the document's header names both
+  addresses.
+- A date that the page prints beside the link is the publisher's statement about the file.
+  Match it with a pattern anchored on the words around it, parse `source_updated` from the
+  match, and stop when the pattern no longer matches. The `currency_note` quotes the words
+  the pattern matched (`match.group(1)`), never a date put together again from the numbers:
+  the page printed "Effective of 3/17/2014.", and a note that quotes it says exactly that.
+  The note also says where the date stands (on the page, or in the file) and what the file
+  itself states.
+
 ## Many files
 
 A rule set published as one PDF per rule is one corpus: one document per set, one unit per
@@ -300,8 +352,10 @@ them. A furniture pattern that matches no line of a file is refused. Where only 
 the files carry a running line, give each file the patterns that match one of its lines,
 as the `Change` class of the model does.
 
-The model for a puller that reads PDFs is
-`pullers/us/wa/king-county/courts/superior-court/local_rules.py`: its `PDF_HANDLED` table,
-its `PDF_FURNITURE` list, `change_paragraphs()` and the `Change` class. It reads pages and
-files in one puller, which is why its two tables have two names. A puller whose only
-source is a PDF keeps the names of the skeleton.
+There are two models. `pullers/us/courts/wawd/local_rules.py` reads one file that is a whole
+set of rules: the address of the file comes from a link on the court's page, headings come
+from centred lines in bold type, and its only source of text is a PDF, so it keeps the
+names of the skeleton. `pullers/us/wa/king-county/courts/superior-court/local_rules.py`
+reads pages and files in one puller, which is why its two tables have two names: its
+`PDF_HANDLED` table, its `PDF_FURNITURE` list, `change_paragraphs()` and the `Change` class
+show a redline and many files.

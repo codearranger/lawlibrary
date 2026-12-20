@@ -30,9 +30,11 @@ court for one place. It is the proof that the model works and the template for e
 place.
 
 - The rule sets that are stubs today: the Federal Rules of Civil Procedure, Evidence,
-  Appellate Procedure and Criminal Procedure; the rules of the three federal courts in the
-  chain; the Washington State Court Rules. The local rules of the King County Superior Court,
-  the King County District Court and the Seattle Municipal Court are held.
+  Appellate Procedure and Criminal Procedure; the Rules of the Supreme Court and the Ninth
+  Circuit Rules; the Washington State Court Rules. Of the five sets of local rules of the
+  W.D. Wash., one is held, the Local Supplemental Admiralty Rules. The local rules of the
+  King County Superior Court, the King County District Court and the Seattle Municipal Court
+  are held.
 - Statutes and regulations: the United States Code and the Code of Federal Regulations, the
   Revised Code of Washington and the Washington Administrative Code, the King County Code.
 - Seattle: the city, its municipal court and the court's local rules are held. On 2026-12-20
@@ -66,9 +68,9 @@ whole publisher.
   for the layout and the marks. The first text pulled this way is the emergency changes to
   three local rules of the King County Superior Court. Eleven
   more files of court rules were looked at on 2026-12-20, and their corpora say what each
-  look showed. One can be read as it stands, the Local Supplemental Admiralty Rules of the
-  W.D. Wash. (13 pages), and a puller for it is the next unit. Still to come for the others,
-  in this order:
+  look showed. One could be read as it stands, the Local Supplemental Admiralty Rules of the
+  W.D. Wash. (13 pages), and it is held now: the first whole set of rules pulled from a PDF.
+  Still to come for the others, in this order:
   1. Bounding the text inside a file that also holds a cover, a table of contents or an
      index, and taking page furniture out before the two readings are compared, since two
      libraries can order the parts of a running head differently.

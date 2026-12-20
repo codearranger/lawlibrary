@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.5.0
+version: 0.6.0
 ---
 
 # Delegate Library Work
@@ -164,6 +164,17 @@ What a batch of three second looks and one PDF puller showed:
   run the probe again on every stub of that format and correct each note as a unit of its
   own.
 
+What the same PDF puller showed once the machine had the named releases: the mid tier wrote
+it in about four minutes, and its first report ended in `UNIT OK`. Every paragraph of the
+document was the file's. The review derived the paragraphs a second way from the probe's
+lines, found the same blocks with the same text, and looked at all thirteen pages. What the
+review changed was the worker's own sentences: a `HANDLED` sentence that repeated the
+probe's label for a face, a note that quoted a date put together again from parsed numbers,
+a notice that was true of some rules and not of others, and two comments. So for a file the
+probe calls readable, the mid tier is enough for the text of a PDF. The review still
+compares every paragraph with the file, and it reads each sentence the unit says in its own
+voice as closely as it reads the text.
+
 ## 5. Prepare a worktree and a work directory
 
 From the branch the units will land on:
@@ -219,6 +230,11 @@ to pullers into a record. Under `DECISIONS ALREADY MADE` put what is settled and
 the worker's to change: the ID, the licence fields of a stub that is getting its text, a
 heading form the neighbouring corpora use. Under `LEAVE OUT`, name the neighbouring units by ID, so the
 worker does not wander into them: the place's courts, its corpora, its children.
+
+A decision that touches a rail is given with the rail's own condition, or left to the skill.
+One brief said to name a file's own title in `left_out`. The check refuses such an entry
+when the document's title carries the words of that line, which it did. The worker left the
+entry out and said so under `DECISIONS`, which was right, and the brief was wrong.
 
 ## 7. Start the workers
 

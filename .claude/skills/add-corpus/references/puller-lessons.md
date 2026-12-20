@@ -49,7 +49,7 @@ Habit: a structural count is necessary and never enough. Read the output against
 | "document holds X% of the source words" | Many small omissions, or a short text whose headings are a large part of it. Only the second is a reason to lower `MIN_COVERAGE`. |
 | "a paragraph is not the source's text at this point" | A character differs. The parser changed punctuation, a capital or a symbol (a quotation mark "tidied", a section sign stripped), or joined two pieces. The message shows where document and source part. Fix the parser; never normalize characters. |
 | "the source has text that the document leaves out" | The message gives the reason. A word "is not in the headings there": a paragraph was dropped, or the source's heading has a word that yours lacks. "It has no words": a line of asterisks or rules was dropped; keep it as text. "It begins with" or "it ends with" a mark: the paragraph next to the heading lost its last or first character, or your heading dropped a mark the source's heading has at that edge. Name text in `left_out` only when leaving it out is the decision, as with a heading the source prints twice. |
-| "left_out names ... but the document does not pass over that text" | The entry is stale or misspelled. Remove it. |
+| "left_out names ... but the document does not pass over that text" | The entry is stale or misspelled, or the document's title or a heading carries those words in order, so that the check counts the line as kept. Remove it. |
 | "an ordered list is numbered in a way the extractor does not reproduce" | The list sets `start`, `type`, `reversed` or an item `value`, so the numbers a reader of the page sees differ from the ones the extractor would write. This needs support in `tools/lib/pull.py`; do not number by hand. |
 
 The check reads the source through a different code path from the one that builds the
@@ -143,6 +143,25 @@ files, the emergency changes to three King County Superior Court rules.
 - **Added text carries no mark.** The reader marks struck text and nothing else. A document
   pulled from a redline says so in its notice and in `markup`, so that no reader takes the
   unmarked text for the rule as it stood before.
+
+And these happened with the first whole rule set, the Local Supplemental Admiralty Rules of
+the W.D. Wash.:
+
+- **A quote was put together again from numbers.** The page printed "Effective of
+  3/17/2014." The puller parsed month, day and year and wrote a note that quoted a date it
+  had formatted itself. A quote is the words the pattern matched, kept whole.
+- **A sentence repeated the probe's label.** The probe counted two glyphs from Courier New
+  under "face of symbols", because the file takes hardly a letter from that face. The
+  `HANDLED` sentence called Courier New a face of symbols. It holds letters. The sentence
+  now says what the file does: it takes two glyphs from another face.
+- **A sentence was true of part of the file.** The notice said that the captions inside a
+  rule stand in bold type. They do from LAR 120 on. In the three rules with captions before
+  it, the file sets them in plain type. A sentence about the whole document is checked
+  against the whole document.
+- **The only sign at one page break was the room left on a line.** A caption in plain type
+  stood at the top of a page, at the margin, under no gap that the file gives. It is a
+  paragraph of its own only because the line before it ended 35 points short. Leave
+  `pdf_room_left()` in `starts()` unless the file gives a reason to take it out.
 
 Habit: look at every line that carries a mark, and compare paragraphs with the file by eye.
 No check sees either.
