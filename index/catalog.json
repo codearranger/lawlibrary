@@ -410,20 +410,20 @@
       "title": "Seattle Municipal Court Local Rules",
       "type": "court-rule",
       "authority": "Judges of the Seattle Municipal Court",
-      "status": "stub",
-      "text_status": null,
+      "status": "complete",
+      "text_status": "consolidated",
       "license": {
         "status": "government-open",
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": null,
+      "retrieved": "2026-12-20",
       "source_urls": [
         "https://www.seattle.gov/courts/for-attorneys/local-court-rules"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 1,
+      "units": 34,
+      "bytes": 69458,
       "path": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules",
       "record": "library/us/wa/seattle/courts/municipal-court/corpora/local-rules/corpus.yaml",
       "catalog": "index/catalog/us/wa/seattle.json"

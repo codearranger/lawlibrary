@@ -12,6 +12,18 @@ license:
   basis: edict-of-government
   terms_url: https://www.seattle.gov/digital/terms-of-use
   notes: Court rules adopted by the judges of the court and published on the City of Seattle's site. The City's Terms of Use page deals with posted content and commentary, a translation disclaimer, links and historical content, and says nothing about copying the City's own pages (read 2026-12-20). robots.txt on www.seattle.gov allows this client and reserves no use (read 2026-12-20).
-status: stub
-coverage_notes: Holds no text yet. It is to hold the local rules that the court publishes on the page named in source_urls. The court's general administrative orders, forms and fees are not part of it.
-documents: []
+text_status: consolidated
+source_updated: null
+currency_note: The page states no date of its own for the rules. Each rule ends with the date it took effect or was amended, kept under the notes heading.
+retrieved: '2026-12-20'
+puller: pullers/us/wa/seattle/courts/municipal-court/local_rules.py
+status: complete
+coverage_notes: 'All 34 rules the page prints (25 SMCLR and 9 SMCLIR), in the page''s order, as one document. Not reproduced: the court''s general administrative orders, which are on another page, and its forms and fees. Documents the rules link to (the penalty-schedule files of SMCLIR 6.2) are linked, not reproduced.'
+unit_heading: ^SMCL(I)?R \d+(\.\d+)*( ?\([a-z0-9]+\))*\. .+$
+markup:
+  a: Kept as a Markdown link, with the address resolved against the page's base address. A link to this page whose text is another rule's designation points at that rule's heading in this document.
+  em: Italic type sets off the captions of subsections and, once, the words pro tempore. Kept as plain text.
+  i: An icon in each rule's heading that shows whether the accordion is open. It holds no text.
+  s: One empty strikethrough (a single space) in SMCLR 6.1. It strikes no words, so it is kept as nothing.
+documents:
+- local-rules.md

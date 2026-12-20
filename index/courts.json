@@ -249,7 +249,7 @@
       "rules": [
         {
           "ref": "us/wa/seattle/courts/municipal-court/corpora/local-rules",
-          "status": "stub"
+          "status": "complete"
         },
         {
           "ref": "us/wa/corpora/court-rules",
