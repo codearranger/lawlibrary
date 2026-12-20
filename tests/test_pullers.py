@@ -7,7 +7,7 @@ import re
 import pytest
 
 from lib.library import LIBRARY_DIR, REPO_ROOT, load_yaml, puller_path
-from lib.pull import LayoutError, PdfLine, Source
+from lib.pull import LayoutError, PdfLine, Source, plain_text
 
 PULLERS = sorted(p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "pullers").rglob("*.py"))
 
@@ -478,3 +478,105 @@ def test_seattle_rules_put_only_the_closing_brackets_under_notes():
     assert split(["(a) Text.", "[Effective May 2, 1988.]"]) == (["(a) Text."], ["[Effective May 2, 1988.]"])
     assert split(["(a) Text.", "[Reserved.]", "(c) More."]) == (["(a) Text.", "[Reserved.]", "(c) More."], [])
     assert split(["(a) Text."]) == (["(a) Text."], [])
+
+
+# ----------------------------------------------------------------------------- W.D. Wash. local rules (admiralty rules)
+
+WAWD_RULES = "pullers/us/courts/wawd/local_rules.py"
+
+
+def _admiralty_line(text, indent=72.0, right=540.0, gap=1.8, bold=False):
+    """One line laid out the way the admiralty rules file lays its lines out: 12-point type, the lines
+    of a paragraph 1.8 points apart, from 72.0 to 540.0."""
+    return _pdf_line(text, indent=indent, right=right, gap=gap, size=12.0, bold=bold)
+
+
+def _centred(text, gap):
+    return _admiralty_line(text, indent=200.0, right=410.0, gap=gap, bold=True)
+
+
+def test_admiralty_rules_take_headings_from_bold_lines_and_paragraphs_from_the_layout():
+    module = load(WAWD_RULES)
+    lines = [
+        _centred("SUPPLEMENTAL ADMIRALTY RULES", gap=None),
+        _centred("LAR 100", gap=15.5),
+        _centred("TITLE OF THESE RULES", gap=15.6),
+        _admiralty_line("These rules have a first line that is set in from the margin, and the", indent=98.4, gap=15.5),
+        _admiralty_line("paragraph runs on at the margin and ends short.", right=300.0),
+        _centred("LAR102 THROUGH 104", gap=28.6),  # the file prints one identifier without the space
+        _centred("RESERVED", gap=15.6),
+        _centred("LAR 105", gap=28.7),
+        _centred("A CATCHLINE THAT RUNS", gap=15.6),
+        _centred("OVER TWO LINES", gap=1.8),
+        _admiralty_line("(a) A Caption in Bold Type", right=230.0, gap=15.6, bold=True),
+        _admiralty_line("The paragraph under a caption starts on the next line, set in, and", indent=98.4, gap=1.7),
+        _admiralty_line("ends with room to spare for the first word of the line below it.", right=504.9),
+        # The top of a page: no gap is known there. The caption is in plain type and at the margin,
+        # so only the room left on the line above says that it begins a paragraph.
+        _admiralty_line("(b) A Caption in Plain Type at the Top of a Page", right=380.0, gap=None),
+        _admiralty_line("(1) An item is set in, and its last line on the page runs to the", indent=98.4, gap=1.7),
+        _admiralty_line("right edge, so the line at the top of the next page belongs to it and", right=539.9),
+        _admiralty_line("ends the item.", right=150.0, gap=None),
+        _admiralty_line("(A) A lettered item is set in further.", indent=123.0, right=330.0),
+    ]
+    body, left_out = module.parse(lines)
+    assert body == [
+        "### LAR 100. TITLE OF THESE RULES",
+        "These rules have a first line that is set in from the margin, and the paragraph runs on at the margin and ends short.",
+        "### LAR 102 THROUGH 104. RESERVED",
+        "### LAR 105. A CATCHLINE THAT RUNS OVER TWO LINES",
+        "(a) A Caption in Bold Type",
+        "The paragraph under a caption starts on the next line, set in, and ends with room to spare for the first word of the line below it.",
+        "(b) A Caption in Plain Type at the Top of a Page",
+        "(1) An item is set in, and its last line on the page runs to the right edge, so the line at the top of the next page belongs to it and ends the item.",
+        "(A) A lettered item is set in further.",
+    ]
+    # The file's own title is passed over, since the document's title carries its words. The one
+    # identifier that the file prints in another form than the heading gives it is named.
+    assert left_out == ["LAR102 THROUGH 104"]
+    unit = re.compile(module.UNIT_HEADING)
+    assert all(unit.fullmatch(line[4:]) for line in body if line.startswith("### "))
+
+
+def test_admiralty_rules_refuse_a_layout_they_do_not_know():
+    module = load(WAWD_RULES)
+    title = _centred("SUPPLEMENTAL ADMIRALTY RULES", gap=None)
+    rule = [_centred("LAR 100", gap=15.5), _centred("TITLE OF THESE RULES", gap=15.6)]
+    text = _admiralty_line("These rules have text.", indent=98.4, right=250.0, gap=15.5)
+    with pytest.raises(LayoutError, match="gave no lines"):
+        module.parse([])
+    # The file opens with its own title in bold type. Text or a rule in that place is another file.
+    with pytest.raises(LayoutError, match="does not open with its own title"):
+        module.parse([_admiralty_line("These rules have text.", gap=None), *rule, text])
+    with pytest.raises(LayoutError, match="does not open with its own title"):
+        module.parse([_centred("LAR 100", gap=None), _centred("TITLE OF THESE RULES", gap=15.6), text])
+    with pytest.raises(LayoutError, match="text before the first rule heading"):
+        module.parse([title, _admiralty_line("A paragraph with no rule over it.", indent=98.4, right=300.0, gap=15.5), *rule, text])
+    with pytest.raises(LayoutError, match="not followed by a catchline in bold type"):
+        module.parse([title, _centred("LAR 100", gap=15.5), text])
+    with pytest.raises(LayoutError, match="rule numbers do not increase"):
+        module.parse([title, *rule, text, _centred("LAR 100", gap=28.7), _centred("AGAIN", gap=15.6)])
+    with pytest.raises(LayoutError, match="rule numbers do not increase"):
+        module.parse([title, *rule, text, _centred("LAR 110 THROUGH 108", gap=28.7), _centred("RESERVED", gap=15.6)])
+    # Lines that give no sign of where a paragraph starts would all run into one.
+    wall = [title, *rule, text, *[_admiralty_line("word " * 15 + "end") for _ in range(50)]]
+    with pytest.raises(LayoutError, match="not laid out the way this puller reads paragraphs from"):
+        module.parse(wall)
+
+
+def test_admiralty_rules_take_the_date_the_page_prints_between_the_heading_and_the_link():
+    module = load(WAWD_RULES)
+    page = (
+        '<p><strong>Local Civil Rules</strong><br /> Effective 1/13/2026.</p> <ul> <li><a href="/files/civil.pdf">Local Civil Rules</a></li> </ul> '
+        '<p><strong>Local Supplemental Admiralty Rules</strong><br /> Effective of 3/17/2014.</p> '
+        '<ul> <li><a href="/files/admiralty.pdf">Local Supplemental Admiralty Rules</a></li> </ul>'
+    )
+    found = module._EFFECTIVE.search(plain_text(page))
+    # The note quotes the words the page prints, so the pattern keeps them whole.
+    assert found.group(1) == "Effective of 3/17/2014."
+    assert [int(found.group(i)) for i in (2, 3, 4)] == [3, 17, 2014]
+    # The date of another set is not taken when this set's own date is gone.
+    assert not module._EFFECTIVE.search(plain_text(page.replace(" Effective of 3/17/2014.", "")))
+    # The file states no date of its own. A word that states one stops the puller.
+    assert module._DATE_WORDS.search("Effective March 17, 2014")
+    assert not module._DATE_WORDS.search("service was effected by mail")
