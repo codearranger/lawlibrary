@@ -302,7 +302,10 @@ a second time, through different code from the code that built the document, and
 
 - Each paragraph, character for character. Letters, digits, punctuation, symbols and capital
   letters must be the source's, in one unbroken run. The marks described above (list markers,
-  cell separators, link targets, strike marks) are set aside first.
+  cell separators, link targets, strike marks) are set aside first. A strike or a link can
+  begin or end inside a word. The second reading of a page has a gap there, where the tag
+  stood, and the second reading of a PDF has none, so the check takes such a word parted or
+  whole, whichever the source has at that place. The characters are compared either way.
 - The order. Paragraphs follow one another as they do in the source.
 - What is passed over. Source text that lies between two paragraphs must have become the
   headings the document puts there: it has words, and they are, in order, among theirs. A
@@ -316,8 +319,9 @@ a second time, through different code from the code that built the document, and
 **What the check does not compare.** Three things, so that nobody reads more into "verbatim"
 than was tested:
 
-- White space. A space added or lost next to punctuation goes unseen. A space added or lost
-  between two words changes the words, and that is caught.
+- White space. A space added or lost next to punctuation goes unseen, and so does a space
+  lost at the place where a strike mark or a link begins or ends. A space added or lost
+  between two words anywhere else changes the words, and that is caught.
 - Headings. They are ours. The check asks that their words account for the source's heading,
   not that capitals agree or that punctuation inside the heading does.
 - What the extractor adds. A list number is counted from the source's list; it is not text of

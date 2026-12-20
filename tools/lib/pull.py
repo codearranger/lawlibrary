@@ -910,9 +910,17 @@ _HEADING_LINE = re.compile(r"#{1,4} \S")
 _SOURCE_HEADING = re.compile(r"#{1,3} \S")  # a #### heading is ours alone and restates nothing
 
 
-def _content_words(paragraph: str) -> list[str]:
-    """Words of a document paragraph, without what the extractor itself adds."""
+def _content_words(paragraph: str, *, joined: bool = False) -> list[str]:
+    """Words of a document paragraph, without what the extractor itself adds.
+
+    A strike mark or a link can begin or end inside a word: a redline strikes the last
+    letter of "receiverships". The text of a page has a gap at that place, where the tag
+    stood, so the mark parts the word in two. The text of a PDF has no gap there, and
+    ``joined`` reads the word whole.
+    """
     paragraph = _LIST_MARKER.sub("", paragraph, count=1)
+    if joined:
+        paragraph = _LINK.sub(r"\1", paragraph).replace("~~", "")
     paragraph = _LINK_TARGET.sub("]", paragraph)
     return _words(paragraph)
 
@@ -1164,31 +1172,55 @@ def verbatim_check(
        leaves out on purpose is named in ``left_out``, and every entry must be used.
 
     White space is not compared in part 2, so a space added or lost next to punctuation goes
-    unseen; part 1 sees one added or lost between two words. Inside a source heading only the
-    words are compared. Raises LayoutError on failure. Returns the measured figures on
-    success.
+    unseen; part 1 sees one added or lost between two words. Where a strike mark or a link
+    begins or ends inside a word, part 1 takes the word parted there or whole, whichever the
+    source has: a page has a gap at that place and a PDF has none. Inside a source heading
+    only the words are compared. Raises LayoutError on failure. Returns the measured figures
+    on success.
     """
     paragraphs = [line for line in lines if not _HEADING_LINE.match(line)]
     src = _words(source_text)
-    doc = [w for p in paragraphs for w in _content_words(p)]
     if not src:
         raise LayoutError("verbatim check: source fragment has no text")
-    if not doc:
+    if not any(_content_words(p) for p in paragraphs):
         raise LayoutError("verbatim check: document has no text")
 
+    def place(words: list[str], start: int) -> tuple[list[int], int]:
+        """Where each word stands in the source, looking on from ``start``, and how many were found."""
+        found: list[int] = []
+        at = start
+        for word in words:
+            try:
+                at = src.index(word, at)
+            except ValueError:
+                break
+            found.append(at)
+            at += 1
+        return found, len(found)
+
+    doc: list[str] = []
     matched_at: list[int] = []
     pos = 0
-    for n, word in enumerate(doc):
-        try:
-            pos = src.index(word, pos)
-        except ValueError:
-            context = " ".join(doc[max(0, n - 8) : n + 4])
+    for paragraph in paragraphs:
+        apart, whole = _content_words(paragraph), _content_words(paragraph, joined=True)
+        if not apart:
+            continue
+        # Each reading of the paragraph that the source holds in full. The one that ends
+        # soonest is the one the source has at this place; the first is taken when both do.
+        readings = [(place(words, pos), words) for words in ([apart] if apart == whole else [apart, whole])]
+        held = [(found, words) for (found, count), words in readings if count == len(words)]
+        if not held:
+            (found, count), words = readings[0]
+            n = len(doc) + count
+            context = " ".join([*doc, *words][max(0, n - 8) : n + 4])
             raise LayoutError(
-                f"verbatim check: document word {word!r} (#{n}) is not in the source at this point; "
+                f"verbatim check: document word {words[count]!r} (#{n}) is not in the source at this point; "
                 f"text was invented, altered or reordered near: ...{context}..."
-            ) from None
-        matched_at.append(pos)
-        pos += 1
+            )
+        found, words = min(held, key=lambda pair: pair[0][-1])
+        doc += words
+        matched_at += found
+        pos = found[-1] + 1
 
     longest, where = 0, 0
     prev = -1

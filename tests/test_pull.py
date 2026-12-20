@@ -259,6 +259,27 @@ def test_verbatim_check_ignores_what_the_extractor_adds():
     assert verbatim_check(source, paras)["coverage"] == 1.0
 
 
+def test_a_mark_that_begins_inside_a_word_parts_the_word_or_not_as_the_source_has_it():
+    # A redline can strike the last letter of a word, and a link can lie on part of one.
+    paras = ["In probate and receivership~~s and unlawful detainer~~ matters, see the web[page](https://law.example/hearings)."]
+    # A page has a gap where a tag stood. A PDF has none.
+    page = "In probate and receivership s and unlawful detainer matters, see the web page ."
+    pdf = "In probate and receiverships and unlawful detainer matters, see the webpage."
+    for source in (page, pdf):
+        stats = verbatim_check(source, paras)
+        assert stats["coverage"] == 1.0 and stats["exact_characters"] == stats["source_characters"]
+    # The words are still the source's, read either way.
+    for source in (page, pdf):
+        with pytest.raises(LayoutError, match=r"document word 'receiver' \(#3\) is not in the source at this point"):
+            verbatim_check(source, [paras[0].replace("receivership~~s", "receiver~~s")])
+    # A space the source does not have, put before the mark, changes the words.
+    with pytest.raises(LayoutError, match=r"document word 'receivership' \(#3\) is not in the source at this point"):
+        verbatim_check(pdf, [paras[0].replace("receivership~~s", "receivership ~~s")])
+    # And a paragraph is not found further on in another reading while it stands here in the first.
+    twice = pdf + " Later: receivership s and unlawful detainer."
+    assert verbatim_check(twice, [*paras, "Later: receivership ~~s and~~ unlawful detainer."])["coverage"] == 1.0
+
+
 def test_every_kind_of_added_syntax_is_set_aside_and_a_printed_number_is_not():
     source = (
         '"Court" means a court of record. "Person" includes a corporation. '
