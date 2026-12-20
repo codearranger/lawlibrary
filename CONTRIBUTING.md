@@ -75,8 +75,8 @@ python3 tools/coverage_report.py
    ```bash
    python3 tools/new_corpus.py us/wa rcw --title "Revised Code of Washington" --type code --authority "Washington State Legislature" --source-url https://app.leg.wa.gov/rcw/ --license-status government-open --license-basis edict-of-government --citation RCW
    ```
-   Pass `--no-puller` for a source the helpers cannot read yet. A corpus that is already a
-   stub gets its skeleton from `tools/new_puller.py`.
+   Pass `--pdf` when the source is a PDF, and `--no-puller` for a source the helpers cannot
+   read yet. A corpus that is already a stub gets its skeleton from `tools/new_puller.py`.
 5. Write the puller from an existing one of the same kind. It uses only `tools/lib/pull.py`,
    bounds the text on both sides, says how it treats each kind of markup, and checks a count of
    its own.

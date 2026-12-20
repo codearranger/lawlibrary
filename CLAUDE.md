@@ -60,7 +60,7 @@ python3 tools/plugin_version.py --bump    # after library/, index/ or plugins/la
 python3 tools/new_jurisdiction.py <id> --name <Name> --level <level>
 python3 tools/new_court.py <jurisdiction> <slug> --name <Name> --system <id> --kind <kind> --site-url <url> --authority <source>
 python3 tools/new_corpus.py <owner> <name> --title <Title> --type <type> --authority <Body> --source-url <url> --license-status <status> --license-basis <basis>
-python3 tools/new_puller.py <corpus id>   # a puller skeleton for a corpus that is already a stub
+python3 tools/new_puller.py <corpus id>   # a puller skeleton for a corpus that is already a stub; --pdf when its source is a PDF
 python3 tools/probe.py <url>              # look at a source the way a puller will; --help lists the views
 python3 tools/check_unit.py               # prove the uncommitted unit: must end in UNIT OK
 python3 tools/check_unit.py --evidence <file>   # when the unit adds notes or authority entries

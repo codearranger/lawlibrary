@@ -116,6 +116,37 @@ extractor counts from the source's list. Compare a few numbered lists with the p
 - No keys in code. If an official API needs a key, read it from an environment variable, and
   stop with a clear message when it is absent.
 
+## PDFs
+
+The procedure is in `pdf-sources.md`. These are the things that happened with the first
+files, the emergency changes to three King County Superior Court rules.
+
+- **Underlining meant three things in one file.** In a redline it marked the text a change
+  puts in. It also lay under two web addresses and under the line of underscores that
+  closes a file, and the third file underlined nothing at all. A first sentence that said
+  only "underlining marks added text" was wrong for those lines. Write each `HANDLED`
+  sentence from the full list that `--marks` gives, never from the first lines you see.
+- **A mark can begin inside a word.** One file strikes the last letter of a word and the
+  words after it. The first reading parts the word at the mark and the second reading has it
+  whole. The verbatim check takes the word either way. It does not see a space lost at the
+  place where a mark begins or ends, so read each struck run against the file.
+- **A line with no words is still a line.** A row of underscores closed two of the three
+  files. It is taken out as furniture by a pattern of its own, and the run prints it.
+- **The file's order is kept.** One file prints the new paragraphs (A), (B) and (C) first and
+  the struck ones after them. The document follows the file. A puller never puts a redline
+  into the order it thinks was meant.
+- **Say what was measured, in the words of the measurement.** The record first said that the
+  rule's page gave the rule without the changes. What had been measured was less: the struck
+  passages of 12 letters or more were looked for in the page letter for letter, and one of
+  them was not there because the page and the file differ by one letter. The record now
+  says that, and the run prints each passage that is not found.
+- **Added text carries no mark.** The reader marks struck text and nothing else. A document
+  pulled from a redline says so in its notice and in `markup`, so that no reader takes the
+  unmarked text for the rule as it stood before.
+
+Habit: look at every line that carries a mark, and compare paragraphs with the file by eye.
+No check sees either.
+
 ## Formats the helpers cannot read yet
 
 - **A PDF that is a scan, is encrypted or is set in columns.** `pdf_text()` reads a PDF

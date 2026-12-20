@@ -58,8 +58,11 @@ whole publisher.
   its text in one column, with the same rails as a page: two libraries must read the same
   characters, struck and underlined text and the other marks are counted and must be
   accounted for, and a scan, an encrypted file and a file cut short are refused
-  (`docs/conventions.md`, sections 7 and 9). Still to come: tables, pages set in columns, and
-  scans, which need character recognition and a second reading to check it against.
+  (`docs/conventions.md`, sections 7 and 9). `tools/new_corpus.py --pdf` scaffolds a puller
+  for one, and `tools/probe.py --lines` and `--marks` show the layout and the marks it reads
+  from. The first text pulled this way is the emergency changes to three local rules of the
+  King County Superior Court. Still to come: tables, pages set in columns, and scans, which
+  need character recognition and a second reading to check it against.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
   regulations, Akoma Ntoso, and the legislation XML that the United Kingdom and the European
   Union publish.
@@ -89,12 +92,13 @@ whole publisher.
 | Gap | What is needed |
 |---|---|
 | The UN Charter is held under an unconfirmed licence (`needs_review`) | A person confirms the position, or the text is pulled again from a publisher whose terms allow redistribution |
-| The King County Superior Court local rules are `partial` | Emergency changes to three rules are published as separate PDFs. They are linked and not reproduced until the PDF adapter exists. The corpus's `coverage_notes` list what else is left out. |
+| Where a paragraph begins in a document pulled from a PDF is the puller's reading | A PDF holds lines, not paragraphs, so no check compares a paragraph break with the file. Each such document is compared with its file by eye when it lands and whenever the file changes (`docs/conventions.md`, section 7). A second, independent reading of paragraphs would close the gap. |
+| Text that a redline puts in carries no mark | Struck text is written `~~like this~~`. Underlined text is kept without a mark, and the document and its corpus's `markup` say so. Whether added text gets a mark of its own is a convention still to decide. The emergency changes to three King County Superior Court rules are the first case. |
 | Court records carry no IDs from other systems | `identifiers` is left out until each value is checked against the system it comes from |
 | The seat of each court division is not recorded | Read it from the provision or order that fixes it |
 | Three courts serve places the library does not hold | Each `territory_note` names them. Adding those jurisdictions closes the gap. |
 | The library holds no case law | Each jurisdiction's `case_law_sources` points to where decisions are published. Whether to hold decisions is an open question. |
-| The Washington State Court Rules are a stub | The publisher's list pages answered the generic client with a redirect to an error page (2026-12-19 and 2026-12-20), and each rule is a PDF. A person decides whether to identify the client to the publisher, and the PDF adapter comes first. |
+| The Washington State Court Rules are a stub | The publisher's list pages answered the generic client with a redirect to an error page (2026-12-19 and 2026-12-20), and each rule is a PDF, which the helpers now read. A person decides whether to identify the client to the publisher. |
 | A statement's quote is checked when its unit lands, and is not kept | The evidence file lives outside the repository. Keeping each quote in the record would let a refresh check every statement again without an agent. That is a schema change. |
 | A charter that only a reserved site publishes is described from the place's own page | Where a charter or code cannot be read, a note may quote the place's own official page about its own institutions, names the speaker, and says the instrument was not read (`docs/conventions.md`, section 8). Pierce County's lawmaking note is the first. Reading the instrument itself closes the gap. |
 | Pierce County's record has no `kind`, OCD ID or FIPS code | No source this client could read gave them on 2026-12-20. A readable official listing, or a person, supplies them. |

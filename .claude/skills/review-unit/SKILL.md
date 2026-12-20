@@ -14,7 +14,7 @@ description: >
   honest, and whether three units read the same as the live page. It ends
   in one decision: land, send back, take over, or reduce to a stub.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.2.2
+version: 0.3.0
 ---
 
 # Review a Unit
@@ -143,6 +143,16 @@ The check printed each new statement with its quotes. For each one:
 | Fetching | Only `fetch_source`, one page after another. No other client, no parallel requests. |
 | Words | No law text, heading text or correction typed into the script |
 
+A puller that reads a PDF has no markers. Ask these instead:
+
+| Part | What to ask |
+|---|---|
+| `HANDLED` (in a puller that also reads pages, `PDF_HANDLED`) | Run `python3 tools/probe.py --marks --limit 400 <url>` and read every line it lists. Is each sentence true of all of them, and does it say what the puller does with the mark? |
+| `FURNITURE` | Is each pattern as narrow as the lines allow? Does the run's `left out as page furniture` report name only furniture, as many times as the file has such lines? |
+| `SET_IN`, `BLOCK_GAP` and the signs in `starts()` | Does each number lie inside an empty band of the `--lines` output, as the report's `DECISIONS` say? Is a sign kept that this file does not use? |
+| `fragments`, `verify_text` | The file's bytes and `text.check_text`, as the skeleton has them, and nothing else |
+| `LONGEST` | Raised only for a file that has a longer paragraph, which the report names |
+
 ### The text
 
 1. Read three units against the live page: one near the start, one in the middle, the last.
@@ -158,6 +168,17 @@ The check printed each new statement with its quotes. For each one:
 3. Search the document for page furniture: navigation labels, "Back to top", a footer.
 4. Compare two numbered lists with the page. The extractor counts list numbers, and the
    verbatim check does not see them.
+5. For a document pulled from a PDF, where a paragraph begins is the puller's own reading of
+   the file, and no check compares it. Put the `--lines` output beside the document and
+   compare all of the first page, the last page, both sides of every page break, and every
+   list, quotation or table. Count the `~~` runs against `--marks` and read two of them
+   against the file. The worker's list is step 5 of
+   `../add-corpus/references/pdf-sources.md`: its report says what each item found, and you
+   repeat items 1, 2 and 4.
+
+   ```bash
+   python3 tools/probe.py --lines --limit 400 https://www.example.gov/rule.pdf
+   ```
 
 ## 6. Look for what should not be there
 

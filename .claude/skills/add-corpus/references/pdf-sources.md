@@ -1,0 +1,218 @@
+# PDF sources
+
+Read this when the probe's `page` line says `pdf`. It is the whole procedure for a puller
+whose source is a PDF: what to look at, what to decide, what the skeleton needs, and what
+you must compare by eye because no check can see it. The rule itself is in
+`docs/conventions.md`, sections 7 and 9. The steps of `add-corpus` still apply: this file
+replaces what steps 2, 5 and 6 say about markers and tags.
+
+## What a PDF gives a puller
+
+- **Lines, not paragraphs.** The file holds lines of type at positions on a page. The puller
+  decides which lines begin a paragraph. A wrong decision changes no word, so the verbatim
+  check passes all the same. Only a reader who compares the document with the file can catch
+  it. That reader is you, and after you the reviewer.
+- **Two readings.** The document is built from one library's reading of the file and
+  compared with another library's reading. Where the two differ the puller stops. They
+  differ on a page set in columns and on most tables. Such a file stays a stub.
+- **Marks.** A line through text, a line under it, colour, italic type, raised type, a
+  picture, a link, a note, a form field. In a redline, struck text is text taken out and
+  underlined text is text put in. The puller holds one sentence for each kind of mark the
+  file uses, and it refuses to run while a kind has no sentence.
+- **Page furniture.** Running heads, running feet and page numbers are no part of the text.
+  The puller names them by pattern, and the reader takes them out of both readings.
+
+## 1. Look at the file
+
+Keep `LAWLIBRARY_HTTP_CACHE` set as step 2 of `add-corpus` says, so the puller and the unit
+check read the copy you looked at.
+
+```bash
+python3 tools/probe.py https://www.example.gov/rule.pdf
+python3 tools/probe.py --lines --limit 200 https://www.example.gov/rule.pdf
+python3 tools/probe.py --marks --limit 200 https://www.example.gov/rule.pdf
+python3 tools/probe.py --text 'shall be filed' --context 300 https://www.example.gov/rule.pdf
+python3 tools/probe.py --twice https://www.example.gov/rule.pdf
+```
+
+| The probe says | Meaning | Do |
+|---|---|---|
+| `page      pdf, ... page(s), ... lines of text` | Both libraries can read the file | Go on |
+| `REFUSED: ...` under the `page` line | A scan, an encrypted file, or a download cut short | "When the source cannot be read" in the skill. Fetch nothing more. |
+| `marks a puller must account for (HANDLED): struck x20, underlined x96` | The kinds of mark in the file, each with a count | One `HANDLED` sentence for each kind (step 2) |
+| `twice     the second copy is the same file, byte for byte` | The fingerprint of the file is steady | Go on |
+| `twice     the second copy is a different file` | The server builds the file anew on each request | Leave a stub and say so in `coverage_notes` |
+
+Set `--limit` above the number of lines that the `page` line gives, send the output to a
+file in your work directory, and read it. For a file of up to about 30 pages read every
+line. For a longer one read the first three pages, the last page, and every page whose
+layout differs from the others: a table of contents, an appendix, a form, a table.
+
+One row of `--lines`:
+
+```text
+p1 at 108.0 to 504.7 gap   1.1 size 11.0 -- | (1) Assignment of Case to Judge. The clerk
+```
+
+| Part | Meaning |
+|---|---|
+| `p1` | The page |
+| `at 108.0 to 504.7` | Where the line starts and ends, in points from the left edge of the page |
+| `gap   1.1` | The white space above the line, in points. `top` on the first line of a page. |
+| `size 11.0` | The type size |
+| `B-`, `-I`, `BI`, `--` | `B` when every letter and digit of the line is bold, `I` when every letter is italic |
+| after the bar | The text: struck runs `~~like this~~`, linked words as a Markdown link |
+
+One row of `--marks` gives the page, the glyphs on the line, and how many of them are struck
+(`s`), underlined (`u`), coloured (`c`), italic (`i`) and raised (`r`). It lists only the
+lines that hold a mark.
+
+## 2. Decide six things
+
+Each one becomes a constant of the puller. Write down the numbers you read them from: your
+report gives them under `DECISIONS`, and the reviewer checks them.
+
+| Decide | Read it off | Becomes |
+|---|---|---|
+| Which lines are page furniture | In `--lines`, the rows at the top of each page (`gap   top` and the rows right under it) and the rows right before the next page begins. Furniture repeats from page to page: a court's name, a title, `Page 3 of 12`. | `FURNITURE` |
+| How far a paragraph's first line is set in | The smallest `at` value is the margin. Lines that go on a paragraph start there. First lines start further right. | `SET_IN` |
+| How large the gap above a new block is | The `gap` values fall into two groups: small ones between the lines of one paragraph, larger ones above a heading or a new block | `BLOCK_GAP` |
+| What makes a line a heading | The `B` flag, a larger size, a pattern such as `RULE 12.` at the start of the line | The heading test in `parse()`, and `UNIT_HEADING` |
+| What each kind of mark means in this file | `--marks`: read the words each mark lies on | `HANDLED` |
+| How the text begins and ends | The first and the last line that is not furniture | `FIRST_WORDS`, `LAST_WORDS` |
+
+A worked example, from the three emergency-change files of the King County Superior Court
+as they stood on 2026-12-20. Lines start at 72.0 (the margin, which wanders by 0.2), and
+first lines at 90.0 or further right, so the smallest set-in is 18 points: `SET_IN = 8.0`.
+Gaps inside a block run from 1.1 to 5.2 points and gaps above a new block from 9.6 upward:
+`BLOCK_GAP = 9.0`. Choose each value inside the empty band between the two groups, near its
+middle where you can. When the two groups overlap, that sign does not work for this file:
+leave it out of `starts()` and use the others.
+
+**The sentences of `HANDLED`.** One for each kind the `marks` line names. Each says what the
+mark means in this file and what the puller does with it, and each is true of every place
+the mark occurs: `--marks` shows them all. The reader does two things by itself: struck text
+is written `~~like this~~`, and the words under a link become a Markdown link. Every other
+mark is counted and the text is kept without it. So a sentence for underlining in a redline
+says that underlining marks added text and that the text is kept without a mark, and the
+notice at the top of the document says the same to its reader (`verbatim_notice()` takes
+extra lines). A mark you cannot explain from the text it lies on is a reason to stop and
+report, not to write a guess.
+
+**Furniture patterns.** A pattern is a regular expression that matches a whole line. It
+takes a line only at the top or the bottom of a page. The run prints, for each pattern, how
+many lines it took and up to three different ones of them. Write the pattern as narrowly
+as the lines allow: `Page \d+ of \d+`, never `.*\d+`.
+
+## 3. Scaffold
+
+For a new corpus add `--pdf` to the command of step 4. For a corpus that is already a stub:
+
+```bash
+python3 tools/new_puller.py us/wa/corpora/court-rules --pdf
+```
+
+The skeleton comes from `tools/templates/pdf_puller.py.tmpl`. It is on the rails already:
+`pdf_text()` reads the file with your `HANDLED` table and `FURNITURE` list, `parse()` groups
+the lines with `pdf_paragraphs()` and joins each group with `pdf_join()`, `expect_edges()`
+holds the first and last words, and `build_document()` fingerprints the file by its bytes
+(`fragments=[source.data]`) and compares the document with the second reading
+(`verify_text=text.check_text`). Do not change those calls.
+
+## 4. Fill it in
+
+| Constant | What it fixes |
+|---|---|
+| `PUBLISHER` | The publisher's name, as it reads in the notice at the top of the document |
+| `HANDLED` | One sentence per kind of mark (step 2). Written to `markup` in `corpus.yaml`, where readers see it. |
+| `FURNITURE` | The patterns of step 2. Leave the list empty for a file with no running lines. |
+| `SET_IN`, `BLOCK_GAP` | The two numbers of step 2, with a comment that gives the bands you measured |
+| `LONGEST` | A paragraph longer than this stops the puller, because it means paragraphs ran together. Raise it only for a file that really has a longer one. |
+| `UNIT_HEADING`, `MIN_UNITS`, `MIN_COVERAGE`, `FIRST_WORDS`, `LAST_WORDS`, `CURRENCY_NOTE` | As step 5 of `add-corpus` says |
+
+In `parse()`, the function `starts(previous, line)` says whether `line` begins a new
+paragraph. The skeleton lists five signs. Keep the ones this file uses and delete the rest:
+
+| Sign | Says a paragraph begins when | It misleads when |
+|---|---|---|
+| `line.bold != previous.bold` | Bold type starts or stops | A paragraph opens with a bold catchline on a line of its own type. Then test the heading another way. |
+| `line.size != previous.size` | The type size changes | A line holds mostly raised or small type |
+| `line.gap is not None and line.gap >= BLOCK_GAP` | White space stands above the line | The file sets every line far apart, or sets no space between paragraphs |
+| `line.indent >= margin + SET_IN` | The line is set in from the margin | A whole block is set in, such as a quotation or a list: every line of it then looks like a first line. Compare with the line above instead (`line.indent >= previous.indent + SET_IN`), or rely on the gap. |
+| `pdf_room_left(previous, line, right)` | The line above ended with room to spare for this line's first word, so the break was made on purpose | Blocks of different widths share one `right`. Give a narrower block its own right edge, or leave the sign out. |
+
+`line.gap` is `None` on the first line of a page, so a paragraph that runs over a page break
+stays one paragraph unless another sign speaks. That is what you want. Check it by eye at
+every page break (step 5).
+
+Headings are ours. Say in `parse()` what makes a line a heading in this file, and write it
+as `## ` for a division or `### ` for a unit, as `references/heading-patterns.md` says. A
+heading of two lines is joined into one. Text that is not operative (a history line, a
+comment, a note) goes under `notes_heading()` as in any puller. Raise `LayoutError` on
+anything you did not expect: text before the first heading, a heading of an unknown shape,
+a number that goes backwards.
+
+When you are done, delete the two lines at the top of `main()` that stop a scaffold, and
+every comment that says TODO.
+
+## 5. Run it, then compare by eye
+
+Run the puller. It prints what it left out as furniture, each link it could not write, and
+the result of the verbatim check. Then do all of this, with the `--lines` output beside
+the document:
+
+1. **Furniture.** Read each `left out as page furniture` line of the run. Every line named
+   there must be furniture, and each count must be the one you expect: a page number on
+   every page is taken as many times as the file has pages. Then search the document for
+   a page number or a running title that got through.
+2. **Paragraphs.** Compare where each paragraph begins and ends with the file: all of the
+   first page, the last page, both sides of every page break, and every place where the
+   file sets a list, a quotation or a table. A heading at the top of a page must not be
+   joined to the paragraph before it, and a sentence that runs over a page break must be one
+   paragraph.
+3. **Line ends.** Lines are joined with a space. A line that ends in a letter and a hyphen is
+   joined to a line that starts with a small letter without a space, and the hyphen stays.
+   Search the document for such words and say in your report how many there are.
+4. **Struck text.** Count the `~~` runs in the document and compare them with `--marks`.
+   Read two of them against the file.
+5. **Links.** Each Markdown link lies on the words the file lays it over. The run prints
+   `not written:` for a link that lies on no words: name those in `coverage_notes`.
+6. **Three units against the file**, as step 6 of `add-corpus` says, with `--text`.
+
+Give the result of each of the six under `DECISIONS` in your report. The reviewer repeats
+1, 2 and 4.
+
+## When the puller refuses
+
+| The run says | Meaning | Do |
+|---|---|---|
+| `the file uses marks this puller does not account for: underlined x96 (...)` | A kind of mark has no `HANDLED` sentence | Look at it with `--marks`, then write the sentence. Never add a sentence you have not checked against the lines. |
+| `the two libraries read the file differently. ...` | The two readings disagree on a page: columns, a table, or type one library cannot read | Read the page it names. If the text is set in columns or in a table, the file cannot be pulled: leave a stub that says so. Do not pick one reading. |
+| `the furniture pattern ... matches no line at the top or bottom of a page` | A pattern takes nothing | Read the first and last rows of a page in `--lines` again and correct the pattern, or remove it |
+| `matches the furniture pattern ... but has text between it and both edges of the page. Tighten the pattern` | A pattern also matches a line of the text | Make the pattern narrower |
+| `the first reading has the furniture line ... at an edge of the page and the second reading does not` | The two libraries place the line differently | Report it. The file may not be readable on that page. |
+| `a paragraph of ... characters, beginning ...` | Paragraphs ran together | The signs in `starts()` miss this file's breaks. Read the lines around the place it names and look at `SET_IN` and `BLOCK_GAP` again. |
+| `text does not begin with ...` or `text does not end with ...` | The edges moved | Furniture got through, or the file changed. Look at the first and last lines. |
+| `verbatim check: ...` | The document and the second reading differ | Read `references/puller-lessons.md`. The usual cause in a PDF is a line the puller dropped or moved. |
+| `the file does not end the way a PDF ends` | The download was cut short | Fetch it again with `--fresh`. If it stays that way, report it. |
+| `is a picture of a page (a scan)` or `the file is encrypted` | The publisher's text cannot be read from the file | Leave a stub. "When the source cannot be read" in the skill. |
+
+Never change a constant to get a failing run through. Each refusal means the puller's
+picture of the file is wrong, or the file is one the helpers cannot read.
+
+## Many files
+
+A rule set published as one PDF per rule is one corpus: one document per set, one unit per
+file, the files fetched one after another with `fetch_source(url, delay=...)`. Take the list
+of files from the publisher's own index page and guard its length. Read each file with the
+same `HANDLED`, `SET_IN` and `BLOCK_GAP`, and look at the `--lines` output of at least five
+files from different parts of the list before you trust one set of numbers for all of
+them. A furniture pattern that matches no line of a file is refused. Where only some of
+the files carry a running line, give each file the patterns that match one of its lines,
+as the `Change` class of the model does.
+
+The model for a puller that reads PDFs is
+`pullers/us/wa/king-county/courts/superior-court/local_rules.py`: its `PDF_HANDLED` table,
+its `PDF_FURNITURE` list, `change_paragraphs()` and the `Change` class. It reads pages and
+files in one puller, which is why its two tables have two names. A puller whose only
+source is a PDF keeps the names of the skeleton.

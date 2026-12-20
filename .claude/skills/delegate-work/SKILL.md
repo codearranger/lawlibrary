@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.2.2
+version: 0.2.3
 ---
 
 # Delegate Library Work
@@ -99,6 +99,7 @@ one when you start the worker.
 | A court record | mid | Every field is a statement of law, and the provisions have to be found |
 | A puller for one page with regular headings | mid | The rails catch what goes wrong. The headings and notes need care. |
 | A puller for many pages, or a page that mixes current text with history | mid with a close review, or strong | What a paragraph is can depend on type and position |
+| A puller for a PDF | mid with a close review, or strong | Where a paragraph begins is the puller's own reading of the file, and no check sees it. The reviewer compares paragraphs with the file (`review-unit`, section 5). |
 | A refresh where the puller writes and only dates change | small | |
 | A refresh where the puller refuses or the text changed | mid | Telling an amendment from parser drift is judgment |
 | A rail, a tool, a schema, an adapter, a skill | not delegated | |

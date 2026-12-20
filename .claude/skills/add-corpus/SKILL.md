@@ -10,13 +10,14 @@ description: >
   is fetched, looks at the official source with tools/probe.py, scaffolds
   corpus.yaml and a puller with tools/new_corpus.py, and writes the
   puller on the rails in tools/lib/pull.py: bounded text, a markup
-  census, qualified headings, notes kept apart from operative text, a
-  verbatim check, and guards that stop the puller when the page changes.
+  census, qualified headings, notes kept apart, a verbatim check, and
+  guards that stop it when the source changes. A source that is a PDF
+  has its own recipe.
   Then it reads the output against the live source and proves the unit
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.5.1
+version: 0.6.0
 ---
 
 # Add a Corpus
@@ -90,7 +91,7 @@ Read the `verdict` and `page` lines before anything else:
 | `verdict   REFUSED: robots.txt ...` | The site disallows the page, reserves a use of its pages (`Content-Signal`), or closes it to AI readers | "When the source cannot be read", below. Fetch nothing from that site. |
 | `verdict   REFUSED: ... redirects to ...` | The page moved, or the site answers this client with an error page | Find the page's present address on the publisher's site. If it leads to an error page, the site is refusing: "When the source cannot be read". |
 | `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
-| `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on. Read "Formats" in `docs/conventions.md` section 9 first, and look at the file with `--lines`. |
+| `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on with `references/pdf-sources.md`. For a PDF it takes the place of what steps 2, 5 and 6 here say about markers, tags and reading the output. |
 | `page      pdf, ...` with `REFUSED: ...` under it | The file is a scan, is encrypted or was cut short, so its text cannot be read | "When the source cannot be read" |
 | `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, "When the source cannot be read". |
 | `WARNING: the page holds only ... characters of text` | The site may have answered with a rejection or an error page and status 200 | Read the `text` line. A rejection is a refusal: "When the source cannot be read". A wrong address is corrected. |
@@ -152,6 +153,8 @@ This writes `library/<owner>/corpora/<name>/corpus.yaml` with `status: stub`, an
 skeleton from `tools/templates/puller.py.tmpl` at the path the naming rule fixes: `pullers/`,
 then the owner's path, then the corpus name with hyphens turned into underscores and `.py`.
 `--no-puller` writes the stub only. A `restricted-pointer-only` corpus never gets a puller.
+`--pdf` writes the skeleton for a source that is a PDF, from
+`tools/templates/pdf_puller.py.tmpl`.
 Pass `--description` (the tool writes none by itself) and `--license-notes` with what the
 terms page says. The tool leaves a TODO in `coverage_notes`: step 7 replaces it.
 
@@ -163,6 +166,7 @@ python3 tools/new_puller.py us/wa/corpora/court-rules
 ```
 
 This writes the same skeleton at the same path and adds the `puller` line to `corpus.yaml`.
+Add `--pdf` when the source is a PDF.
 The title, the type and the address come from the record. The puller reads the first of the
 record's `source_urls`; `--source-url` picks another one of them. When the page you need is
 not among them, add it to `source_urls` in `corpus.yaml` first, after the probe says it is
@@ -179,8 +183,11 @@ and read that puller in full first:
 | One page with history and superseded text beside the current text | `pullers/us/wa/constitution.py` |
 | A few pages, with links that carry meaning | `pullers/us/constitution.py` |
 | Many pages reached from an index, one document per set | `pullers/us/wa/king-county/courts/superior-court/local_rules.py` |
+| A PDF, or pages that link to PDFs | The same puller: its `PDF_HANDLED` table, `change_paragraphs()` and the `Change` class. Follow `references/pdf-sources.md`. |
 
-The constants at the top of the skeleton are the puller's contract:
+The constants at the top of the skeleton are the puller's contract. A skeleton made with
+`--pdf` has no markers and no `VOLATILE` list: `references/pdf-sources.md` gives its
+constants.
 
 | Constant | What it fixes |
 |---|---|
@@ -264,6 +271,10 @@ Then, in this order:
 4. **Search the document for page furniture**: navigation labels, "Back to top", a footer.
 5. **Compare two numbered lists with the page.** The extractor writes list numbers by
    counting, and the verbatim check does not see them.
+
+For a document pulled from a PDF, step 5 of `references/pdf-sources.md` takes the place of
+items 2 to 5: where a paragraph begins is the puller's own reading of the file, and only a
+comparison by eye can prove it.
 
 ## 7. Finish the record
 

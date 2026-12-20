@@ -14,7 +14,7 @@ description: >
   changed provisions with a quote for each, and proves the result with
   tools/check_unit.py. Project-scoped maintainer skill; not shipped in
   the plugin.
-version: 0.4.0
+version: 0.4.1
 ---
 
 # Refresh a Corpus
@@ -73,6 +73,13 @@ python3 tools/lookup.py us/wa/king-county/corpora/charter/charter#section-110
 Look at `source_updated` and `currency_note` in the diff too. If the text changed and they did
 not, the puller is not reading the page's currency statement correctly.
 
+**A corpus pulled from a PDF.** A PDF is fingerprinted by its bytes, so any new file changes
+`source_sha256`. A new file can be laid out differently from the old one, and no check sees
+a paragraph break that moved. Whenever the fingerprint of a PDF changed, compare the
+document with the file by eye again, as step 5 of
+`../add-corpus/references/pdf-sources.md` says, also when the diff shows no change of
+text.
+
 ## 4. If the puller refused
 
 Read the message. It names the rail that stopped it.
@@ -82,6 +89,7 @@ Read the message. It names the rail that stopped it.
 | A start or end marker was not found | The page layout changed | Look at the page again (`add-corpus`, step 2) and choose new markers |
 | The source uses markup the puller does not account for | The publisher started using a tag it did not use before | Look at what the tag marks. It may be how the page now shows amended or repealed text. Add it to `HANDLED` with a sentence that says so, and handle it. |
 | The verbatim check failed | The parser no longer fits the page | `../add-corpus/references/puller-lessons.md` lists the usual causes |
+| A PDF: marks the puller does not account for, two libraries that read the file differently, a furniture pattern that matches nothing, a paragraph that is too long | The publisher's new file is marked or laid out differently | `../add-corpus/references/pdf-sources.md` has a table of these messages. Look at the new file with `--lines` and `--marks` before changing a constant. |
 | The text does not begin or end as expected | A boundary moved, or the first or last provision really changed | Check the live page before touching `FIRST_WORDS` or `LAST_WORDS` |
 | Fewer units than the minimum | The parse lost units, or the source really has fewer | Count on the live page. Change `MIN_UNITS` only when the source's own count changed, and say which units went. |
 | A redirect, a 404 | The page moved | Find the page's present address on the publisher's site with the probe. Update the puller, `source_urls` and the jurisdiction's `official_sources`. |

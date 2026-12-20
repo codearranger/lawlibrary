@@ -185,7 +185,9 @@ RESULT: done, or: stopped at <step> because <reason>
 ADDED: what the unit adds, with counts (records, documents, citable units)
 SOURCES OPENED: each address opened today, one per line, with the probe's verdict
 DECISIONS: each choice you made and why, one line each (the ID, level or kind; the licence
-  status; the markers; each HANDLED entry; MIN_UNITS; MIN_COVERAGE; each left_out entry)
+  status; the markers; each HANDLED entry; MIN_UNITS; MIN_COVERAGE; each left_out entry;
+  for a PDF also each furniture pattern, the numbers behind SET_IN and BLOCK_GAP, and what
+  each item of the comparison by eye found)
 LEFT OUT: each statement, field or part of the source you left out, and why
 STUBS: each stub you left, and what blocked the text
 CHECK: the whole output of your last tools/check_unit.py run, pasted, not summarized
