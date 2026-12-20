@@ -56,26 +56,39 @@ whole publisher.
 
 - **PDF.** Most court rules are published only as PDF. `pdf_text()` reads a PDF that holds
   its text in one column, with the same rails as a page: two libraries must read the same
-  characters, struck and underlined text and the other marks are counted and must be
-  accounted for, and a scan, an encrypted file and a file cut short are refused
-  (`docs/conventions.md`, sections 7 and 9). `tools/new_corpus.py --pdf` scaffolds a puller
-  for one, and `tools/probe.py --lines` and `--marks` show the layout and the marks it reads
-  from. The first text pulled this way is the emergency changes to three local rules of the
-  King County Superior Court. Still to come, in this order: bounding the text inside a file
-  that also holds a cover, a table of contents or an index, and taking page furniture out
-  before the two readings are compared, since two libraries can order the parts of a
-  running head differently; a rule for words broken at the ends of lines; a way for a puller
-  to say what the page shows for a glyph the file calls by a wrong character; tables and
-  pages set in columns; and scans, which need character recognition and a second reading to
-  check it against. Eight files of court rules were looked at on 2026-12-20, and their
-  corpora say what each look showed. One can be read as it stands: the Local Supplemental
-  Admiralty Rules of the W.D. Wash. The Rules of the Supreme Court are the nearest of the
-  others, and need the first three steps: their two readings differ on 4 of 86 pages, the
-  file holds a table of contents and an index, and about one line in eight ends in a letter
-  and a hyphen. The pamphlet of the Federal Rules of Evidence needs the same three, with 37
-  of its 44 pages read differently. The W.D. Wash. magistrate judge rules need the fourth
-  step alone. The Ninth Circuit's handbook, the W.D. Wash. civil, criminal and patent rules
-  read differently on nearly every page, and why has not been looked into.
+  characters and end each word in the same place, struck and underlined text and the other
+  marks are counted and must be accounted for, and a scan, an encrypted file, a file cut
+  short and a file that gives no character for a glyph are refused (`docs/conventions.md`,
+  sections 7 and 9). `tools/new_corpus.py --pdf` scaffolds a puller for one, and
+  `tools/probe.py` gives the four counts that say whether a file can be read as it stands,
+  with `--lines` and `--marks` for the layout and the marks. The first text pulled this way
+  is the emergency changes to three local rules of the King County Superior Court. Eleven
+  more files of court rules were looked at on 2026-12-20, and their corpora say what each
+  look showed. None can be pulled as it stands. Still to come, in this order:
+  1. Settling where a word ends when the two libraries split it differently, from the gap
+     the page leaves between the glyphs, with each settled place counted and recorded. The
+     Local Supplemental Admiralty Rules of the W.D. Wash. need this step alone: 34 words on
+     13 pages.
+  2. Bounding the text inside a file that also holds a cover, a table of contents or an
+     index, and taking page furniture out before the two readings are compared, since two
+     libraries can order the parts of a running head differently.
+  3. A rule for words broken at the ends of lines. The Rules of the Supreme Court need steps
+     1 to 3: 43 words split differently, 4 of 86 pages read differently, a table of contents
+     and an index, and about one line in eight ending in a letter and a hyphen.
+  4. A way for a puller to say what the page shows for a glyph the file calls by a wrong
+     character. The W.D. Wash. magistrate judge rules need steps 1 and 4. The pamphlets of
+     the Federal Rules of Evidence, of Civil Procedure and of Criminal Procedure need steps
+     2 to 4 at the least, with 37 of 44, 132 of 142 and 86 of 95 pages read differently.
+  5. Tables and pages set in columns.
+  6. Scans, and files that give no characters for their glyphs, which need character
+     recognition and a second reading to check it against. The pamphlet of the Federal Rules
+     of Appellate Procedure is such a file, and the bodies of its forms are pictures.
+
+  The Ninth Circuit's handbook and the W.D. Wash. civil, criminal and patent rules read
+  differently on nearly every page, and why has not been looked into. Which edition of the
+  federal rules to hold is open as well: on 2026-12-20 the publisher's pages said the
+  evidence and the appellate rules were amended effective December 1, 2026, and the
+  pamphlets they linked were still the ones dated December 1, 2025.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
   regulations, Akoma Ntoso, and the legislation XML that the United Kingdom and the European
   Union publish.

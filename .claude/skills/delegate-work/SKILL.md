@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.3.0
+version: 0.4.0
 ---
 
 # Delegate Library Work
@@ -84,6 +84,17 @@ Settle what a worker should not have to decide, and give it as `FACTS`:
 
 - anything the probe refused. A worker told at the start that a publisher is closed leaves a
   stub in minutes. One that finds out alone may try to get around it.
+- for a PDF: the four counts the probe prints for the file.
+
+  ```bash
+  python3 tools/probe.py https://www.example.gov/rule.pdf
+  ```
+
+  Give out a puller for a PDF only when the pages read differently, the glyphs with no
+  character and the words split differently are all zero, and no more than one line in fifty
+  ends in a letter and a hyphen. Any other file is a second look that ends in a stub's note
+  (`../add-corpus/references/pdf-sources.md`, "A file that cannot be pulled yet"), and that
+  is a unit for the small tier.
 
 Do not scout the unit to its end. Finding the provisions and reading them is the worker's job,
 and the evidence file shows whether it was done.
@@ -125,6 +136,27 @@ review, from looking at rendered pages: a file that both libraries read alike an
 calls section signs by wrong characters, and "underlining" that was the white borders of
 table cells. No count showed either. A file's pages are looked at by the reviewer before
 anything is said about what a puller can do with it.
+
+What a batch of three second looks and one PDF puller showed:
+
+- With the rules for a stub's note in `add-corpus`, the small tier wrote its notes in plain
+  sentences, got every count right, and looked at the rendered pages itself: what it said a
+  page shows held in each place the review looked. The notes were still written again, to
+  one pattern and with what the publisher's page said about the edition, which one worker
+  of three had quoted.
+- The mid tier, given a puller for a PDF that the probe called readable, wrote the whole
+  puller, and the verbatim check stopped the run on a word the two libraries split
+  differently. The worker did what `add-corpus` says: it loosened nothing, deleted the
+  puller, left the stub with a note and named the cause. One run was spent on a finding the
+  probe should have made, so the probe now prints that count and section 3 says to read it
+  first.
+- Two of the four reports named a fault in the tools under `INSTRUCTIONS`: a file that
+  stopped the reader with an error of its own, and the probe and the check disagreeing
+  about one file. Each became a fix with a test before the next batch.
+- A rail that learns to see more makes older notes say too little. After the reader began
+  to compare where words end, two notes landed one batch earlier were short by one
+  obstacle. When a rail changes, run the probe again on every stub of that format and
+  correct each note as a unit of its own.
 
 ## 5. Prepare a worktree and a work directory
 
