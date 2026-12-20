@@ -12,5 +12,5 @@ license:
   basis: us-federal-work
   notes: Federal court rules are works of the United States Government.
 status: stub
-coverage_notes: Not pulled yet. The format of the published rules has not been examined.
+coverage_notes: 'Holds no text yet. The court''s Rules of Practice and Procedure page says "The rules of this court, effective June 1, 2026, are laid out in a handbook", which holds the Federal Rules of Appellate Procedure, the Ninth Circuit Rules and the Circuit Advisory Committee Notes, and links it as one PDF: https://cdn.ca9.uscourts.gov/datastore/uploads/frap-June%201%202026.pdf. As read on 2026-12-20 the file has 200 pages, and its cover is dated "1 June 2026". The library''s PDF reader cannot take this file as it stands. The reader reads a file with two libraries and takes it only when both give the same text: here they differ on 198 of the 200 pages. The file also holds more than the circuit rules. Before the first rule, on page 20, it has a cover, a "PREAMBLE", a "TABLE OF CONTENTS" on pages 3 to 10, a "FOREWORD" and a part headed "COURT STRUCTURE AND PROCEDURES". From page 20 on, each Federal Rule of Appellate Procedure is followed by the circuit rules and advisory committee notes that belong to it, so the circuit rules stand between the federal rules and not apart from them.'
 documents: []
