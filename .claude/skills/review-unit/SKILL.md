@@ -14,7 +14,7 @@ description: >
   honest, and whether three units read the same as the live page. It ends
   in one decision: land, send back, take over, or reduce to a stub.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.5.0
+version: 0.6.0
 ---
 
 # Review a Unit
@@ -125,7 +125,7 @@ The check printed each new statement with its quotes. For each one:
 | `within`, `member_of`, `territory`, `divisions` | Does each rest on a provision, and is `territory_complete` honest about places the library does not hold? |
 | `official_sources` | Is each the publisher's own page for that kind of law, not a mirror, a search result or a commercial database? Is each `kind` the one other records use for such a page (`calendar` is a hearing calendar, not a list of holidays)? |
 | `license` | Open `terms_url`. Do `status`, `basis` and `notes` say what the page says? Is `needs_review` set wherever the checklist says so? A reservation in robots.txt is recorded, not argued away. A stub's licence is read from the publisher's terms page like any other, never copied from a neighbouring record. |
-| `coverage_notes`, `currency_note` | Do they say what is held, what is left out, and what the source says about its date? In a stub's note, is every address, count and date one the probe prints today? Run the probe on the unit's cache, which asks the publisher nothing, and compare each one. Is the note worded as `../add-corpus/SKILL.md` says under "How a stub's note is written"? A note in a tool's labels is written again by you: it is quicker than sending it back. When the source is a PDF, write the file out with `--save` and look at its pages before the note lands, as "Look at the page" in `../add-corpus/references/pdf-sources.md` says: a file whose counts are clean can still call a glyph by a wrong character, and a mark the probe counts can be one that no reader sees. |
+| `coverage_notes`, `currency_note` | Do they say what is held, what is left out, and what the source says about its date? Open the page that links the file and read what it says about the edition: a page can link an older print and say that the text has been amended since, and the note then quotes that. In a stub's note, is every address, count and date one the probe prints today? Run the probe on the unit's cache, which asks the publisher nothing, and compare each one. Is the note worded as `../add-corpus/SKILL.md` says under "How a stub's note is written"? A note in a tool's labels is written again by you: it is quicker than sending it back. When the source is a PDF, write the file out with `--save` and look at its pages before the note lands, as "Look at the page" in `../add-corpus/references/pdf-sources.md` says: a file whose counts are clean can still call a glyph by a wrong character, and a mark the probe counts can be one that no reader sees. |
 
 ### A puller
 

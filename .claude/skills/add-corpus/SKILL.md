@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.10.0
+version: 0.11.0
 ---
 
 # Add a Corpus
@@ -355,6 +355,10 @@ your brief. It is what the next look at the stub starts from.
    beside the count it was worked out from stay out.
 7. A fault of the tools is no fact about the source. When a tool stops with an error of its
    own, the note stays as it was and your report says what the tool printed.
+8. Read what the page that links a file says about the edition, and quote it. A page can
+   link last year's print and say beside the link that the text has been amended since:
+   find it with `--text 'amended|effective|updated'` on that page. A note that gives only
+   the date on the file's cover lets a reader take an old text for the current one.
 
 The note of the Rules of the Supreme Court is a pattern (the corpus
 `us/courts/scotus/corpora/rules`):
