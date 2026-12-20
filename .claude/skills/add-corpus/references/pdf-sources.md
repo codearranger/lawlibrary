@@ -75,15 +75,15 @@ pamphlets have all three.
 
 | Shape | How you see it | Why it stops |
 |---|---|---|
-| The two readings differ | The probe prints `WARNING: page ...` lines that end in `A puller refuses this file` | `pdf_text()` refuses the whole file when one page reads differently in the two libraries. It does so also when that page is a cover, or when the difference lies in a running head. |
+| The two readings differ | The probe's line `pages the two libraries read differently:` gives a number above 0, and a `WARNING: page ...` line names each page | `pdf_text()` refuses the whole file when one page reads differently in the two libraries. It does so also when that page is a cover, or when the difference lies in a running head. |
 | The file holds more than the text | Around the rules stand a cover, a title page, a table of contents, an index, forms or an appendix | The helpers cannot yet bound the text inside a file, as `between()` bounds it on a page. The whole file is compared, so the other parts cannot be left out. |
-| Words are broken at the ends of lines | More than one row in fifty of `--lines` ends in a letter and a hyphen, such as `com-` above `pilation` | The reader keeps such a hyphen, because the file does not say whether it belongs to the word. A text full of broken words cannot be searched or quoted. |
+| Words are broken at the ends of lines | The probe's line `lines that end in a letter and a hyphen:` says `more than one in fifty`. In `--lines` such a row ends like `com-` above `pilation`. | The reader keeps such a hyphen, because the file does not say whether it belongs to the word. A text full of broken words cannot be searched or quoted. |
 
 A file of any of these shapes stays a stub. Follow "When the source cannot be read" in the
 skill, and in `coverage_notes` say after "Holds no text yet.": what the publisher
 publishes and at which address, the day you looked, how many pages the file has, and which
-of the three shapes stops a puller, with the probe's own words or your count. Say nothing
-you did not see in the probe's output. A person or a later tool may open such a file, so
+of the three shapes stops a puller, with the two counts as the probe printed them. Say
+nothing you did not see in the probe's output. A person or a later tool may open such a file, so
 the note is what the next reader starts from.
 
 A file that is the text and nothing else, apart from its page furniture, goes on to

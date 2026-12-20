@@ -16,7 +16,9 @@ A PDF is read the way a puller reads one (pull.read_pdf): by two libraries, with
 written ~~like this~~. The page line then also gives the pages, the lines of text, and the
 marks a puller must account for (struck and underlined text, colour, pictures, links, notes,
 form fields). A file that cannot be the publisher's text (a scan, an encrypted file, a
-download cut short) is REFUSED. --lines shows the layout a puller reads paragraphs from, and
+download cut short) is REFUSED. Two counts say whether a puller can read the file as it
+stands: the pages the two libraries read differently, and the lines that end in a letter and
+a hyphen. --lines shows the layout a puller reads paragraphs from, and
 --marks shows which lines carry the marks, so that what each mark means in this file can be
 read off the text it lies on.
 
@@ -160,6 +162,13 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
     lines += [f"            WARNING: {line}. A puller refuses this file" for line in read.disagreements]
     if read.empty_pages:
         lines.append(f"            pages with no text: {', '.join(map(str, read.empty_pages))}")
+    differing = {m.group(1) for m in (re.match(r"page (\d+):", line) for line in read.disagreements) if m}
+    lines.append(f"            pages the two libraries read differently: {len(differing) or len(read.disagreements)} of {read.pages}")
+    broken = sum(1 for line in read.lines if pdf.ends_in_hyphen(line))
+    lines.append(
+        f"            lines that end in a letter and a hyphen: {broken:,} of {len(read.lines):,}"
+        + (" (more than one in fifty: the file breaks words at the ends of lines)" if broken * 50 > len(read.lines) else "")
+    )
     plain = read.text
     lines.append(f"  text      | {_clip(plain, args.show)}")
     if args.lines:

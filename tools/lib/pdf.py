@@ -554,6 +554,13 @@ def paragraphs(lines: Iterable[Line], starts: Callable[[Line | None, Line], bool
 
 
 _BROKEN_WORD = re.compile(r"[^\W\d_]-$")
+
+
+def ends_in_hyphen(line: Line) -> bool:
+    """Whether the line ends in a letter and a hyphen: a word broken at the end of the line,
+    or a hyphenated word that happens to stand there. The file does not say which."""
+    return bool(_BROKEN_WORD.search(line.plain))
+
 # Two links to one address with nothing but white space between them: one link cut by a line end.
 _SAME_LINK = re.compile(r"\]\(([^)\s]*)\)(\s*)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\1\)")
 

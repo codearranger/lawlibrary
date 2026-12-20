@@ -1363,6 +1363,36 @@ def test_the_probe_shows_which_lines_of_a_pdf_carry_marks(web, tmp_path, monkeyp
     assert "marks     0 of 3 lines hold struck, underlined, coloured, italic or raised type" in out and " glyphs s" not in out
 
 
+def test_the_probe_counts_what_decides_whether_a_pdf_can_be_pulled(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(RULE_PDF)
+    assert probe.main([URL + ".pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "pages the two libraries read differently: 0 of 1\n" in out
+    assert "lines that end in a letter and a hyphen: 0 of 4\n" in out
+
+    # A file typeset with words broken at the ends of its lines, and a second page that the
+    # two libraries read in different orders.
+    typeset = [
+        ("text", 72, 700, "The clerk keeps the calen-"),
+        ("text", 72, 686, "dar of the court and en-"),
+        ("text", 72, 672, "ters each order in it."),
+    ]
+    web[URL + "-typeset.pdf"] = make_pdf(typeset, [("text", 72, 700, "First line."), ("text", 72, 686, "Second line.")])
+    import pypdf
+
+    real = pypdf.PageObject.extract_text
+    monkeypatch.setattr(
+        pypdf.PageObject, "extract_text",
+        lambda self, *a, **k: "Second line. First line." if "First line." in real(self, *a, **k) else real(self, *a, **k),
+    )
+    assert probe.main([URL + "-typeset.pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "WARNING: page 2: the two readings hold the same words in a different order (columns, or a table). A puller refuses this file" in out
+    assert "pages the two libraries read differently: 1 of 2\n" in out
+    assert "lines that end in a letter and a hyphen: 2 of 5 (more than one in fifty: the file breaks words at the ends of lines)\n" in out
+
+
 LINKED_PDF = [
     ("text", 72, 700, "Set the hearing on the scheduling page, then file."),
     ("link", 182, 697, 267, 710, "https://www.example.gov/hearings"),  # over "scheduling page,"
