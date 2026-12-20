@@ -341,9 +341,11 @@ hold them:
 - Typesetting. A ligature glyph is written as its letters, and a no-break space as a space.
 
 Struck text in a PDF is text with a rule drawn through it. The reader finds the rule by where
-it lies and writes the run `~~like this~~`, as for a page. Pages are read from the top down:
-a page set in columns is read wrongly, the two readings then disagree on the order, and the
-puller stops.
+it lies and writes the run `~~like this~~`, as for a page. A link in a PDF is a rectangle laid
+over the page with an address behind it: the words under it are written as a Markdown link. A
+link that lies on no words cannot be written, and the puller prints it. Pages are read from
+the top down: a page set in columns is read wrongly, the two readings then disagree on the
+order, and the puller stops.
 
 A document never holds leftover HTML tags or entities, control characters, or the replacement
 character. The validator rejects each of them.
@@ -421,7 +423,7 @@ one way of doing that.
 | `between()` | A missing end marker pulling in the rest of the page. Both markers must be present. |
 | `require_handled()` | Dropping markup that carries legal meaning. Links, struck text, insertions, underlining, italics, superscripts and subscripts, tables and images are counted, and the puller must say how it treats each kind that occurs. |
 | `verbatim_check()` | Altered, invented, reordered or dropped text. Every paragraph must be one unbroken run of the source, character for character apart from white space, and source text the document passes over must have become a heading or be named in `left_out`. |
-| `pdf_text()` | Reading a PDF as if it were plain text. Two libraries must read the same characters on every page. Struck and underlined text, colour, italics, raised glyphs, pictures, links, notes, form fields and ruled lines are counted, and the puller must say how it treats each kind that occurs. A scan, an encrypted file and a file cut short are refused. Running heads and page numbers are taken out only by patterns the puller names, and the lines each pattern took are printed. |
+| `pdf_text()` | Reading a PDF as if it were plain text. Two libraries must read the same characters on every page. Struck text comes marked `~~like this~~` and the words under a link as a Markdown link. Struck and underlined text, colour, italics, raised glyphs, pictures, links, notes, form fields and ruled lines are counted, and the puller must say how it treats each kind that occurs. A scan, an encrypted file and a file cut short are refused. Running heads and page numbers are taken out only by patterns the puller names, and the lines each pattern took are printed. |
 | `expect_edges()` | A boundary that moved. The text must begin and end with the words the puller expects. |
 | `build_document()` | A document that skipped the checks. It runs them, counts the headings and fingerprints the source. |
 | `build_document(volatile=...)` | A fingerprint that changes when the source did not. It names the values a server writes anew on each request, and refuses a pattern that would take out anything else. |

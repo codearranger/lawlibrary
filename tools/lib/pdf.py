@@ -12,6 +12,8 @@ is a drawing. Three things follow.
                   text is ordinary text with a rule under it. Read without the rules, a
                   redline gives deleted words as if they were in force. The census finds the
                   rules by where they lie, and a struck run is written ``~~like this~~``.
+                  A link is a rectangle laid over the page with an address behind it: the
+                  words under it are written ``[like this](address)``.
   Paragraphs are a guess.  A line says where it starts, how far it is from the line above, its
                   type size and whether it is bold. The puller says which lines start a
                   paragraph, since that differs from one family of documents to the next. No
@@ -46,13 +48,16 @@ WHAT = {
     "italic": "letters set in an italic face",
     "raised": "small glyphs set above the line, such as footnote marks",
     "image": "pictures on a page (a seal, a signature, a scanned exhibit)",
-    "link": "links attached to a page; their targets are not in the text",
+    "link": "links laid over a page. The words under a link to an address are written [like this](address)",
     "note": "notes, highlights or stamps attached to a page; they are not in the text",
     "form": "form fields; what is typed into a field is not in the text",
     "rule": "ruled lines that touch no text, such as a separator or the grid of a table",
 }
 
 STRIKE = "~~"
+# A link as it is written into a line: [words](address). The words may hold one pair of
+# square brackets.
+_LINK_MARK = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(([^)\s]*)\)")
 
 # A rule this thin, in points, is a line and not a box.
 _THIN = 2.0
@@ -83,7 +88,7 @@ class Line:
     """One line of a page, as a reader sees it."""
 
     page: int  # counted from 1
-    text: str  # white space squeezed; struck runs written ~~like this~~
+    text: str  # white space squeezed; struck runs written ~~like this~~, linked words [like this](address)
     indent: float  # where the first glyph starts, in points from the left edge of the page
     right: float  # where the last glyph ends
     top: float  # from the top edge of the page down to the top of the line, in points
@@ -94,11 +99,21 @@ class Line:
     struck: int = 0  # glyphs a rule is drawn through
     underlined: int = 0  # glyphs a rule is drawn under
     coloured: int = 0  # glyphs in a colour other than black or a tone near it
+    words: str | None = None  # the glyphs alone, as the reader found them; None on a line made by hand
 
     @property
     def plain(self) -> str:
-        """The text without strike marks."""
-        return self.text.replace(STRIKE, "")
+        """The text without strike marks and link marks."""
+        return self.words if self.words is not None else unmarked(self.text)
+
+
+@dataclass
+class Link:
+    """One link laid over a page."""
+
+    page: int
+    target: str | None  # the address behind it; None when it leads to a place in the file itself
+    words: str  # the words under it, which the line carries as [words](target); "" when it lies on no text
 
 
 @dataclass
@@ -111,14 +126,16 @@ class PdfRead:
     census: dict[str, int]
     disagreements: list[str] = field(default_factory=list)  # pages the two libraries read differently
     empty_pages: list[int] = field(default_factory=list)
+    links: list[Link] = field(default_factory=list)
 
     @property
     def text(self) -> str:
         """The text for searching and for quotes: each page as one run of text, a blank line
         between pages. Lines are joined as ``join`` joins them, so a passage that runs over
-        the end of a line can be found, and a struck run stays marked."""
+        the end of a line can be found. A struck run stays marked, since a quote may not
+        rest on it. Link marks are left out: a quote is words, not addresses."""
         return "\n\n".join(
-            join([line for line in self.lines if line.page == number])
+            unlinked(join([line for line in self.lines if line.page == number]))
             for number in sorted({line.page for line in self.lines})
         )
 
@@ -162,24 +179,56 @@ def _black(colour) -> bool:
     return max(tone) <= _DARK
 
 
-def _marked(glyphs: list[tuple[str, bool]]) -> str:
-    """Join glyphs into text, writing each struck run ``~~like this~~``. A space is struck when
-    the glyphs on both sides of it are."""
-    text = "".join(ch for ch, _ in glyphs)
-    flags: list[bool | None] = [None if ch.isspace() else struck for ch, struck in glyphs]
-    known = [n for n, flag in enumerate(flags) if flag is not None]
+def unlinked(text: str) -> str:
+    """``text`` with each ``[words](address)`` written as its words alone."""
+    return _LINK_MARK.sub(r"\1", text)
+
+
+def unmarked(text: str) -> str:
+    """``text`` without link marks and strike marks."""
+    return unlinked(text).replace(STRIKE, "")
+
+
+def _target(address: str) -> str:
+    """An address as it is written inside a link mark, which ends at a space or a bracket."""
+    return address.strip().replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+
+
+def _marked(glyphs: list[tuple[str, bool, str | None]]) -> str:
+    """Join glyphs into text. A struck run is written ``~~like this~~`` and the words under a
+    link ``[like this](address)``, with a struck run inside a link marked inside it. A space
+    belongs to a run when the glyphs on both sides of it do."""
+    struck: list[bool | None] = [None if ch.isspace() else flag for ch, flag, _ in glyphs]
+    linked: list[str | None] = [link for _, _, link in glyphs]
+    known = [n for n, flag in enumerate(struck) if flag is not None]
     for a, b in zip(known, known[1:]):
         for n in range(a + 1, b):
-            flags[n] = bool(flags[a] and flags[b])
+            struck[n] = bool(struck[a] and struck[b])
+            linked[n] = linked[a] if linked[a] == linked[b] else None
+    for n, flag in enumerate(struck):
+        if flag is None:  # white space before the first glyph or after the last
+            struck[n], linked[n] = False, None
     out: list[str] = []
     inside = False
-    for ch, flag in zip(text, flags):
+    link: str | None = None
+    for (ch, _, _), flag, target in zip(glyphs, struck, linked):
+        if target != link:
+            if inside:
+                out.append(STRIKE)
+                inside = False
+            if link is not None:
+                out.append(f"]({link})")
+            if target is not None:
+                out.append("[")
+            link = target
         if bool(flag) != inside:
             out.append(STRIKE)
             inside = not inside
         out.append(ch)
     if inside:
         out.append(STRIKE)
+    if link is not None:
+        out.append(f"]({link})")
     return _squeeze("".join(out))
 
 
@@ -210,7 +259,10 @@ def _walk(layout):
     return pieces, pictures, shapes
 
 
-def _page_lines(number: int, layout, census: collections.Counter) -> list[Line]:
+def _page_lines(number: int, layout, census: collections.Counter, links: Sequence[tuple] = ()) -> list[Line]:
+    """The lines of one page. ``links`` holds ``(x0, y0, x1, y1, target, found)`` for each link
+    to an address on the page, in the page's own coordinates; the words found under a link
+    are added to its ``found`` list."""
     from pdfminer.layout import LTChar
 
     pieces, pictures, shapes = _walk(layout)
@@ -239,15 +291,15 @@ def _page_lines(number: int, layout, census: collections.Counter) -> list[Line]:
     above: float | None = None
     for row in rows:
         row.sort(key=lambda p: p.x0)
-        glyphs: list[tuple[str, bool]] = []
+        glyphs: list[tuple[str, bool, str | None]] = []
         chars = []
         for piece in row:
             if glyphs:
-                glyphs.append((" ", False))
+                glyphs.append((" ", False, None))
             for obj in piece:
                 text = normal(obj.get_text())
                 if not isinstance(obj, LTChar) or not text.strip():
-                    glyphs.append((" ", False))
+                    glyphs.append((" ", False, None))
                     continue
                 struck = under = False
                 for n, rule in enumerate(rules):
@@ -260,10 +312,20 @@ def _page_lines(number: int, layout, census: collections.Counter) -> list[Line]:
                     elif _UNDER[0] <= where <= _UNDER[1]:
                         under = True
                         used.add(n)
-                glyphs.append((text, struck))
+                x, y = (obj.x0 + obj.x1) / 2, (obj.y0 + obj.y1) / 2
+                over = next((n for n, (x0, y0, x1, y1, *_) in enumerate(links) if x0 <= x <= x1 and y0 <= y <= y1), None)
+                glyphs.append((text, struck, None if over is None else f"{over}"))
                 chars.append((obj, text, struck, under))
         if not chars:
             continue
+        # Each link is known by its number while the line is put together, so that two links
+        # to one address that lie side by side stay two. The number then gives way to the address.
+        marked = _marked(glyphs)
+        for n, (*_, target, found) in enumerate(links):
+            for m in _LINK_MARK.finditer(marked):
+                if m.group(2) == f"{n}":
+                    found.append(unmarked(m.group(1)))
+        marked = _LINK_MARK.sub(lambda m: f"[{m.group(1)}]({_target(links[int(m.group(2))][4])})", marked)
         sizes = collections.Counter(round(c.size, 1) for c, *_ in chars)
         size = sizes.most_common(1)[0][0]
         base = statistics.median(c.y0 for c, *_ in chars if round(c.size, 1) == size)
@@ -272,7 +334,8 @@ def _page_lines(number: int, layout, census: collections.Counter) -> list[Line]:
         italic = sum(1 for c in alpha if _ITALIC.search(c.fontname or ""))
         line = Line(
             page=number,
-            text=_marked(glyphs),
+            text=marked,
+            words=_squeeze("".join(ch for ch, *_ in glyphs)),
             indent=round(min(c.x0 for c, *_ in chars), 1),
             right=round(max(c.x1 for c, *_ in chars), 1),
             top=round(layout.height - max(c.y1 for c, *_ in chars), 1),
@@ -322,12 +385,27 @@ def read_pdf(data: bytes) -> PdfRead:
         form = root.get("/AcroForm")
         fields = form.get_object().get("/Fields") if form is not None else None
         census["form"] += len(fields.get_object()) if fields is not None else 0
-        for page in reader.pages:
+        # Each link: the page it lies on, its rectangle in the coordinates the first reading
+        # uses, the address behind it, and the words the first reading finds under it.
+        laid: list[tuple[int, tuple[float, float, float, float] | None, str | None, list[str]]] = []
+        for number, page in enumerate(reader.pages, 1):
             annots = page.get("/Annots")
             for annot in annots.get_object() if annots is not None else []:
-                subtype = str(annot.get_object().get("/Subtype"))
+                annot = annot.get_object()
+                subtype = str(annot.get("/Subtype"))
                 if subtype == "/Link":
                     census["link"] += 1
+                    action = annot.get("/A")
+                    action = action.get_object() if action is not None else {}
+                    address = action.get("/URI") if str(action.get("/S")) == "/URI" else None
+                    rect = None
+                    if annot.get("/Rect") is not None and not page.rotation % 360:
+                        # The first reading counts from the corner of the page; the file counts from
+                        # wherever the page's box begins. A turned page is left alone.
+                        left, bottom = float(page.mediabox.left), float(page.mediabox.bottom)
+                        xa, ya, xb, yb = (float(v) for v in annot["/Rect"])
+                        rect = (min(xa, xb) - left, min(ya, yb) - bottom, max(xa, xb) - left, max(ya, yb) - bottom)
+                    laid.append((number, rect, None if address is None else str(address), []))
                 elif subtype not in ("/Widget", "/Popup"):
                     census["note"] += 1
     except PyPdfError as exc:
@@ -338,7 +416,8 @@ def read_pdf(data: bytes) -> PdfRead:
     count = 0
     try:
         for count, layout in enumerate(_layouts(data), 1):
-            found = _page_lines(count, layout, census)
+            here = [(*rect, address, found) for number, rect, address, found in laid if number == count and rect and address]
+            found = _page_lines(count, layout, census, here)
             if not found:
                 empty.append(count)
             lines += found
@@ -369,6 +448,7 @@ def read_pdf(data: bytes) -> PdfRead:
         census={kind: census[kind] for kind in CENSUS if census[kind]},
         disagreements=disagreements,
         empty_pages=empty,
+        links=[Link(page=number, target=address, words=" ".join(found)) for number, _, address, found in laid],
     )
 
 
@@ -455,20 +535,27 @@ def paragraphs(lines: Iterable[Line], starts: Callable[[Line | None, Line], bool
 
 
 _BROKEN_WORD = re.compile(r"[^\W\d_]-$")
+# Two links to one address with nothing but white space between them: one link cut by a line end.
+_SAME_LINK = re.compile(r"\]\(([^)\s]*)\)(\s*)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\1\)")
 
 
 def join(lines: Sequence[Line]) -> str:
     """The text of one paragraph. Lines are joined with a space. A line that ends in a letter
     and a hyphen is joined to a line that starts with a small letter without one: the hyphen
-    stays, since the file does not say whether it belongs to the word. A struck run that
-    goes on over the end of a line is written as one run."""
+    stays, since the file does not say whether it belongs to the word. A struck run, or a
+    link, that goes on over the end of a line is written as one."""
     text = ""
     for line in lines:
         piece = line.text
         if not text:
             text = piece
-        elif _BROKEN_WORD.search(text.replace(STRIKE, "")) and piece.replace(STRIKE, "")[:1].islower():
+        elif _BROKEN_WORD.search(unmarked(text)) and unmarked(piece)[:1].islower():
             text += piece
         else:
             text += " " + piece
+    while True:
+        joined = _SAME_LINK.sub(r"\2\3](\1)", text)
+        if joined == text:
+            break
+        text = joined
     return _squeeze(re.sub(re.escape(STRIKE) + r"(\s*)" + re.escape(STRIKE), r"\1", text))

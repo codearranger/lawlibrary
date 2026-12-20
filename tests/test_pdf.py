@@ -92,6 +92,34 @@ def test_colour_pictures_links_notes_and_form_fields_are_counted():
     assert [line.coloured for line in read.lines] == [11, 0]
 
 
+def test_the_words_under_a_link_carry_its_address():
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "Set the hearing on the scheduling page, then file."),
+        ("link", 182, 697, 267, 710, "https://www.example.gov/hearings (civil)"),
+        ("image", 500, 740, 40, 20),
+        ("link", 500, 740, 540, 760, "https://www.example.gov/"),  # on the picture: no words under it
+    ]))
+    assert read.census == {"image": 1, "link": 2}
+    line = read.lines[0]
+    assert line.text == "Set the hearing on the [scheduling page,](https://www.example.gov/hearings%20%28civil%29) then file."
+    assert line.plain == "Set the hearing on the scheduling page, then file."
+    assert read.text == line.plain  # a quote is words: the text for quotes carries no address
+    assert [(link.page, link.words, link.target) for link in read.links] == [
+        (1, "scheduling page,", "https://www.example.gov/hearings (civil)"),
+        (1, "", "https://www.example.gov/"),
+    ]
+
+
+def test_a_struck_run_inside_a_link_is_marked_inside_it():
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "See the old form and the new one."),
+        ("rule", 95, 703.5, 152),
+        ("link", 94, 697, 241, 710, "https://www.example.gov/forms"),
+    ]))
+    assert read.lines[0].text == "See [~~the old form~~ and the new one.](https://www.example.gov/forms)"
+    assert read.text == "See ~~the old form~~ and the new one."  # the strike stays: a quote may not rest on it
+
+
 def test_a_small_raised_glyph_is_counted():
     read = pdf.read_pdf(make_pdf([("text", 72, 700, "the court"), ("text", 117, 704, "1", {"size": 7}), ("text", 124, 700, "may order")]))
     assert read.lines[0].text == "the court 1 may order" and read.census == {"raised": 1}
@@ -198,6 +226,18 @@ def test_joining_keeps_a_hyphen_and_makes_one_run_of_a_strike_that_goes_over_a_l
     assert pdf.join([line("~~a struck fact-~~"), line("~~finding~~ hearing")]) == "~~a struck fact-finding~~ hearing"
 
 
+def test_joining_makes_one_link_of_a_link_that_goes_over_a_line_end():
+    def line(text):
+        return pdf.Line(page=1, text=text, indent=72.0, right=500.0, top=0.0, size=11.0, gap=None, bold=False, italic=False)
+
+    address = "https://www.example.gov/court-forms"
+    assert pdf.join([line(f"online at [https://www.example.gov/court-]({address})"), line(f"[forms]({address}) and on paper")]) == (
+        f"online at [https://www.example.gov/court-forms]({address}) and on paper")
+    assert pdf.join([line(f"see the [scheduling]({address})"), line(f"[page]({address}) [and this](https://www.example.gov/other)")]) == (
+        f"see the [scheduling page]({address}) [and this](https://www.example.gov/other)")
+    assert line("a [linked [sic] word](https://www.example.gov/a) and ~~struck~~").plain == "a linked [sic] word and struck"
+
+
 # ----------------------------------------------------------------------------- the rail a puller uses
 
 
@@ -211,6 +251,21 @@ def test_a_puller_must_account_for_every_kind_of_mark(capsys):
     assert text.markup == {"struck": handled["struck"], "coloured": handled["coloured"]}  # only the kinds that occur
     assert (text.pages, text.census) == (1, {"struck": 4, "coloured": 4})
     assert pdf._dense(text.check_text) == "keptandgoneRed."
+
+
+def test_the_rail_writes_a_link_it_can_place_and_names_one_it_cannot(capsys):
+    data = make_pdf([
+        ("text", 72, 700, "Set the hearing on the scheduling page, then file."),
+        ("link", 182, 697, 267, 710, "https://www.example.gov/hearings"),
+        ("link", 400, 100, 440, 120, "https://www.example.gov/seal"),
+    ])
+    with pytest.raises(LayoutError, match=r"does not account for: link x2 \(links laid over a page"):
+        pull.pdf_text(source(data), {})
+    text = pull.pdf_text(source(data), {"link": "Kept as a Markdown link on the words the file puts it on."})
+    assert text.lines[0].text == "Set the hearing on the [scheduling page,](https://www.example.gov/hearings) then file."
+    assert [link.words for link in text.links] == ["scheduling page,", ""]
+    assert ("not written: a link on page 1 of https://law.example.gov/rule.pdf to https://www.example.gov/seal, "
+            "which lies on no text") in capsys.readouterr().out
 
 
 def test_the_rail_refuses_what_is_not_a_readable_pdf(monkeypatch):

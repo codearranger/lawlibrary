@@ -149,6 +149,11 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
     lines += [f"              {kind}: {pdf.WHAT[kind]}" for kind in read.census]
     if read.census.get("struck"):
         lines.append("            Struck text is text taken out. It is written ~~like this~~ below, and a quote may not rest on it.")
+    for link in read.links[: args.limit]:
+        words = f"[{link.words}]" if link.words else "(on no text, so a puller cannot write it)"
+        lines.append(f"              link on page {link.page}: {words} -> {link.target or '(a place in the file itself)'}")
+    if len(read.links) > args.limit:
+        lines.append(f"              ... and {len(read.links) - args.limit} more links")
     lines += [f"            WARNING: {line}. A puller refuses this file" for line in read.disagreements]
     if read.empty_pages:
         lines.append(f"            pages with no text: {', '.join(map(str, read.empty_pages))}")

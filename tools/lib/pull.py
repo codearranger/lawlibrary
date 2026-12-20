@@ -513,6 +513,7 @@ class PdfText:
     markup: dict[str, str]  # the handled kinds that occur, ready to record in corpus.yaml
     census: dict[str, int]
     pages: int
+    links: list[pdf.Link]  # every link in the file, with the words the lines carry it on
 
 
 def read_pdf(source: Source) -> pdf.PdfRead:
@@ -538,8 +539,10 @@ def pdf_text(source: Source, handled: dict[str, str], *, furniture: Sequence[str
 
     ``handled`` maps each kind of mark in ``pdf.CENSUS`` to one sentence saying what the
     puller does with it, as ``require_handled`` asks for the tags of a page. A kind that
-    occurs and is not there stops the puller. Struck runs come marked ``~~like this~~``;
-    every other kind is counted and the text is left as it is.
+    occurs and is not there stops the puller. Struck runs come marked ``~~like this~~`` and
+    the words under a link to an address ``[like this](address)``; every other kind is
+    counted and the text is left as it is. A link that lies on no text, or leads to a place
+    in the file itself, cannot be written that way: it is printed, and ``links`` lists it.
 
     ``furniture`` holds patterns for running heads, running feet and page numbers: whole
     lines at the top or bottom of a page that are no part of the text. They are taken out of
@@ -568,12 +571,18 @@ def pdf_text(source: Source, handled: dict[str, str], *, furniture: Sequence[str
         print(f"  left out as page furniture: {line}")
     for number in read.empty_pages:
         print(f"  page {number} of {source.url} holds no text")
+    for link in read.links:
+        if link.target is None:
+            print(f"  not written: a link on page {link.page} of {source.url} that leads to a place in the file itself")
+        elif not link.words:
+            print(f"  not written: a link on page {link.page} of {source.url} to {link.target}, which lies on no text")
     return PdfText(
         lines=lines,
         check_text="\n".join(check_pages),
         markup={kind: handled[kind] for kind in read.census},
         census=read.census,
         pages=read.pages,
+        links=read.links,
     )
 
 

@@ -1173,6 +1173,33 @@ def test_the_probe_reads_a_pdf_the_way_a_puller_will(web, tmp_path, monkeypatch,
     assert "twice     the second copy is the same file, byte for byte" in out
 
 
+LINKED_PDF = [
+    ("text", 72, 700, "Set the hearing on the scheduling page, then file."),
+    ("link", 182, 697, 267, 710, "https://www.example.gov/hearings"),  # over "scheduling page,"
+    ("link", 400, 100, 440, 120, "https://www.example.gov/seal"),  # over no text
+]
+
+
+def test_the_probe_shows_where_a_pdf_link_lies_and_where_it_leads(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(LINKED_PDF)
+    assert probe.main(["--lines", "--text", "scheduling page, then", URL + ".pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "link on page 1: [scheduling page,] -> https://www.example.gov/hearings" in out
+    assert "link on page 1: (on no text, so a puller cannot write it) -> https://www.example.gov/seal" in out
+    # A line as a puller gets it carries the address. The text for quotes does not.
+    assert "| Set the hearing on the [scheduling page,](https://www.example.gov/hearings) then file." in out
+    assert "in text   1 places match 'scheduling page, then'" in out
+
+
+def test_a_quote_can_run_over_a_link_in_a_pdf(stated, web):
+    root, say, proof = stated
+    web[ACT + ".pdf"] = make_pdf(LINKED_PDF)
+    say(sources=[ACT + ".pdf"])
+    result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": "Set the hearing on the scheduling page, then file."}))
+    assert result == "OK" and f"from {ACT}.pdf" in out
+
+
 def test_the_probe_refuses_a_pdf_that_cannot_be_the_publishers_text(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
     web[URL + ".pdf"] = make_pdf(RULE_PDF)[:500]
