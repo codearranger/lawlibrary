@@ -11,8 +11,8 @@
       "status": "complete",
       "text_status": "consolidated",
       "license": {
-        "status": "unknown",
-        "needs_review": true
+        "status": "public-domain",
+        "needs_review": false
       },
       "source_updated": null,
       "retrieved": "2026-12-19",
