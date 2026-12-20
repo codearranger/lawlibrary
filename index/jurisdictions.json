@@ -85,7 +85,8 @@
         "us/corpora/frap",
         "us/corpora/frcp",
         "us/corpora/frcrp",
-        "us/corpora/fre"
+        "us/corpora/fre",
+        "us/corpora/usc-title-28"
       ],
       "courts": [
         "us/courts/ca9",

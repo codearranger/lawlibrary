@@ -1,0 +1,28 @@
+id: us/corpora/usc-title-28
+title: 'United States Code, Title 28: Judiciary and Judicial Procedure'
+jurisdiction: us
+type: code
+authority: U.S. Government Publishing Office (govinfo.gov)
+description: Title 28 of the United States Code, Judiciary and Judicial Procedure, as printed in the 2024 Edition on govinfo.gov.
+source_urls:
+- https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.govinfo.gov/about/policies
+  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+text_status: consolidated
+source_updated: null
+currency_note: Each page's comments say "currentthrough:20250106" and its heading says "United States Code, 2024 Edition". The page states no other date. The server's Last-Modified header only records when the page was generated.
+retrieved: '2026-12-20'
+puller: pullers/us/usc_title_28.py
+status: partial
+coverage_notes: 'Holds Chapter 5 (District Courts, Sections 81 to 144) of Title 28 and no other part of it. The source is the United States Code, 2024 Edition, which the U.S. Government Publishing Office publishes on govinfo.gov as one HTML page per chapter; the page of Chapter 5 is https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm. Chapters 3, 81, 83, 85 and 131 are not held: on 2026-12-20 no page that was read links the pages of those chapters, so their addresses were not found. The text of each section is as printed. Under the notes headings are the chapter notes, the notes printed under each section, the section source credit and the footnotes. The chapter table of contents, which lists the sections, is left out. The pages carry the comment "currentthrough:20250106".'
+unit_heading: ^Section \d+[A-Z]*(\. .+)?$
+markup:
+  a: 'Links in the chapter body are the anchors of footnote marks (an address that begins with #). Only their text is kept.'
+  i: Italics set case names, titles and similar words in the notes, and in operative text on one occasion. They are kept as plain text.
+  sup: Superscripts carry the footnote marks in the operative text and in the footnotes. The mark stays as a digit in the text, and the footnote itself is kept under a notes heading.
+  table: A table is kept as paragraphs, one per row, with the cells separated by a vertical bar.
+documents:
+- chapter-5.md

@@ -62,6 +62,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |
 | `us/corpora/frcrp` | Federal Rules of Criminal Procedure | stub | 0 |
 | `us/corpora/fre` | Federal Rules of Evidence | stub | 0 |
+| `us/corpora/usc-title-28` | United States Code, Title 28: Judiciary and Judicial Procedure | partial | 65 |
 | `us/courts/ca9/corpora/circuit-rules` | Ninth Circuit Rules | stub | 0 |
 | `us/courts/scotus/corpora/rules` | Rules of the Supreme Court of the United States | stub | 0 |
 | `us/courts/wawd/corpora/local-rules` | Local Rules of the United States District Court for the Western District of Washington | partial | 26 |
