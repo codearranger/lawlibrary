@@ -7,7 +7,7 @@ import re
 import pytest
 
 from lib.library import LIBRARY_DIR, REPO_ROOT, load_yaml, puller_path
-from lib.pull import LayoutError
+from lib.pull import LayoutError, PdfLine, Source
 
 PULLERS = sorted(p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "pullers").rglob("*.py"))
 
@@ -105,6 +105,101 @@ def test_local_rule_headings_fit_the_unit_pattern():
         assert unit.fullmatch(heading), heading
     for heading in ("CR 7. Motions", "LCR 7 Civil Motions", "LCR. Civil Motions"):
         assert not unit.fullmatch(heading), heading
+
+
+def _pdf_line(text, indent=72.0, right=540.0, gap=3.0, size=11.0, bold=False):
+    """One line of a PDF, made by hand: where it starts and ends, the gap above it, its type."""
+    return PdfLine(page=1, text=text, indent=indent, right=right, top=0.0, size=size, gap=gap, bold=bold, italic=False, first=30.0)
+
+
+def test_emergency_change_paragraphs_are_read_from_the_layout():
+    module = load(LOCAL_RULES)
+    lines = [
+        _pdf_line("LCR 99. A RULE WITH A TITLE THAT RUNS", indent=150.0, right=460.0, gap=None, size=12.0, bold=True),
+        _pdf_line("OVER TWO LINES", indent=250.0, right=360.0, gap=2.0, size=12.0, bold=True),
+        _pdf_line("This rule governs all matters.", right=300.0, gap=16.0),
+        _pdf_line("(a) Scope. A first line is set in from the margin, and the paragraph", indent=90.0, gap=13.0),  # set in
+        _pdf_line("runs on at the margin and ends short.", right=280.0),
+        _pdf_line("(B) Agreed orders start at the margin, below a line that ended early,", right=538.0),  # room left above
+        _pdf_line("and take receivership~~s and~~", right=539.0),
+        _pdf_line("~~unlawful detainer~~ matters.", right=220.0),
+        _pdf_line("Official Comment", indent=260.0, right=350.0, gap=12.0, bold=True),  # below a gap
+        _pdf_line("[Adopted effective September 1, 2026.]", right=260.0, gap=4.0, size=9.0),  # in another size
+    ]
+    title, paragraphs = module.change_paragraphs(lines)
+    assert title == "LCR 99. A RULE WITH A TITLE THAT RUNS OVER TWO LINES"
+    assert paragraphs == [
+        "This rule governs all matters.",
+        "(a) Scope. A first line is set in from the margin, and the paragraph runs on at the margin and ends short.",
+        "(B) Agreed orders start at the margin, below a line that ended early, and take receivership~~s and unlawful detainer~~ matters.",
+        "Official Comment",
+        "[Adopted effective September 1, 2026.]",
+    ]
+    # The paragraphs then split as a rule page's do: text, and the notes that close it.
+    assert module.split_rule(paragraphs) == ([], paragraphs[:3], paragraphs[3:])
+
+
+def test_emergency_change_paragraphs_refuse_a_layout_they_cannot_read():
+    module = load(LOCAL_RULES)
+    title = _pdf_line("LCR 99. A RULE", gap=None, size=12.0, bold=True)
+    with pytest.raises(LayoutError, match="does not open with a heading in bold type"):
+        module.change_paragraphs([_pdf_line("This rule governs all matters.", gap=None)])
+    with pytest.raises(LayoutError, match="a heading and no text"):
+        module.change_paragraphs([title])
+    # Lines that give no sign of where a paragraph starts would all run into one.
+    wall = [title, *[_pdf_line("word " * 15 + "end", right=539.0) for _ in range(50)]]
+    with pytest.raises(LayoutError, match="not laid out the way this puller reads paragraphs from"):
+        module.change_paragraphs(wall)
+
+
+def test_emergency_changes_are_compared_with_the_rules_own_page():
+    module = load(LOCAL_RULES)
+    long = "(A) Orders to show cause shall be presented in a manner that either party may see [online](https://www.example.gov/a-long-address)."
+    paragraphs = [
+        "(2) In probate and receivership~~s and unlawful detainer~~ matters, under title ~~chapter~~ 59~~.18~~ RCW.",
+        f"~~{long}~~",
+    ]
+    struck = module.struck_passages(paragraphs)
+    assert struck == ["s and unlawful detainer", long]  # "chapter" and ".18" are too short to look for
+    passages = "passages of 12 letters or more that the changes strike out"
+    still = "letter for letter, in the rule's page as retrieved, so the page still gives text that the changes take out."
+    gone = "letter for letter, in the rule's page as retrieved, so the page may already give the rule with the changes."
+
+    before = ("(2) In probate and receiverships and unlawful detainer matters. (A) Orders to show cause shall be "
+              "presented in a manner that either party may see online.")
+    assert module.not_in_page(struck, before) == []
+    assert module.page_state("LCR 99", struck, before) == f"LCR 99: all 2 {passages} stood, {still}"
+    # One letter of a passage differs on the page: the passage does not count.
+    nearly = before.replace("manner that either", "manner than either")
+    assert module.not_in_page(struck, nearly) == [long]
+    assert module.page_state("LCR 99", struck, nearly) == f"LCR 99: 1 of the 2 {passages} stood, {still}"
+    after = "(2) In probate and receivership matters, under title 59 RCW."
+    assert module.page_state("LCR 99", struck, after) == f"LCR 99: none of the 2 {passages} stood, {gone}"
+
+    one = passages.replace("passages", "passage")
+    assert module.page_state("LCR 99", struck[:1], before) == f"LCR 99: the one {one} stood, {still}"
+    assert module.page_state("LCR 99", struck[:1], after) == f"LCR 99: the one {one} did not stand, {gone}"
+    assert module.page_state("LCR 99", [], before) == (
+        "LCR 99: the changes strike out no passage of 12 letters or more, so the rule's page could not be compared with them.")
+
+
+def _kcsc_rule(module, body):
+    page = f'<html><body><main><h1>LCR 99. A Rule</h1><div class="rich-text ">{body}</div><aside>Related</aside></main></body></html>'
+    return module.Rule(Source("https://www.example.gov/rules/lcr-99", page), "lcr", "LCR", "LCR 99. A Rule")
+
+
+def test_a_rules_emergency_notice_names_the_one_file_it_links_to():
+    module = load(LOCAL_RULES)
+    said = "<p>In accordance with GR 7, the King County Superior Court has adopted emergency changes to LCR 99. The changes can be found here: "
+    file = '<a href="https://www.example.gov/-/media/rules/lcr 99.pdf?rev=1&amp;hash=AB">Local Civil Rule 99 - emergency changes</a>'
+    text = "<p>(a) Text. See the <a href=\"https://www.example.gov/forms/order.pdf\">form of order</a>.</p>"
+    assert module.change_file(_kcsc_rule(module, said + file + "</p>" + text)) == "https://www.example.gov/-/media/rules/lcr%2099.pdf?rev=1&hash=AB"
+    # A rule with no notice has no file, whatever its text links to.
+    assert module.change_file(_kcsc_rule(module, text)) is None
+    # A notice that links to a page, or to two files, names no one file: the changes stay announced and not held.
+    page = '<a href="https://www.example.gov/rules/emergency">the emergency rules page</a>'
+    assert module.change_file(_kcsc_rule(module, said + page + "</p>" + text)) is None
+    assert module.change_file(_kcsc_rule(module, said + file + " and " + file.replace("lcr 99", "lcr 99b") + "</p>" + text)) is None
 
 
 # ----------------------------------------------------------------------------- UN Charter
