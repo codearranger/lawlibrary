@@ -149,7 +149,8 @@
       ],
       "corpora": [
         "us/wa/corpora/constitution",
-        "us/wa/corpora/court-rules"
+        "us/wa/corpora/court-rules",
+        "us/wa/corpora/rcw"
       ],
       "courts": [
         "us/wa/courts/court-of-appeals",

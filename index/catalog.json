@@ -304,6 +304,32 @@
       "catalog": "index/catalog/us/wa.json"
     },
     {
+      "id": "us/wa/corpora/rcw",
+      "jurisdiction": "us/wa",
+      "court": null,
+      "title": "Revised Code of Washington",
+      "type": "code",
+      "authority": "Washington State Legislature",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=3"
+      ],
+      "documents": 2,
+      "units": 543,
+      "bytes": 729636,
+      "path": "library/us/wa/corpora/rcw",
+      "record": "library/us/wa/corpora/rcw/corpus.yaml",
+      "catalog": "index/catalog/us/wa.json"
+    },
+    {
       "id": "us/wa/king-county/corpora/charter",
       "jurisdiction": "us/wa/king-county",
       "court": null,

@@ -61,6 +61,58 @@
       "path": "library/us/wa/corpora/court-rules",
       "record": "library/us/wa/corpora/court-rules/corpus.yaml",
       "documents": []
+    },
+    {
+      "id": "us/wa/corpora/rcw",
+      "jurisdiction": "us/wa",
+      "court": null,
+      "title": "Revised Code of Washington",
+      "type": "code",
+      "authority": "Washington State Legislature",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "government-open",
+        "needs_review": true
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=3"
+      ],
+      "path": "library/us/wa/corpora/rcw",
+      "record": "library/us/wa/corpora/rcw/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/wa/corpora/rcw/title-2",
+          "title": "Revised Code of Washington, Title 2: COURTS OF RECORD",
+          "citation": "RCW Title 2",
+          "path": "library/us/wa/corpora/rcw/title-2.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 28,
+          "units": 402,
+          "bytes": 550020
+        },
+        {
+          "id": "us/wa/corpora/rcw/title-3",
+          "title": "Revised Code of Washington, Title 3: DISTRICT COURTS—COURTS OF LIMITED JURISDICTION",
+          "citation": "RCW Title 3",
+          "path": "library/us/wa/corpora/rcw/title-3.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=3",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 15,
+          "units": 141,
+          "bytes": 179616
+        }
+      ]
     }
   ]
 }

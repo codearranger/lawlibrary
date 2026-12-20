@@ -1,0 +1,28 @@
+id: us/wa/corpora/rcw
+title: Revised Code of Washington
+jurisdiction: us/wa
+type: code
+authority: Washington State Legislature
+description: The Revised Code of Washington, the codification of the permanent laws of the state, one document per title. This corpus holds Titles 2 and 3.
+source_urls:
+- https://app.leg.wa.gov/RCW/default.aspx?cite=2
+- https://app.leg.wa.gov/RCW/default.aspx?cite=3
+license:
+  status: government-open
+  basis: edict-of-government
+  terms_url: https://leg.wa.gov/disclaimer/
+  needs_review: true
+  notes: 'The Legislature publishes the code for the public at app.leg.wa.gov, and no terms of use for the code itself were found. Its disclaimer page says: "Any user intending to obtain the Revised Code of Washington or the Washington Administrative Code for the purpose of selling the same is advised to contact the Washington State Statute Law Committee, which claims copyright for both codes, at (360) 786-6777." A person should confirm that holding and passing on the text is within what the Committee permits.'
+text_status: consolidated
+source_updated: null
+currency_note: The pages state no revision date and send no Last-Modified header. The latest session law that a section's history line cites in these two titles is from 2026.
+retrieved: '2026-12-20'
+puller: pullers/us/wa/rcw.py
+status: partial
+coverage_notes: 'Holds Title 2 and Title 3 only, one document per title, from the Legislature''s whole-chapter pages at app.leg.wa.gov. Every other title of the Revised Code of Washington is not held, so a search here that finds nothing proves nothing about the rest of the code. Not reproduced: the notes under each title page''s list of chapters, the title digests and the dispositions tables. A section''s closing history line and the Legislature''s notes are kept under notes headings, and links are not kept. A section that the source prints twice, as two versions with different effective dates, is two units, each headed with its version.'
+unit_heading: ^RCW \d+[A-Z]?\.\d+[A-Z]?\.\d+[A-Z]?( \(version \d+ of \d+\))?(\. .+)?$
+markup:
+  a: 'Links are not kept: a cross-reference, a session-law citation and the PDF button keep their words and lose their address.'
+documents:
+- title-2.md
+- title-3.md
