@@ -24,27 +24,34 @@ SOFTWARE.
 
 NOT LEGAL ADVICE
 
-The plugins in this marketplace provide drafting assistance and formatting
-templates. They are not a substitute for legal advice from a licensed
-attorney. Users are solely responsible for reviewing all generated content
-for accuracy, completeness, and compliance with applicable court rules
-before filing.
+This repository is a reference library of primary legal texts and records
+about jurisdictions and courts. It is not legal advice and is not a
+substitute for advice from a licensed attorney.
 
-Templates, references, and examples in these plugins:
+The texts and records in this library:
 
-  - Are not guaranteed to be current with the latest court rules or case law
+  - Are snapshots taken on the retrieval date each document records, and
+    may not reflect later amendments
+  - May be incomplete; each corpus records what it leaves out
+  - Include statements about how bodies of law and courts relate, written
+    by the maintainers with citations; those statements are pointers to
+    the cited sources and are not authority
   - Do not create an attorney-client relationship
-  - May not apply to the facts of any particular case
-  - Should be verified against the current statutes, court rules, evidence
-    rules, federal law, and regulator guidance of the jurisdiction in which
-    the document will be filed before filing
+  - Should be checked against the official source named in each document
+    before anyone relies on them or files anything with a court
 
-The authors are not attorneys. No warranty is made as to the legal accuracy
-or sufficiency of any output. Use at your own risk.
+The authors are not attorneys. No warranty is made as to the accuracy,
+completeness or currency of any text or record. Use at your own risk.
 
 ---
 
-This license covers the tooling, schemas, documentation, and index files in this repository.
-Law text under library/ is primary legal material; its copyright status is recorded per corpus
-in corpus.yaml (license.status and license.notes). Most enacted law and government text is not
-subject to copyright; check each corpus before reusing its text.
+The MIT License above covers this repository's tooling, schemas,
+documentation and index files, and the records its maintainers wrote. It
+does not extend to the law text under library/, which the maintainers did
+not write.
+
+Law text is primary legal material. Its copyright position differs by
+country and by publisher, so it is recorded for each corpus in corpus.yaml
+under "license": status, basis, the publisher's terms where it states any,
+and needs_review when a person has not yet confirmed the position. Read
+that record before reusing the text of a corpus.

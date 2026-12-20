@@ -45,6 +45,9 @@ Naming:
 - `int` is the root: international law that is not the law of any one state. Supranational
   bodies with their own law sit under it (`int/eu`).
 - A country is a top-level directory named by its ISO 3166-1 alpha-2 code, lower case (`us`).
+  A few territories that run their own legal order are filed the same way, under their own
+  ISO 3166-1 code. So `level: country` says where an entry is filed, not that the place is a
+  sovereign state; its `kind` and its `placement` note say what it is.
 - A first-level subdivision uses the suffix of its ISO 3166-2 code (`us/wa`).
 - Anything below that uses the place's own name with its type word, hyphenated
   (`king-county`, `orleans-parish`). The display name is `name` in its record.

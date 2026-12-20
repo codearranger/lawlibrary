@@ -1,78 +1,156 @@
 # lawlibrary
 
-A law library for AI agents: verbatim primary law organized as a jurisdiction tree
-(international > country > state > county > city), with machine-readable metadata at every level
-and a generated index that tells an agent which law applies where.
+A law library for AI agents. It holds verbatim primary law, filed by jurisdiction, with a
+machine-readable record at every level and a generated index that tells an agent which layers
+of law apply in a place and which courts serve it.
 
-It complements [claude-legal](https://github.com/codearranger/claude-legal), which drafts court
-documents; lawlibrary is the reference shelf those skills (and any other agent) read from.
+It is built for agents doing legal work for people, and it is not tied to any one agent or
+product. Plain file access is enough to use it. [library/README.md](library/README.md) is the
+format contract: what is here, how it is named, and how to read it safely.
 
-> **NOT LEGAL ADVICE.** These are snapshots of primary-source text for research and drafting.
-> Verify against the official source named in each document before relying on it.
+> **NOT LEGAL ADVICE.** The library holds snapshots of primary-source text. A snapshot can be
+> out of date or incomplete. Check the official source named in each document before relying
+> on it.
+
+## What a reader can rely on
+
+- **The text is the source's.** Pullers fetch it from the official publisher and a check
+  refuses to write anything whose words are not the source's words in the source's order.
+  Nothing is typed in, paraphrased or filled from memory.
+- **The library says what it does not hold.** A gap is a `stub` record that points to the
+  official source, a `partial` corpus says what it leaves out, and every document carries its
+  source, retrieval date and what the publisher says about currency.
+- **Superseded and editorial material is marked.** Amendment history, annotations and old
+  versions sit under a notes heading, apart from the text in force.
+- **The library's own statements cite law.** Notes on how layers of law relate, and every
+  field of a court record, carry sources that the validator resolves.
 
 ## What is in it
 
-| Jurisdiction | ID | Corpus | Text |
-|---|---|---|---|
-| International | `int` | `un-charter` | Charter of the United Nations (Articles 1-111) |
-| United States | `us` | `us-constitution` | Constitution (Preamble, Articles I-VII) and Amendments I-XXVII |
-| Washington | `us/wa` | `wa-constitution` | Washington State Constitution (Articles I-XXXII, 277 sections, with amendment history) |
-| King County, WA | `us/wa/king` | `king-county-charter` | King County Charter (Articles 1-9) |
+The seed is one complete chain, from international law down to a county and its courts.
 
-Each jurisdiction also records its official sources, how its law relates to the layers above
-and below it, where case law lives, which child jurisdictions are planned, and which corpora
-still live in claude-legal pending migration.
+| Jurisdiction | Name | Level |
+|---|---|---|
+| `int` | International | international |
+| `us` | United States | country |
+| `us/wa` | Washington | state |
+| `us/wa/king-county` | King County | county |
+
+| Court | Name | Kind |
+|---|---|---|
+| `us/courts/ca9` | United States Court of Appeals for the Ninth Circuit | appellate |
+| `us/courts/scotus` | Supreme Court of the United States | last-resort |
+| `us/courts/wawd` | United States District Court for the Western District of Washington | trial-general |
+| `us/wa/courts/court-of-appeals` | Washington Court of Appeals | appellate |
+| `us/wa/courts/supreme-court` | Washington Supreme Court | last-resort |
+| `us/wa/king-county/courts/district-court` | King County District Court | trial-limited |
+| `us/wa/king-county/courts/superior-court` | King County Superior Court | trial-general |
+
+| Corpus | Title | Status | Units |
+|---|---|---|---|
+| `int/corpora/un-charter` | Charter of the United Nations | complete | 111 |
+| `us/corpora/constitution` | Constitution of the United States | complete | 54 |
+| `us/corpora/frap` | Federal Rules of Appellate Procedure | stub | 0 |
+| `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |
+| `us/corpora/frcrp` | Federal Rules of Criminal Procedure | stub | 0 |
+| `us/corpora/fre` | Federal Rules of Evidence | stub | 0 |
+| `us/courts/ca9/corpora/circuit-rules` | Ninth Circuit Rules | stub | 0 |
+| `us/courts/scotus/corpora/rules` | Rules of the Supreme Court of the United States | stub | 0 |
+| `us/courts/wawd/corpora/local-rules` | Local Rules of the United States District Court for the Western District of Washington | stub | 0 |
+| `us/wa/corpora/constitution` | Constitution of the State of Washington | complete | 277 |
+| `us/wa/corpora/court-rules` | Washington State Court Rules | stub | 0 |
+| `us/wa/king-county/corpora/charter` | King County Charter | complete | 118 |
+| `us/wa/king-county/courts/district-court/corpora/local-rules` | King County District Court Local Rules | stub | 0 |
+| `us/wa/king-county/courts/superior-court/corpora/local-rules` | King County Superior Court Local Rules | partial | 170 |
+
+A unit is one citable piece: a section, an article, a rule. A `stub` holds no text yet and
+points to where the official text is published. The three tables are checked against `index/`
+by the tests, so they cannot drift.
+
+Each jurisdiction record also names its official sources, where its case law is published, and
+the jurisdictions planned beneath it. The library holds no case law.
 
 ## Layout
 
 ```
-library/                       the jurisdiction tree (path = jurisdiction ID)
-  int/jurisdiction.yaml
-  int/corpora/un-charter/{corpus.yaml, charter.md}
-  us/jurisdiction.yaml
-  us/corpora/us-constitution/{corpus.yaml, constitution.md, amendments.md}
-  us/wa/...
-  us/wa/king/...
-index/
-  jurisdictions.json           every jurisdiction with ancestors, children, corpora (generated)
-  catalog.json                 every corpus and document with paths and sources (generated)
-schema/                        JSON Schemas for jurisdiction.yaml, corpus.yaml, document frontmatter
+library/                       the law, filed by jurisdiction; a path is an ID
+  README.md                    the reading guide, for any agent
+  int/                         international law; supranational bodies go beneath it
+    jurisdiction.yaml
+    corpora/un-charter/        corpus.yaml and the documents
+  us/
+    corpora/constitution/
+    courts/wawd/               court.yaml, and corpora/ for the court's own rules
+    wa/
+      corpora/constitution/
+      courts/supreme-court/
+      king-county/
+        corpora/charter/
+        courts/superior-court/corpora/local-rules/
+index/                         generated: jurisdictions, courts, catalog, one catalog per jurisdiction
+schema/                        JSON Schemas for the four kinds of record
 pullers/                       one script per corpus, mirroring the tree
-tools/                         validate.py, build_index.py, coverage_report.py, new_jurisdiction.py,
-                               new_corpus.py, templates/, shared lib/
-skills/law-library/SKILL.md    the agent skill (plugin)
-.claude/skills/                maintainer skills for agents that expand the library
-docs/                          conventions.md, roadmap.md
+tools/                         validate, build the index, report coverage, look up, scaffold
+plugins/lawlibrary/            the Claude Code plugin: a skill and links to library/ and index/
+.claude/skills/                maintainer skills for agents that grow the library
+docs/                          conventions and roadmap
+tests/
 ```
 
-See [docs/conventions.md](docs/conventions.md) for naming rules and file formats, and
-[docs/roadmap.md](docs/roadmap.md) for the expansion plan.
+Every ID is a path under `library/`:
+
+| Thing | ID |
+|---|---|
+| Jurisdiction | `us/wa/king-county` |
+| Court | `us/wa/king-county/courts/superior-court` |
+| Corpus | `us/wa/corpora/constitution` |
+| Document | `us/wa/corpora/constitution/constitution` |
+| Section | `us/wa/corpora/constitution/constitution#article-i-section-7` |
+
+[docs/conventions.md](docs/conventions.md) has the full rules, and
+[docs/roadmap.md](docs/roadmap.md) says where the library goes next.
 
 ## Using it from an agent
 
-1. Read `index/jurisdictions.json`, find the place (`us/wa/king`), and take its `ancestors`
-   (`us/wa`, `us`, `int`).
-2. Read each layer's `hierarchy_notes` in `library/<id>/jurisdiction.yaml` to know which layer
-   wins in a conflict.
-3. Find the corpus in `index/catalog.json`, then grep the document for the section heading
-   (`### Article I, Section 7`, `### Section 230.40`) and read only that span.
-4. Cite with the document's `citation`, `source_url`, and `retrieved` date.
+1. Find the place in `index/jurisdictions.json`. Its `applicable` list names every layer of law
+   that can apply there, nearest first, and `courts_serving` names the courts.
+2. For each layer, find its corpora in `index/catalog.json`, then open that layer's file under
+   `index/catalog/` for the documents.
+3. In a document, search for the heading of the unit you need (`### Article I, Section 7.`) and
+   read from there to the next heading of the same or a higher level.
+4. Quote exactly. Cite with the document's `citation`, `source_url` and `retrieved` date.
+5. Say what the library does not hold.
 
-Without a local checkout, fetch any path from
+[library/README.md](library/README.md) explains each step, each field and each mark in the
+text. Read it before relying on anything here.
+
+Without a checkout, read any path from
 `https://raw.githubusercontent.com/codearranger/lawlibrary/main/<path>`.
+
+With a checkout, a lookup tool does the heading search:
+
+```bash
+python3 tools/lookup.py us/wa/corpora/constitution/constitution#article-i-section-7
+```
+
+```bash
+python3 tools/lookup.py us/wa/king-county
+```
 
 ### As a Claude Code plugin
 
-```bash
+```text
 /plugin marketplace add codearranger/lawlibrary
 ```
 
-```bash
+```text
 /plugin install lawlibrary@lawlibrary
 ```
 
-The `law-library` skill then triggers on requests like "what does the King County Charter say
-about initiatives" or "quote Wash. Const. art. I, sec. 7".
+The plugin is a thin adapter: the `law-library` skill plus the same `library/` and `index/`.
+The skill triggers on requests like "what does the King County Charter say about initiatives",
+"quote Wash. Const. art. I, sec. 7" or "which courts serve King County and what rules govern
+them".
 
 ## Maintaining it
 
@@ -81,11 +159,11 @@ pip install -r requirements.txt
 ```
 
 ```bash
-python3 tools/validate.py            # schema + structure checks
+python3 tools/validate.py
 ```
 
 ```bash
-python3 tools/build_index.py         # regenerate index/ (CI runs --check)
+python3 tools/build_index.py
 ```
 
 ```bash
@@ -101,38 +179,43 @@ python3 tools/coverage_report.py
 Refresh a corpus by running its puller, for example:
 
 ```bash
-python3 pullers/us/wa/wa_constitution.py
+python3 pullers/us/wa/constitution.py
 ```
 
-Add a jurisdiction:
+After any change under `library/`, `index/` or `plugins/lawlibrary/`, set today's plugin
+version:
 
 ```bash
-python3 tools/new_jurisdiction.py us/wa/king/seattle --name Seattle --level municipality --ocd-id ocd-division/country:us/state:wa/place:seattle
+python3 tools/plugin_version.py --bump
 ```
 
-Add a corpus (stub `corpus.yaml` plus a puller skeleton):
-
-```bash
-python3 tools/new_corpus.py us/wa rcw --title "Revised Code of Washington" --type statute --authority "Washington State Legislature" --source-url https://app.leg.wa.gov/rcw/ --license-status government-open --citation RCW
-```
+[CONTRIBUTING.md](CONTRIBUTING.md) has the checklists for adding a jurisdiction, a court or a
+corpus.
 
 ### Maintainer skills
 
-Agents working in this repo (Claude Code picks these up from `.claude/skills/`) can grow the
-library with:
+Agents working in this repository pick these up from `.claude/skills/`:
 
 | Skill | What it does |
 |---|---|
-| `expand-library` | Entry point: reads the coverage report, picks the next target, routes to the others |
-| `add-jurisdiction` | Researches and scaffolds a new jurisdiction at any level, with verified sources |
-| `add-corpus` | Scaffolds, writes, and verifies a puller for a body of law |
-| `refresh-corpus` | Re-pulls stale corpora and reviews the diff for real amendments |
-| `migrate-claude-legal-corpus` | Ports a claude-legal corpus and its puller here |
+| `expand-library` | The entry point. Reads the coverage report, picks the next target and routes to the others. |
+| `add-jurisdiction` | Places, researches and scaffolds a jurisdiction at any level, with verified sources |
+| `add-court` | Adds a court with the law behind each field: system, kind, territory, appeals, rules |
+| `add-corpus` | Adds a body of law: settles the licence, probes the source, writes and verifies a puller |
+| `refresh-corpus` | Pulls a corpus again and separates real amendments from parser drift |
 
-Try: "expand the library", "add Seattle", "add the Revised Code of Washington", "refresh stale
-corpora". See [CONTRIBUTING.md](CONTRIBUTING.md) for the full checklist.
+Try "expand the library", "add Seattle", "add the Seattle Municipal Court", "add the Revised
+Code of Washington" or "refresh stale corpora".
+
+## Related projects
+
+- [claude-legal](https://github.com/codearranger/claude-legal): court-document drafting plugins
+  for Claude Code. It is one possible reader of this library. The library does not depend on
+  it.
 
 ## License
 
-Tooling, schemas, docs, and index: MIT. Law text: see each corpus's `license` field; enacted law
-and government text is generally not subject to copyright.
+Tooling, schemas, docs and index: MIT (see [LICENSE](LICENSE)). The copyright position of law
+text differs by country and by publisher, so it is recorded for each corpus in the `license`
+field of its `corpus.yaml`: status, basis, the publisher's terms, and whether a person still
+has to review it. Read it before reusing the text.

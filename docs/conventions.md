@@ -1,153 +1,418 @@
 # Conventions
 
-These rules keep the library navigable as it grows from four jurisdictions to every country.
-`tools/validate.py` enforces the ones marked **(enforced)**.
+The rules that keep the library readable as it grows from four jurisdictions to every country.
+`library/README.md` is the reader's side of this contract. This file is the maintainer's side:
+how to name, place and record things so that a reader can trust what is there.
 
-## 1. The jurisdiction tree
+`tools/validate.py` enforces most of these rules. `python3 tools/validate.py --help` lists what
+it checks.
 
-```
-library/
-  int/                          international layer (root of the hierarchy)
-    jurisdiction.yaml
-    corpora/<corpus-id>/...
-    eu/                         supranational bodies live under int/
-  us/                           a country (ISO 3166-1 alpha-2, lowercase)
-    jurisdiction.yaml
-    corpora/<corpus-id>/...
-    wa/                         first-level subdivision (ISO 3166-2 suffix, lowercase)
-      jurisdiction.yaml
-      corpora/...
-      king/                     lower levels: lowercase ASCII slug
-        jurisdiction.yaml
-        corpora/...
-        seattle/
-```
+## 1. IDs are paths
 
-- A jurisdiction directory contains `jurisdiction.yaml`, an optional `corpora/` directory, an
-  optional `README.md`, and child jurisdiction directories. Nothing else. **(enforced)**
-- `corpora` is the only reserved directory name, so any child code is safe.
-- The **jurisdiction ID is its path** under `library/`: `us/wa/king`. **(enforced: `id` must
-  equal the path)**
-- Path segments are lowercase `a-z`, `0-9`, and `-`. **(enforced by schema)**
+Every ID is a path under `library/`. Nothing else names a thing.
 
-### Choosing a directory name
+| Thing | ID (example) | On disk |
+|---|---|---|
+| Jurisdiction | `us/wa/king-county` | A directory that holds `jurisdiction.yaml` |
+| Court | `us/wa/king-county/courts/superior-court` | A directory that holds `court.yaml` |
+| Corpus owned by a jurisdiction | `us/wa/corpora/constitution` | A directory that holds `corpus.yaml` and its documents |
+| Corpus owned by a court | `us/courts/wawd/corpora/local-rules` | The same, under the court |
+| Document | `us/wa/corpora/constitution/constitution` | That path with `.md` added |
+| Section | `us/wa/corpora/constitution/constitution#article-i-section-7` | A `##` or `###` heading in the document |
 
-| Level | Rule | Examples |
+- `corpora` and `courts` are the two reserved directory names. Every other directory under
+  `library/` is a jurisdiction.
+- A path segment is lower case `a-z`, `0-9` and hyphens.
+- A record's `id` equals its path. Its `parent`, `jurisdiction`, `court` and `corpus` fields
+  agree with where it sits.
+- `library/` holds jurisdiction directories and `README.md`. A jurisdiction directory holds
+  `jurisdiction.yaml`, `corpora/`, `courts/` and child jurisdictions. A court directory holds
+  `court.yaml` and `corpora/`. A corpus directory holds `corpus.yaml` and its documents.
+  Anything else is an error.
+- Renaming a directory changes an ID. Before you do it, search the tree for the old ID: it can
+  appear in `within`, `member_of`, `territory`, `appeals_to`, `rules`, `authority` and `notes`.
+
+## 2. Naming a directory
+
+| What | Rule | Examples |
 |---|---|---|
 | International root | `int` | `int` |
-| Supranational body | short lowercase acronym under `int/` | `int/eu`, `int/coe`, `int/au` |
-| Country | ISO 3166-1 alpha-2, lowercase | `us`, `ca`, `gb`, `de`, `in` |
-| First-level subdivision | ISO 3166-2 code after the hyphen, lowercase | `us/wa` (US-WA), `ca/on` (CA-ON), `de/by` (DE-BY) |
-| County, district, region | lowercase name slug, drop the generic word | `us/wa/king` (King County), `gb/eng/kent` |
-| Municipality | lowercase name slug | `us/wa/king/seattle` |
-| Tribal nation | slug under the country it is recognized by, with `level: tribal` | `us/tulalip` |
-| Special district | slug under the jurisdiction that created it | `us/wa/king/port-of-seattle` |
+| Supranational body | Its usual short name, under `int/` | `int/eu`, `int/coe` |
+| Country | ISO 3166-1 alpha-2 code, even where another abbreviation is more common | `us`, `ca`, `gb` |
+| First-level subdivision | The suffix of its ISO 3166-2 code | `us/wa`, `ca/on`, `de/by` |
+| Anything lower | The place's own name with its type word, hyphenated | `us/wa/king-county`, `us/la/orleans-parish`, `us/wa/seattle` |
+| Tribal nation | The nation's own name, under the country that recognizes it | `us/navajo-nation` |
+| Court | The court's short name within its directory | `supreme-court`, `superior-court`, `wawd` |
+| Corpus | The body of law's own short name | `constitution`, `charter`, `rcw`, `local-rules` |
 
-Where a city spans several counties, put it under the county that holds its seat of government
-and list it in the other counties' `children_planned` with a note.
+- The display form is `name` in the record (`King County`). The directory uses a hyphen where
+  the name has a space, because spaces break URLs and shell commands.
+- Keep the type word (`king-county`, not `king`). It tells a county from a city of the same
+  name and matches how the place is cited.
+- A corpus name does not repeat its owner: `us/wa/corpora/constitution`, not `wa-constitution`.
+- Where one directory holds many courts of the same kind, use the short form the court system
+  itself uses (`wawd`, `ca9`).
 
-### Parent links (enforced)
+## 3. Placement and relations
 
-- `int` has `parent: null` and `level: international`.
-- Top-level directories other than `int` have `parent: int` and `level: country` or
-  `supranational`. Countries sit beside `int` on disk to keep paths short, but logically sit
-  under it.
-- Every other jurisdiction's `parent` is its containing directory.
+**The placement rule.** A jurisdiction sits under the one jurisdiction that always wholly
+contains its type. Anything that can differ from place to place, or change over time, is a
+relation and not the parent.
 
-The index's `ancestors` list follows `parent`, so `us/wa/king` resolves to
-`[us/wa, us, int]`.
+| Relation | Meaning | Example |
+|---|---|---|
+| `parent` | The containing directory. A country's parent is `int`. | `us/wa/king-county` has parent `us/wa` |
+| `within` | Jurisdictions this one lies inside without being their child | A city names its county or counties |
+| `member_of` | Supranational bodies the jurisdiction belongs to | A member state names `int/eu` |
 
-## 2. `jurisdiction.yaml`
+The index combines the three into each place's `applicable` list: the jurisdiction itself, then
+`within`, then ancestors, then the bodies any of them belongs to. A relation says a layer's law
+can apply. A note with topic `hierarchy` and its sources say how far.
 
-Schema: `schema/jurisdiction.schema.json`. Key fields:
+**Levels.** `level` is a normalized ladder for comparing across countries: `international`,
+`supranational`, `country`, `state`, `province`, `territory`, `region`, `county`,
+`municipality`, `township`, `special-district`, `tribal`. `kind` carries the jurisdiction's own
+term (`home rule charter county`, `Land`, `parish`). The validator ties level to position:
 
-| Field | Notes |
+- `int` is `international`.
+- A top-level directory is `country`.
+- A child of `int` is `supranational`.
+- Nothing deeper uses those three.
+- `member_of` names supranational bodies only. `within` cannot name the jurisdiction itself,
+  one of its ancestors, or a place inside it.
+
+**What `country` means at the top level.** It marks an entry filed under its own ISO 3166-1
+code. ISO 3166-1 also gives codes to territories and to places whose status is disputed, so the
+level says where an entry is filed. It is not a finding about statehood.
+
+**Dependencies, territories and disputed places.**
+
+- A territory goes under the state that governs it, as a first-level subdivision, when that
+  state's legislature and courts have authority there and its ISO 3166-2 list includes the
+  place. It takes the ISO 3166-2 suffix and `level: territory` (`us/pr`).
+- A place that runs its own legal order, or whose status is disputed, takes the top-level
+  directory of its own ISO 3166-1 code. If another state's law can apply there, it names that
+  state in `within`.
+- Either way the record carries a `placement` note, with sources, that says why the entry is
+  filed where it is. The test is practical: whose enactments and whose judgments operate there
+  today. The library files law where a reader will look for it and does not rule on
+  sovereignty.
+
+**The United States, spelled out.**
+
+| What | Where | Notes |
+|---|---|---|
+| Federal law | `us` | |
+| States, the federal district, territories on the ISO 3166-2 list | `us/<suffix>` | `level` is `state` or `territory`; `kind` carries the local word |
+| Counties, parishes, boroughs | Under the state, with the type word | `us/wa/king-county` |
+| Cities, towns, villages | Under the state, never under a county | A city can lie in more than one county, so the county goes in `within` |
+| Townships | Under the unit that always wholly contains them, usually the county | Add one only when it makes law a reader needs |
+| Tribal nations | Under `us`, never under a state | A nation's lands can lie in several states |
+| Special districts | Under the jurisdiction that created them | `within` names any county or city they lie in |
+| Federal courts | `us/courts/` | |
+| Statewide courts | `us/<state>/courts/` | |
+| A county's trial courts | Under the county, with `system` naming the state | They are state courts that sit by county |
+
+When you work out the scheme for a country that is new to the library, write it once in a
+`placement` note on that country's record, so the next maintainer files its other units the
+same way.
+
+## 4. Jurisdiction records
+
+Schema: `schema/jurisdiction.schema.json`. Scaffold with `tools/new_jurisdiction.py`.
+
+| Field | Rule |
 |---|---|
-| `id`, `name`, `official_name` | `id` equals the path. |
-| `level` | `international`, `supranational`, `country`, `state`, `province`, `territory`, `region`, `county`, `municipality`, `special-district`, `tribal`. |
-| `parent` | See above. |
-| `iso_code` | Uppercase ISO 3166-1 / 3166-2 code (`US`, `US-WA`). |
-| `ocd_id` | Open Civic Data division ID (`ocd-division/country:us/state:wa/county:king`). Use it to cross-reference other civic datasets. |
-| `fips_code` | U.S. only. |
-| `legal_system` | `common-law`, `civil-law`, `mixed`, `religious`, `customary`, `international-law`. |
-| `languages` | BCP 47 tags of the official law text. |
-| `hierarchy_notes` | How this layer's law relates to its parent and children: supremacy, preemption, home rule, treaty incorporation. Agents read this to resolve conflicts between layers. |
-| `official_sources` | Authoritative publishers, each with `kind` (constitution, legislation, regulations, courts, court-rules, gazette, treaties, charter, code, portal, other). |
-| `case_law_sources` | Pointers only. Case law is retrieved on demand (CourtListener, Legal Data Hunter), not snapshotted. |
-| `children_planned` | Jurisdictions not yet created, so agents can say "not in the library yet" instead of guessing. |
-| `external_corpora` | Law for this jurisdiction that lives elsewhere today (for example in claude-legal) and its migration status. |
+| `id`, `name`, `official_name` | `id` is the path. `name` is the display name as the place calls itself. |
+| `level`, `kind` | See section 3. |
+| `parent`, `within`, `member_of` | See section 3. |
+| `iso_code`, `ocd_id`, `fips_code` | Codes in other systems, where they exist. Quote a FIPS code, because it can start with a zero. |
+| `legal_system` | `common-law`, `civil-law`, `mixed`, `religious`, `customary` or `international-law`, as the jurisdiction's own sources describe it. |
+| `languages` | BCP 47 tags of the languages in which the law is officially published. |
+| `description` | What the entry covers in the library. It states no law. |
+| `notes` | The library's own statements of law, each sourced and dated. See section 8. |
+| `official_sources` | Where the official text is published. At least one, each with a `kind`. |
+| `case_law_sources` | Where decisions are published. The library holds no case law. |
+| `children_planned` | Direct children that belong here and are not in the library yet. Remove an entry when the child is added. |
 
-## 3. Corpora
+## 5. Courts
 
-A corpus is a coherent body of text from one source: a constitution, a code, a rule set, a
-treaty. Directory: `library/<jurisdiction>/corpora/<corpus-id>/`.
+Schema: `schema/court.schema.json`. Scaffold with `tools/new_court.py`.
 
-- `corpus-id` is a lowercase slug that is unique within the jurisdiction and readable on its own:
-  `us-constitution`, `wa-constitution`, `king-county-charter`, later `rcw`, `wac`, `usc-title-15`.
-- `corpus.yaml` (schema: `schema/corpus.schema.json`) records `type`, `authority`,
-  `source_urls`, `license`, `as_of`, `retrieved`, `puller`, `status`, `coverage_notes`, and
-  `documents`. **(enforced: `id` equals the directory, `jurisdiction` equals the containing
-  jurisdiction, every listed document exists and every `.md` file is listed, `puller` exists)**
-- `status`: `complete` (whole instrument), `partial` (some titles or chapters), `stub` (metadata
-  and pointers only, no text yet).
-- `license.status`: `public-domain`, `government-open`, `permitted-with-attribution`,
-  `restricted-pointer-only` (keep only metadata and links; never commit the text), `unknown`.
-- `coverage_notes` says what is deliberately left out, so an agent can tell "not in the law"
-  from "not in our copy".
+**Where a court goes.** Under the place or government it is named for: `us/courts/wawd`,
+`us/wa/courts/supreme-court`, `us/wa/king-county/courts/superior-court`. `system` records whose
+judicial power the court exercises, so a county's superior court in Washington sits under the
+county with `system: us/wa`.
 
-### Splitting large instruments
+| Field | Rule |
+|---|---|
+| `system` | A jurisdiction in the library: the one the court is filed under, or one whose law applies there. |
+| `kind` | `last-resort`, `appellate`, `trial-general`, `trial-limited`, `specialized` or `tribunal`. The library's own classification, for comparing systems. |
+| `territory` | The jurisdictions the court serves, limited to those the library holds and to the court's system. |
+| `territory_complete`, `territory_note` | `false` when the court also serves places the library does not hold; the note then names them. |
+| `divisions` | Each with its own `territory`, and a `territory_note` and `seat` where known. |
+| `appeals_to` | Where review is sought, most usual first, each with the `route` and its limits. The target must be a court in the library, so add a system's courts from the top down. |
+| `rules` | The rule sets that govern practice in the court, most specific first, each with its `scope`. A court's own `court-rule` corpus must be listed here. |
+| `official_sources` | The court's site, rules, orders, e-filing, forms, fees, calendar, directory, opinions. At least one. |
+| `identifiers` | The court's ID in other systems. Only values checked against that system; leave the field out otherwise. |
+| `authority` | The law behind the statements above. See below. |
+| `notes` | Sourced, dated statements, like a jurisdiction's. |
+| `verified` | The date the record was last checked against its sources. |
 
-Keep one file per instrument while it stays under about 1 MB. Above that, split one file per
-title, chapter, or part (`title-15.md`, `chapter-19.16.md`), using subdirectories if needed.
-Agents grep headings, so file size matters less than heading quality.
+**Every statement of law in a court record has authority.** An `authority` entry names what it
+`supports` and gives `sources`. `system`, `kind` and `territory` always need an entry.
+`divisions`, `appeals_to` and `rules` need one when the record has them. A statement that
+cannot be sourced is left out.
 
-## 4. Documents
+A court's own procedures are corpora owned by the court: local rules, general and standing
+orders, practice guides, form indexes, fee schedules. Rules that a higher court makes for a
+whole system belong to the jurisdiction (`us/wa/corpora/court-rules`).
 
-Each document is Markdown with YAML frontmatter (schema: `schema/document.schema.json`):
+## 6. Corpora
 
-```yaml
----
-id: us/wa/wa-constitution/constitution     # <jurisdiction>/<corpus>/<file stem>  (enforced)
-title: Constitution of the State of Washington
-citation: Wash. Const.
-jurisdiction: us/wa                         # (enforced)
-corpus: wa-constitution                     # (enforced)
-type: constitution
-source_url: https://leg.wa.gov/...
-retrieved: '2026-12-19'
-as_of: As published by the Legislature on 2026-12-19
-verbatim: true
-language: en
-sections: 277
----
-```
+Schema: `schema/corpus.schema.json`. Scaffold with `tools/new_corpus.py`.
 
-Body layout:
+A corpus is one coherent body of law from one source. Its owner is the jurisdiction whose law
+it is, or the court that issued it.
 
-1. `# Title`, then a short bullet list (citation, source, retrieved, counts).
-2. A blockquote saying the text is verbatim and is not legal advice.
-3. `##` for the top division (Article, Chapter, Title, Part).
-4. `###` for each citable unit, **qualified with its parent** so a grep lands on it without
-   context: `### Article I, Section 7. INVASION OF PRIVATE AFFAIRS OR HOME PROHIBITED`,
-   `### Amendment XIV, Section 1`, `### Section 230.40. Referendum`, `### § 1692g. Validation of debts`.
-5. The text under each heading exactly as published. Headings are ours; text is theirs. Do not
-   fix typos, modernize spelling, or summarize.
+**Types.**
 
-## 5. Pullers
+| Type | Use for |
+|---|---|
+| `constitution` | A constitution or basic law |
+| `charter` | The founding instrument of a local government |
+| `treaty` | An international agreement, including the founding treaty of an organization |
+| `statute` | Acts as enacted: one act, or session laws |
+| `code` | A codification of enacted law arranged by subject, at any level (a national code, a state code, a county or city code) |
+| `regulation` | Rules made by an agency under a statute, single or codified |
+| `ordinance` | Local enactments as enacted, where no code holds them |
+| `executive-order` | Orders and proclamations of a chief executive |
+| `court-rule` | Rules of procedure, evidence and practice |
+| `court-order` | General, standing and administrative orders of a court |
+| `practice-guide` | A manual a court or agency publishes about its own practice |
+| `form-index` | A court's or agency's list of forms, with where to get each |
+| `fee-schedule` | A schedule of fees |
+| `guidance` | Agency guidance and interpretive statements that are not regulations |
+| `model-act` | Model or uniform text that is not law until enacted. Usually pointer-only. |
+| `case-law` | Reserved. The library points to where decisions are published and holds none. |
 
-- One script per corpus under `pullers/`, mirroring the jurisdiction path:
-  `pullers/us/wa/wa_constitution.py`.
-- Use `tools/lib/pull.py` (`fetch`, `html_to_paragraphs`, `split_by_headings`, `write_document`,
-  `update_corpus`). Standard library plus PyYAML only.
-- Identify as `lawlibrary/0.1 (+https://github.com/codearranger/lawlibrary)`; fetch
-  sequentially or with low concurrency; respect robots and terms of use.
-- **Fail loudly instead of writing bad text**: each puller checks a structural count (articles,
-  sections) and exits non-zero without writing if the page layout changed.
-- If a source blocks automated access, commit a `status: stub` corpus with `source_urls`, and
-  never hand-type law text into the library.
+**Status.** `complete` holds the whole instrument. `partial` leaves some of the source out, and
+`coverage_notes` says what. `stub` holds no text and points to the official source. A stub is
+the honest record of a gap: the library never fills one with typed or remembered text.
 
-## 6. Index
+**`coverage_notes`** says what is included and what is deliberately left out, so a reader can
+tell "not in the law" from "not in our copy".
 
-`tools/build_index.py` writes `index/jurisdictions.json` and `index/catalog.json`. They are
-deterministic and committed; CI runs `--check` so a stale index fails the build. Agents read the
+**Licence.** `license` records whether the library may hold and pass on the text.
+
+| Field | Meaning |
+|---|---|
+| `status` | `public-domain`, `government-open`, `permitted-with-attribution`, `restricted-pointer-only` or `unknown` |
+| `basis` | Why: `us-federal-work`, `edict-of-government`, `open-license`, `publisher-permission`, `expired`, `none` or `unknown` |
+| `terms_url` | The publisher's terms or licence, when it states any |
+| `needs_review` | `true` when a person still has to confirm the position |
+| `notes` | Anything else, such as the attribution the publisher asks for |
+
+The validator's licence rule:
+
+- A status that says the text may be held needs a basis other than `none` or `unknown`.
+- A `restricted-pointer-only` corpus is always a stub and holds no documents.
+- Text under status `unknown` is an error unless `needs_review` is `true`.
+
+Settle the licence before fetching the text. Only a person clears `needs_review`.
+
+**Currency.** Four fields, written by the puller:
+
+| Field | Meaning |
+|---|---|
+| `text_status` | `consolidated` (current text with amendments worked in), `as-enacted` (original text, later changes held separately) or `historical` (no longer in force) |
+| `source_updated` | The date the publisher states the text was last updated, or null when it states none. Never the retrieval date. |
+| `currency_note` | What the source says about how current the text is, including signals that disagree |
+| `retrieved` | The date the library fetched the text |
+
+**`unit_heading`** is a regular expression that every `###` heading in the corpus matches.
+**`markup`** records how the puller treated each kind of meaningful markup the source uses.
+Both are written by the puller.
+
+## 7. Documents
+
+Schema: `schema/document.schema.json`. A document is one Markdown file with YAML frontmatter.
+Pullers write both through `build_document()` and `write_corpus()`; nobody writes a document by
+hand.
+
+**Size.** One document per instrument while it stays under 1,048,576 bytes, which the validator
+enforces. A larger body is split at its top division, one document per title, chapter or rule
+set, named by that division's own short name (`lcr`, `title-15`).
+
+**Body layout.**
+
+1. One `# ` title, equal to the frontmatter `title`. Then a short list (citation, source,
+   retrieval date) and a notice in a block quote that says what the document is and how to
+   read its marks.
+2. `## ` for a division (article, chapter, part).
+3. `### ` for each citable unit (section, article, rule), qualified with its parent so that a
+   search lands on it without context: `### Article I, Section 7. INVASION OF PRIVATE AFFAIRS
+   OR HOME PROHIBITED`, `### LCR 7. Civil Motions`.
+4. Under each heading, the source's text.
+
+**Headings are ours; text is theirs.** A heading is built from the source's own designation and
+catchline. Nothing under it is corrected, modernized, summarized or translated.
+
+**Anchors.** The anchor of a heading is the slug of its text up to the first `. `, `: ` or
+` - `: lower case, with each run of characters that are not letters or digits turned into one
+hyphen. So an anchor survives a change of catchline. Anchors are unique in a document across
+`##` and `###`.
+
+| Heading | Anchor |
+|---|---|
+| `Article I, Section 7. INVASION OF PRIVATE AFFAIRS OR HOME PROHIBITED` | `article-i-section-7` |
+| `Section 230.40. Referendum` | `section-230-40` |
+| `RCW 19.16.250. Prohibited practices` | `rcw-19-16-250` |
+| `Rule 56. Summary Judgment` | `rule-56` |
+
+Start a heading with the designation and put the first full stop after it. A heading that
+begins `15 U.S.C. § 1692g. Validation of debts` cuts at the first `. ` and gets the anchor
+`15-u-s-c`. Write `Section 1692g. Validation of debts` instead.
+
+**Operative text and notes.** A document uses two `####` headings and no others:
+
+- `#### Notes (not operative text)` begins a block that is not operative: annotations,
+  amendment history, superseded versions, editorial notes, official comments.
+- `#### Text` marks the return to operative text when no `##` or `###` heading does. It follows
+  a notes heading in the same unit.
+
+Material that is not the law in force never sits outside a notes block.
+
+**Marks inside the text.** A Markdown link is a link the source itself made, kept because it
+carries meaning. `~~text~~` is text the source shows struck through. A list item begins with
+the marker the source's list gives it. A table row is one paragraph with its cells separated by
+a vertical bar with a space on each side. What each mark means in a corpus is recorded in that
+corpus's `markup`.
+
+**What verbatim means.** The words, spelling and punctuation are the source's. Three things are
+normalized, because they are layout and not text:
+
+- Every run of white space, including a no-break space, becomes one ordinary space, and
+  paragraphs are separated by one blank line.
+- The soft hyphen, the zero width space and the byte order mark are removed.
+- Markup is dropped, except the kinds a puller declares it keeps.
+
+A document never holds leftover HTML tags or entities, control characters, or the replacement
+character. The validator rejects each of them.
+
+## 8. What the library says in its own voice
+
+The library's promise is verbatim text, so its own words are kept apart and marked.
+
+| Field | What it is | Rule |
+|---|---|---|
+| `description` | What an entry covers | States no law. Needs no source. |
+| `notes` | The library's statements of law | Each has a `topic`, `text`, `sources` and a `verified` date |
+| `authority` (courts) | The law behind a court record's fields | Each names what it `supports` and gives `sources` |
+
+- A source is a library reference that resolves (a document ID with `#anchor`, or a corpus,
+  court or jurisdiction ID) or the https URL of official text. The validator resolves every
+  library reference down to the heading.
+- Read the provision before you write the note. Never write one from memory, and never copy
+  one from a guide or a skill.
+- A statement that cannot be sourced is removed. A reader treats a note as a pointer to its
+  sources, never as authority.
+- `verified` is the date the statement was last checked against its sources. The coverage
+  report lists records that have gone stale.
+
+## 9. Pullers
+
+A puller is the script that fetches one corpus from its official source and writes it.
+
+**Naming.** The corpus ID without `corpora/`, with the hyphens of its last part turned into
+underscores:
+
+| Corpus | Puller |
+|---|---|
+| `us/wa/king-county/corpora/charter` | `pullers/us/wa/king-county/charter.py` |
+| `int/corpora/un-charter` | `pullers/int/un_charter.py` |
+| `us/wa/king-county/courts/superior-court/corpora/local-rules` | `pullers/us/wa/king-county/courts/superior-court/local_rules.py` |
+
+A corpus that holds text names its puller, and every puller in the repository is named by a
+corpus. A puller that has not yet produced its corpus does not stay in the repository: delete
+the skeleton and leave the corpus a stub.
+
+**The rails.** Pullers use `tools/lib/pull.py` and nothing else: the standard library plus
+PyYAML. A puller can pass a structural count and still produce unsafe text, so each rail closes
+one way of doing that.
+
+| Rail | What it prevents |
+|---|---|
+| `fetch_source()` | Reading an error page as the source, or a page the site asked not to be fetched |
+| `between()` | A missing end marker pulling in the rest of the page. Both markers must be present. |
+| `require_handled()` | Dropping markup that carries legal meaning. Links, struck text, insertions, underlining, italics, superscripts and subscripts, tables and images are counted, and the puller must say how it treats each kind that occurs. |
+| `verbatim_check()` | Invented, reordered or dropped text. The document's words must appear in the source in the same order, with no long passage missing. |
+| `expect_edges()` | A boundary that moved. The text must begin and end with the words the puller expects. |
+| `build_document()` | A document that skipped the checks. It runs them, counts the headings and fingerprints the source. |
+| `write_corpus()` | Stale files. It writes the documents and the record together and removes documents no longer produced. |
+| `run()` | A half-written corpus. On a layout or fetch problem it prints `REFUSING TO WRITE` and exits 1 with nothing written. |
+
+Each puller also checks a structural count of its own (the least number of units it expects).
+
+**Fetching as a guest.**
+
+- The default User-Agent is generic (`lawlibrary-puller/0.2`). Set `LAWLIBRARY_USER_AGENT` to
+  identify yourself to a publisher.
+- `fetch_source()` asks the site's robots.txt first. A page it disallows is not fetched. A
+  robots.txt that answers with a 4xx status allows everything; any other failure to read it
+  means nothing is fetched from that site.
+- Requests to one site go one after another, never in parallel, and keep to the longer of the
+  puller's own delay and the site's Crawl-delay.
+- A redirect to a different page stops the puller. Some sites answer a request they do not like
+  with a redirect to an error page, and a page that moved means the recorded source URL is out
+  of date.
+- A refusal is final: a 4xx answer is not retried, apart from the three that ask for a later
+  try (408, 425, 429). When a site refuses automated readers, do not work around it. Leave a
+  stub that points to the official source.
+
+**While developing.** Set `LAWLIBRARY_HTTP_CACHE` to a directory and each URL is fetched once
+and read from there afterwards. Run the final pull live, with the variable unset.
+
+**Formats.** The helpers read HTML. A source published only as PDF, or behind a script, cannot
+be pulled yet: record it as a stub, or as a `partial` corpus whose `coverage_notes` name what is
+linked and not reproduced.
+
+## 10. The index
+
+`tools/build_index.py` writes four kinds of file under `index/`, all with
+`"format_version": 2`:
+
+| File | Holds |
+|---|---|
+| `index/jurisdictions.json` | Every jurisdiction with its relations, its `applicable` list and the courts that serve it |
+| `index/courts.json` | Every court: system, kind, territory, divisions, routes of appeal, rule sets and the status of each |
+| `index/catalog.json` | Every corpus, without its documents |
+| `index/catalog/<jurisdiction id>.json` | The documents of one jurisdiction's corpora, including corpora owned by its courts |
+
+The index holds identity, relations and pointers. Explanations stay in the YAML record that
+each entry's `record` field points to. Every file is deterministic and committed, and CI runs
+`python3 tools/build_index.py --check`, so a stale index fails the build. Readers go to the
 index first and the tree second.
+
+## 11. The plugin and its version
+
+The library does not depend on any one agent or tool: plain file access and
+`library/README.md` are enough. The Claude Code plugin in `plugins/lawlibrary/` is a thin
+adapter. It holds the `law-library` skill and two relative links, `library` and `index`, which
+are copied in when the plugin is installed. Tests, tools and pullers do not ship.
+
+- **Version.** A plugin install is cached by version, so text that changes without a bump never
+  reaches the people who installed it. The version is a date and a counter, `YYYY.MMDD.N`:
+  `2026.1219.0`, and `2026.1219.1` for a second release the same day. The month and day are
+  written without a leading zero, so 1 January 2027 is `2027.101.0`. The form is valid semantic
+  versioning and sorts in date order.
+- **When to bump.** Whenever `library/`, `index/` or the plugin's own files change, run
+  `python3 tools/plugin_version.py --bump`. It writes the version into
+  `plugins/lawlibrary/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. CI
+  fails a pull request that changes those directories without a higher version.
+- **Size.** claude.ai and Cowork cap a plugin at 5,000 files and 200 MB. The same check fails
+  when the payload goes over.
+- **Skills.** A skill's frontmatter `name` equals its directory, its `description` is at most
+  1,024 characters, and its `version:` is bumped when the skill changes. The plugin's skill
+  lives in `plugins/lawlibrary/skills/`. Maintainer skills live in `.claude/skills/` and do not
+  ship.

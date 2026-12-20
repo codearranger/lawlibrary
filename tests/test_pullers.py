@@ -30,6 +30,9 @@ def test_a_puller_agrees_with_its_corpus(rel):
     assert puller_path(corpus_id) == rel
     meta = load_yaml(module.CORPUS_DIR / "corpus.yaml")
     assert meta["puller"] == rel
+    # A skeleton whose corpus is still a stub has not been run. Finish it, or delete it and the
+    # corpus's puller line: the stub alone is the honest record.
+    assert meta["status"] != "stub", f"{rel} has not produced its corpus; a puller stays in the repository only once it has"
     # The pattern the puller writes is the one the validator holds its headings to.
     assert meta["unit_heading"] == module.UNIT_HEADING
     re.compile(module.UNIT_HEADING)

@@ -213,18 +213,4 @@ def test_skill_frontmatter(skill):
     assert body.strip()
 
 
-@pytest.mark.parametrize("skill", SKILLS, ids=lambda p: p.parent.name)
-def test_skill_file_references_exist(skill):
-    """A reference file a skill names must be there: its own, or another skill's by path."""
-    text = skill.read_text(encoding="utf-8")
-    for ref in sorted(set(re.findall(r"[A-Za-z0-9_./-]*references/[A-Za-z0-9_./-]+\.md\b", text))):
-        places = [skill.parent / ref, REPO_ROOT / ref]
-        assert any(p.is_file() for p in places), ref
-
-
-@pytest.mark.parametrize("skill", SKILLS, ids=lambda p: p.parent.name)
-def test_skill_commands_name_tools_that_exist(skill):
-    """Every tools/*.py and pullers/**/*.py path in a skill is a file in this repository."""
-    text = skill.read_text(encoding="utf-8")
-    for ref in sorted(set(re.findall(r"\b(?:tools|pullers)/[A-Za-z0-9_./-]+\.py(?:\.tmpl)?\b", text))):
-        assert (REPO_ROOT / ref).is_file(), ref
+# What a skill says (the files, commands and sections it names) is checked in tests/test_docs.py.
