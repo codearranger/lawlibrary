@@ -15,6 +15,9 @@ replaces what steps 2, 5 and 6 say about markers and tags.
 - **Two readings.** The document is built from one library's reading of the file and
   compared with another library's reading. Where the two differ the puller stops. They
   differ on a page set in columns and on most tables. Such a file stays a stub.
+- **Where a word ends.** The file does not say. Each library works it out from where the
+  glyphs stand, in its own way, and the two can read the same characters and still split a
+  word differently: `verify` in one and `ve rify` in the other. The puller stops there too.
 - **Marks.** A line through text, a line under it, colour, italic type, raised type, a
   glyph in a face of symbols, a picture, a link, a note, a form field. In a redline, struck
   text is text taken out and underlined text is text put in. The puller holds one sentence
@@ -26,7 +29,8 @@ replaces what steps 2, 5 and 6 say about markers and tags.
   the same wrong character and every check passes. It happens in faces of symbols: one
   court's file shows a section sign on the page and calls it an apostrophe. The probe counts
   the glyphs set in such faces as the mark `symbol`. Whether the page shows what the file
-  says is seen only on the page, so you look at the page.
+  says is seen only on the page, so you look at the page. A file can also draw a glyph and
+  give no character for it at all. The probe counts those, and a line shows each as `�`.
 
 ## 1. Look at the file
 
@@ -45,15 +49,20 @@ python3 tools/probe.py --save <work directory>/view https://www.example.gov/rule
 | The probe says | Meaning | Do |
 |---|---|---|
 | `page      pdf, ... page(s), ... lines of text` | Both libraries can read the file | Go on |
-| `REFUSED: ...` under the `page` line | A scan, an encrypted file, or a download cut short | "When the source cannot be read" in the skill. Fetch nothing more. |
+| `REFUSED: ...` under the `page` line | A scan, an encrypted file, or a download cut short. The line says which, and names the page of a scan. | "When the source cannot be read" in the skill. Fetch nothing more. |
+| `REFUSED: ... the file cannot be read as a PDF: ...` with the name of an error | The reader itself failed. That is a fault in the tools and says nothing about the file. | Change nothing in the record. Stop, and give the line under `INSTRUCTIONS` in your report. |
 | `WARNING: page 3: the two readings ...` ending in `A puller refuses this file` | The two libraries do not read that page alike | "A file that cannot be pulled yet", below |
+| `glyphs the file gives no character for: 12 on 2 of 9 page(s)` | The file draws those glyphs and does not say which characters they are | The same section, below |
+| `words the two libraries split differently: 34`, with a line for each word | The two libraries read the same characters and do not agree where those words end | The same section, below |
 | `marks a puller must account for (HANDLED): struck x20, underlined x96` | The kinds of mark in the file, each with a count | One `HANDLED` sentence for each kind (step 2) |
 | `face of symbols WPTypographicSymbols: the file gives ' (U+0027) x29` | A face that holds symbols, with the character the file gives for each of its glyphs and how often | Compare each with the page: "Look at the page", below |
 | `saved     ...` | Where `--save` wrote the file as it was fetched | Open it to see a page as a person sees it |
 | `twice     the second copy is the same file, byte for byte` | The fingerprint of the file is steady | Go on |
 | `twice     the second copy is a different file` | The server builds the file anew on each request | Leave a stub and say so in `coverage_notes` |
 
-Set `--limit` above the number of lines that the `page` line gives, send the output to a
+Set `--limit` above the number of lines that the `page` line gives, for `--lines` and for
+`--marks` alike. A list that was cut short says `the first 200` in its first row: run it
+again with a higher limit. Send the output to a
 file in your work directory, and read it. For a file of up to about 30 pages read every
 line. For a longer one read the first three pages, the last page, and every page whose
 layout differs from the others: a table of contents, an appendix, a form, a table.
@@ -74,8 +83,9 @@ p1 at 108.0 to 504.7 gap   1.1 size 11.0 -- | (1) Assignment of Case to Judge. T
 | after the bar | The text: struck runs `~~like this~~`, linked words as a Markdown link |
 
 One row of `--marks` gives the page, the glyphs on the line, and how many of them are struck
-(`s`), underlined (`u`), coloured (`c`), italic (`i`), raised (`r`) and set in a face of
-symbols (`y`). It lists only the lines that hold a mark.
+(`s`), underlined (`u`), coloured (`c`), italic (`i`), raised (`r`), set in a face of
+symbols (`y`) and without a character in the file (`n`). It lists only the lines that hold
+a mark.
 
 ### Look at the page
 
@@ -88,35 +98,45 @@ program on it. Look at:
 - every line that `--marks` lists with a `y` count above 0. Compare each of its glyphs with
   the character the probe gives for that face. A face is counted when its name says that it
   holds symbols, or when the file takes hardly a letter from it and it is no bold or italic
-  form of a face the words are set in.
+  form of a face the words are set in. When more than ten lines have a `y` count, look at
+  one line for each character of each face instead: the probe's `face of symbols` lines list
+  them, and a file calls one glyph by one character wherever it stands. Say in your report
+  which you looked at and on which pages.
 - the first page, the last page and two pages between them, each beside its `--lines` rows:
   the same words and the same signs, and nothing on the page that the rows lack. Look hard
   at section signs, quotation marks, apostrophes, dashes and fractions.
 
-When the page shows another character than the file gives, stop: the file is of the fourth
+When the page shows another character than the file gives, stop: the file is of the last
 shape below. Write down which glyphs you compared and on which pages. Your report gives
 them under `DECISIONS`.
 
+`--twice` fetches the file a second time, to see that its fingerprint is steady. Only a
+puller needs that. Leave it out when the file stays a stub for another reason.
+
 ## A file that cannot be pulled yet
 
-Decide this before anything else. Four shapes of file stop here, and many printed
-pamphlets have the first three.
+Decide this before anything else. Five shapes of file stop here, and many printed
+pamphlets have the first, the third and the fourth.
 
 | Shape | How you see it | Why it stops |
 |---|---|---|
 | The two readings differ | The probe's line `pages the two libraries read differently:` gives a number above 0, and a `WARNING: page ...` line names each page | `pdf_text()` refuses the whole file when one page reads differently in the two libraries. It does so also when that page is a cover, or when the difference lies in a running head. |
+| The two readings split words differently | The probe's line `words the two libraries split differently:` gives a number above 0, and a line under it gives each word both ways: `one library reads 'verify', the other 've rify'` | The document is built from one reading and compared with the other, word by word. A file does not say where a word ends, and the helpers do not yet measure the page to decide between the two. `pdf_text()` refuses the file. |
 | The file holds more than the text | Around the rules stand a cover, a title page, a table of contents, an index, forms or an appendix | The helpers cannot yet bound the text inside a file, as `between()` bounds it on a page. The whole file is compared, so the other parts cannot be left out. |
 | Words are broken at the ends of lines | The probe's line `lines that end in a letter and a hyphen:` says `more than one in fifty`. In `--lines` such a row ends like `com-` above `pilation`. | The reader keeps such a hyphen, because the file does not say whether it belongs to the word. A text full of broken words cannot be searched or quoted. |
-| The file calls a glyph by a wrong character | The page shows one character and the probe gives another for it: a section sign on the page where the text has an apostrophe | Both libraries read what the file says, so the document would hold the wrong character and every check would pass. A puller may not correct the text, and the helpers cannot yet be told what the page shows. |
+| The file calls a glyph by a wrong character, or by none | The page shows one character and the probe gives another for it: a section sign on the page where the text has an apostrophe. Or the probe's line `glyphs the file gives no character for:` gives a number above 0. | Both libraries read what the file says, so the document would hold the wrong character and every check would pass. A puller may not correct the text, and the helpers cannot yet be told what the page shows. A glyph without a character cannot be written at all. |
 
 A file of any of these shapes stays a stub. Follow "When the source cannot be read" in the
 skill, word the note as "How a stub's note is written" there says, and in `coverage_notes`
 say after "Holds no text yet.": what the publisher publishes and at which address, the day
-you looked, how many pages the file has, and which of the four shapes stops a puller: for
-the first and the third the count as the probe printed it, for the fourth the face, the
-character the file gives and the character the page shows. Say nothing you did not see in
-the probe's output or on the page. A person or a later tool may open such a file, so the
-note is what the next reader starts from.
+you looked, how many pages the file has, and which of the five shapes stops a puller. For a
+count, give the number as the probe printed it: the pages read differently, the words split
+differently with one of them as an example, the lines that end in a letter and a hyphen,
+the glyphs without a character. For a glyph called by a wrong character, give the face, the
+character the file gives and the character the page shows. A file can have several shapes:
+give each a sentence of its own, as the note of `library/us/corpora/fre/corpus.yaml` does.
+Say nothing you did not see in the probe's output or on the page. A person or a later tool
+may open such a file, so the note is what the next reader starts from.
 
 A file that is the text and nothing else, apart from its page furniture, goes on to
 step 2.

@@ -8,6 +8,9 @@ is a drawing. Four things follow.
                   reads the same file again with pypdf, which shares no code with the first.
                   A page the two read differently is reported, and ``pdf_text`` refuses it.
                   The second reading is also what ``verbatim_check`` compares a document with.
+                  A file does not say where a word ends either: each library works that out
+                  in its own way. A word the two split differently is reported
+                  (``split_differently``), and ``pdf_text`` refuses the file.
   Marks are drawings.  Struck text is ordinary text with a rule drawn across it, and inserted
                   text is ordinary text with a rule under it. Read without the rules, a
                   redline gives deleted words as if they were in force. The census finds the
@@ -25,7 +28,10 @@ is a drawing. Four things follow.
                   wrong: the page shows a section sign and the file calls it an apostrophe.
                   No reading can see that, since both take the same wrong character. The
                   census counts the glyphs of such faces (``symbol_faces``), and whoever
-                  writes or reviews a puller looks at the page.
+                  writes or reviews a puller looks at the page. A file can also draw a glyph
+                  and give no character for it at all. Such a glyph is counted and written
+                  as the sign for a character that is not known, and ``pdf_text`` refuses the
+                  file: a file set wholly in such faces holds no text a reader can take.
 
 What is refused outright: a file that does not end the way a PDF ends (a download cut short),
 an encrypted file (its publisher restricts what a reader may do with it), a page that is a
@@ -93,6 +99,10 @@ _ITALIC = re.compile(r"(?i)italic|oblique")
 _SYMBOL = re.compile(r"(?i)symbol|dingbat|wingding|webding|wpmath|wpiconic|wpbox|mtextra|marlett")
 # A file that takes fewer different letters and digits than this from a face sets no words in it.
 _LETTERS = 3
+# What the first library writes for a glyph the file gives no character for: the file draws
+# the glyph and does not say which character it is.
+_NAMELESS = re.compile(r"\(cid:\d+\)")
+NAMELESS = "\ufffd"  # how such a glyph is written in a line: the sign for a character that is not known
 # The six letters and the plus sign a file puts before the name of a face it holds only part of.
 _SUBSET = re.compile(r"^[A-Z]{6}\+")
 _STYLE = re.compile(r"(?i)bold|italic|oblique|regular|roman|light|medium|black|heavy|semi|demi|narrow|condensed")
@@ -121,6 +131,7 @@ class Line:
     slanted: int = 0  # letters in an italic face
     raised: int = 0  # glyphs set smaller than the line's type and above its base line
     symbol: int = 0  # glyphs in a face of symbols: see ``symbol_faces``
+    nameless: int = 0  # glyphs the file gives no character for, each written as ``NAMELESS``
     words: str | None = None  # the glyphs alone, as the reader found them; None on a line made by hand
     first: float = 0.0  # how wide the first word is, in points
     faces: dict[str, str] = field(default_factory=dict)  # each face on the line, with the glyphs set in it
@@ -153,6 +164,9 @@ class PdfRead:
     links: list[Link] = field(default_factory=list)
     # Each face of symbols, with the characters the file gives for its glyphs and how often.
     symbols: dict[str, dict[str, int]] = field(default_factory=dict)
+    nameless: int = 0  # glyphs the file gives no character for
+    # Words the two libraries split differently, on pages where they read the same characters.
+    split_words: list[str] = field(default_factory=list)
 
     @property
     def text(self) -> str:
@@ -182,6 +196,48 @@ def _squeeze(text: str) -> str:
 
 def _dense(text: str) -> str:
     return re.sub(r"\s+", "", text)
+
+
+def _spaced(text: str) -> list[bool]:
+    """For each character of ``text`` that is not white space, whether white space stands
+    before it."""
+    out: list[bool] = []
+    seen = False
+    for ch in text:
+        if ch.isspace():
+            seen = True
+        else:
+            out.append(seen)
+            seen = False
+    return out
+
+
+def split_differently(first: str, second: str) -> list[tuple[str, str]]:
+    """Words that two readings of the same characters split differently: each as the first
+    reading has it and as the second has it.
+
+    A PDF does not say where a word ends. Each library works it out from where the glyphs
+    stand, in its own way. A space between two letters or digits that only one of them finds
+    makes two words of one, or one of two, and no check can say which the page shows. A space
+    next to a punctuation mark changes no word and is not counted."""
+    a = _dense(first)
+    if a != _dense(second):
+        raise ValueError("the two readings do not hold the same characters")
+    one, two = _spaced(first), _spaced(second)
+    found: dict[tuple[int, int], tuple[str, str]] = {}
+    for n in range(1, len(a)):
+        if one[n] == two[n] or not (a[n - 1].isalnum() and a[n].isalnum()):
+            continue
+        # The word runs as far, each way, as letters and digits go without a space both readings have.
+        lo, hi = n - 1, n + 1
+        while lo > 0 and a[lo - 1].isalnum() and not (one[lo] and two[lo]):
+            lo -= 1
+        while hi < len(a) and a[hi].isalnum() and not (one[hi] and two[hi]):
+            hi += 1
+        found[(lo, hi)] = tuple(  # type: ignore[assignment]
+            "".join((" " if spaced[i] and i > lo else "") + a[i] for i in range(lo, hi)) for spaced in (one, two)
+        )
+    return list(found.values())
 
 
 def face_name(fontname: str | None) -> str:
@@ -273,12 +329,21 @@ def _target(address: str) -> str:
     return address.strip().replace(" ", "%20").replace("(", "%28").replace(")", "%29")
 
 
-def _marked(glyphs: list[tuple[str, bool, str | None]]) -> str:
-    """Join glyphs into text. A struck run is written ``~~like this~~`` and the words under a
-    link ``[like this](address)``, with a struck run inside a link marked inside it. A space
-    belongs to a run when the glyphs on both sides of it do."""
+def reads_as_a_mark(text: str) -> bool:
+    """Whether ``text`` holds the characters this module writes its own marks with. A line of
+    a page that prints them cannot be told from a line with a struck run or a link."""
+    return STRIKE in text or bool(_LINK_MARK.search(text))
+
+
+def _marked(glyphs: list[tuple[str, bool, int | None]], targets: Sequence[str] = ()) -> tuple[str, list[tuple[int, str]]]:
+    """Join glyphs into text. A struck run is written ``~~like this~~`` and the words under
+    link number ``n`` ``[like this](targets[n])``, with a struck run inside a link marked
+    inside it. A space belongs to a run when the glyphs on both sides of it do.
+
+    Also returns each run of linked words with the number of its link. The marks are never
+    read back out of the text: a page may print brackets of its own."""
     struck: list[bool | None] = [None if ch.isspace() else flag for ch, flag, _ in glyphs]
-    linked: list[str | None] = [link for _, _, link in glyphs]
+    linked: list[int | None] = [link for _, _, link in glyphs]
     known = [n for n, flag in enumerate(struck) if flag is not None]
     for a, b in zip(known, known[1:]):
         for n in range(a + 1, b):
@@ -288,15 +353,23 @@ def _marked(glyphs: list[tuple[str, bool, str | None]]) -> str:
         if flag is None:  # white space before the first glyph or after the last
             struck[n], linked[n] = False, None
     out: list[str] = []
+    runs: list[tuple[int, str]] = []
+    under: list[str] = []
     inside = False
-    link: str | None = None
+    link: int | None = None
+
+    def close() -> None:
+        out.append(f"]({targets[link]})")
+        runs.append((link, _squeeze("".join(under))))
+        under.clear()
+
     for (ch, _, _), flag, target in zip(glyphs, struck, linked):
         if target != link:
             if inside:
                 out.append(STRIKE)
                 inside = False
             if link is not None:
-                out.append(f"]({link})")
+                close()
             if target is not None:
                 out.append("[")
             link = target
@@ -304,11 +377,13 @@ def _marked(glyphs: list[tuple[str, bool, str | None]]) -> str:
             out.append(STRIKE)
             inside = not inside
         out.append(ch)
+        if link is not None:
+            under.append(ch)
     if inside:
         out.append(STRIKE)
     if link is not None:
-        out.append(f"]({link})")
-    return _squeeze("".join(out))
+        close()
+    return _squeeze("".join(out)), runs
 
 
 def _layouts(data: bytes):
@@ -370,8 +445,9 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
     above: float | None = None
     for row in rows:
         row.sort(key=lambda p: p.x0)
-        glyphs: list[tuple[str, bool, str | None]] = []
+        glyphs: list[tuple[str, bool, int | None]] = []
         chars = []
+        nameless = 0
         first_word: list = []  # the glyphs before the first space
         for piece in row:
             if glyphs:
@@ -381,6 +457,9 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
                 if not isinstance(obj, LTChar) or not text.strip():
                     glyphs.append((" ", False, None))
                     continue
+                if _NAMELESS.fullmatch(text):
+                    text = NAMELESS
+                    nameless += 1
                 if len(first_word) == len(chars) and (not glyphs or not glyphs[-1][0].isspace() or not chars):
                     first_word.append(obj)
                 struck = under = False
@@ -396,18 +475,15 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
                         used.add(n)
                 x, y = (obj.x0 + obj.x1) / 2, (obj.y0 + obj.y1) / 2
                 over = next((n for n, (x0, y0, x1, y1, *_) in enumerate(links) if x0 <= x <= x1 and y0 <= y <= y1), None)
-                glyphs.append((text, struck, None if over is None else f"{over}"))
+                glyphs.append((text, struck, over))
                 chars.append((obj, text, struck, under))
         if not chars:
             continue
         # Each link is known by its number while the line is put together, so that two links
-        # to one address that lie side by side stay two. The number then gives way to the address.
-        marked = _marked(glyphs)
-        for n, (*_, target, found) in enumerate(links):
-            for m in _LINK_MARK.finditer(marked):
-                if m.group(2) == f"{n}":
-                    found.append(unmarked(m.group(1)))
-        marked = _LINK_MARK.sub(lambda m: f"[{m.group(1)}]({_target(links[int(m.group(2))][4])})", marked)
+        # to one address that lie side by side stay two.
+        marked, runs = _marked(glyphs, [_target(link[4]) for link in links])
+        for n, words in runs:
+            links[n][5].append(words)
         sizes = collections.Counter(round(c.size, 1) for c, *_ in chars)
         size = sizes.most_common(1)[0][0]
         base = statistics.median(c.y0 for c, *_ in chars if round(c.size, 1) == size)
@@ -416,7 +492,8 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
         italic = sum(1 for c in alpha if _ITALIC.search(c.fontname or ""))
         faces: dict[str, str] = {}
         for c, text, *_ in chars:
-            faces[face_name(c.fontname)] = faces.get(face_name(c.fontname), "") + text
+            if text != NAMELESS:  # there is no character to hold against the page
+                faces[face_name(c.fontname)] = faces.get(face_name(c.fontname), "") + text
         line = Line(
             page=number,
             text=marked,
@@ -434,6 +511,7 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
             coloured=sum(1 for c, *_ in chars if not _black(getattr(getattr(c, "graphicstate", None), "ncolor", None))),
             slanted=italic,
             raised=sum(1 for c, *_ in chars if c.size < 0.85 * size and c.y0 > base + 0.15 * size),
+            nameless=nameless,
             faces=faces,
         )
         bottom = min(c.y0 for c, *_ in chars)
@@ -510,7 +588,15 @@ def read_pdf(data: bytes) -> PdfRead:
             if not found:
                 empty.append(count)
             lines += found
-    except PdfError:
+    except PdfError as exc:
+        # A file can be unreadable twice over. What was found before the page that stops the
+        # reading is said too, or a stub would name the lesser reason alone.
+        nameless = sum(line.nameless for line in lines)
+        if nameless:
+            raise PdfError(
+                f"{exc}. On the pages before it the file draws {nameless:,} glyph(s) and gives no character for them, "
+                "so the text of those pages cannot be taken from the file either"
+            ) from None
         raise
     except Exception as exc:  # noqa: BLE001 - pdfminer raises many kinds of error on a damaged file
         raise PdfError(f"the file cannot be read as a PDF: {type(exc).__name__}: {exc}") from None
@@ -528,10 +614,12 @@ def read_pdf(data: bytes) -> PdfRead:
         census["symbol"] += line.symbol
 
     disagreements: list[str] = []
+    split: list[str] = []
     for number, second in enumerate(check_pages, 1):
         first = " ".join(line.plain for line in lines if line.page == number)
         a, b = _dense(first), _dense(second)
         if a == b:
+            split += [f"page {number}: one library reads {x!r}, the other {y!r}" for x, y in split_differently(first, second)]
             continue
         if sorted(first.split()) == sorted(second.split()):
             disagreements.append(f"page {number}: the two readings hold the same words in a different order (columns, or a table)")
@@ -549,6 +637,8 @@ def read_pdf(data: bytes) -> PdfRead:
         empty_pages=empty,
         links=[Link(page=number, target=address, words=" ".join(found)) for number, _, address, found in laid],
         symbols={face: dict(seen[face].most_common()) for face in sorted(odd)},
+        nameless=sum(line.nameless for line in lines),
+        split_words=split,
     )
 
 

@@ -216,6 +216,84 @@ def test_a_puller_says_what_the_page_shows_for_each_face_of_symbols(capsys):
     assert "face of symbols Courier in https://law.example.gov/rule.pdf: the file gives = (U+003D) x1" in out
 
 
+NO_CHARACTER = [
+    ("text", 72, 700, "see the form [5]"),
+    ("text", 148.5, 700, "\x01", {"face": "F6"}),  # a glyph the file draws and gives no character for
+    ("text", 72, 680, "A second line."),
+]
+
+
+def test_a_glyph_the_file_gives_no_character_for_is_counted_and_written_as_not_known():
+    """A pamphlet set wholly in faces that the file draws itself gave no character for any of
+    its 88,406 glyphs. The first library writes ``(cid:4)`` for such a glyph. After a bracket
+    that read as one of this module's own link marks, and the reading stopped with an error."""
+    read = pdf.read_pdf(make_pdf(NO_CHARACTER))
+    assert [(line.text, line.nameless) for line in read.lines] == [("see the form [5]" + pdf.NAMELESS, 1), ("A second line.", 0)]
+    assert read.nameless == 1
+    assert read.census == {} and read.symbols == {}  # there is no character to hold against the page
+    # The second library gives the name of the glyph, so the page is one the two read differently.
+    assert len(read.disagreements) == 1 and "/g1" in read.disagreements[0]
+    with pytest.raises(LayoutError, match=r"rule\.pdf: the file draws 1 glyph\(s\) and gives no character for them, on 1 of 1 page\(s\) \(the first is page 1\)"):
+        pull.pdf_text(source(make_pdf(NO_CHARACTER)), {})
+
+
+def test_a_file_that_is_unreadable_twice_over_says_both():
+    with pytest.raises(pdf.PdfError, match=r"page 2 is a picture of a page \(a scan\)\..*On the pages before it the file draws 1 glyph\(s\) and gives no character"):
+        pdf.read_pdf(make_pdf(NO_CHARACTER, [("image", 0, 0, 612, 792)]))
+
+
+def test_brackets_a_page_prints_are_not_read_as_a_link():
+    """The marks are never read back out of the text. A page that prints ``[(b)](1)`` used to
+    have the second link of the page written into it."""
+    marks = [
+        ("text", 72, 700, "Subsection [(b)](1) is renumbered."),
+        ("text", 72, 680, "See the first page and the second page."),
+        ("link", 105, 677, 150, 690, "https://www.example.gov/one"),
+        ("link", 195, 677, 255, 690, "https://www.example.gov/two"),
+    ]
+    read = pdf.read_pdf(make_pdf(marks))
+    assert read.lines[0].text == "Subsection [(b)](1) is renumbered."
+    assert [link.target for link in read.links] == ["https://www.example.gov/one", "https://www.example.gov/two"]
+    assert all(link.words for link in read.links)
+    assert pdf.reads_as_a_mark(read.lines[0].words) and not pdf.reads_as_a_mark(read.lines[1].words)
+    assert pdf.reads_as_a_mark("a line of ~~~~~~ to sign on") and not pdf.reads_as_a_mark("[Reserved] (see Rule 2)")
+    # A puller could not tell such a line from one with a link, so the rail stops.
+    with pytest.raises(LayoutError, match=r"page 1: the line 'Subsection \[\(b\)\]\(1\) is renumbered\.' prints the characters .* could not be told from a mark"):
+        pull.pdf_text(source(make_pdf(marks)), {"link": "Kept as links."})
+
+
+# Word spacing is set, and the word is set in two pieces with a move between them that leaves
+# no gap on the page: the first piece is 14.119 wide in Helvetica, and its six spaces are 0.3
+# wider each. The second library loses its place and puts a space at the move.
+SPLIT = "BT /F1 1 Tf 0.3 Tw 11 0 0 11 72 700 Tm [(the affiant is authorized so to ve)] TJ 15.919 0 Td [(rify the oath.)] TJ ET"
+
+
+def test_words_the_two_libraries_split_differently_are_reported_and_stop_a_puller():
+    """A PDF does not say where a word ends. In a court's admiralty rules the two libraries
+    read the same characters on every page, and one of them had ``ve rify`` and ``o fficer``."""
+    data = make_pdf([("ops", SPLIT), ("text", 72, 680, "A second line of plain text.")])
+    read = pdf.read_pdf(data)
+    assert read.lines[0].text == "the affiant is authorized so to verify the oath."
+    assert read.check_pages[0].startswith("the affiant is authorized so to ve rify the oath.")
+    assert read.disagreements == []  # the characters are the same
+    assert read.split_words == ["page 1: one library reads 'verify', the other 've rify'"]
+    with pytest.raises(LayoutError, match=r"rule\.pdf: the two libraries read the same characters and split 1 word\(s\) differently\. page 1: one library reads 'verify', the other 've rify'\."):
+        pull.pdf_text(source(data), {})
+    assert pdf.read_pdf(make_pdf(RULE)).split_words == []
+
+
+def test_which_words_two_readings_split_differently():
+    split = pdf.split_differently
+    assert split("so to verify. If the judicial officer finds", "so to ve rify. If the judicial o fficer finds") == [("verify", "ve rify"), ("officer", "o fficer")]
+    assert split("Rule 4 applies", "Rule4 applies") == [("Rule 4", "Rule4")]  # one word of two counts as well
+    assert split("pre trial order", "pretrial or der") == [("pre trial", "pretrial"), ("order", "or der")]
+    assert split("in rem, which", "in rem , which") == []  # a space next to a punctuation mark changes no word
+    assert split("that party\u2019s claim", "that party \u2019s claim") == []
+    assert split("one two three", "one\ntwo \n three") == []  # a line end is a space
+    with pytest.raises(ValueError, match="do not hold the same characters"):
+        split("one two", "one too")
+
+
 def test_a_file_cut_short_is_refused():
     whole = make_pdf(RULE)
     for cut in (0.9, 0.5, 0.1):

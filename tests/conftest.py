@@ -35,7 +35,10 @@ class FakeResponse:
         return False
 
 
-_FACES = {"F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique", "F4": "ABCDEF+WPTypographicSymbols", "F5": "Courier"}
+_FACES = {
+    "F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique", "F4": "ABCDEF+WPTypographicSymbols", "F5": "Courier",
+    "F6": "(drawn)",
+}
 
 
 def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
@@ -43,12 +46,15 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
     corner of a 612 by 792 page, as a PDF counts them.
 
       ("text", x, y, "words")            Helvetica 11; add size=, face= ("F2" bold, "F3" italic,
-                                         "F4" a face of symbols, "F5" Courier) and colour=(r, g, b)
+                                         "F4" a face of symbols, "F5" Courier, "F6" a face the
+                                         file draws itself and gives no characters for: its
+                                         one glyph is "\x01") and colour=(r, g, b)
       ("rule", x0, y, x1)                a filled rectangle 0.6 points thick from x0 to x1; add
                                          colour=(r, g, b) for one that is not black
       ("image", x, y, width, height)     a one-pixel picture drawn that large
       ("link", x0, y0, x1, y1, "https://www.example.gov/")
       ("note", x0, y0, x1, y1, "words")  a text note attached to the page
+      ("ops", "BT ... ET")               drawing commands, written into the page as they are
     """
     objects: list[bytes] = []
 
@@ -61,6 +67,13 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
 
     catalog, tree = add(b""), add(b"")
     def face_object(face: str) -> bytes:
+        if face == "(drawn)":  # a box where a letter would be, and nothing that says which letter
+            glyph = add(stream(b"600 0 0 0 500 700 d1 0 0 500 700 re f"))
+            return (
+                "<< /Type /Font /Subtype /Type3 /FontBBox [0 0 600 700] /FontMatrix [0.001 0 0 0.001 0 0] "
+                f"/CharProcs << /g1 {glyph} 0 R >> /Encoding << /Type /Encoding /Differences [1 /g1] >> "
+                "/FirstChar 1 /LastChar 1 /Widths [600] /Resources << >> >>"
+            ).encode()
         body = f"/Type /Font /Subtype /Type1 /BaseFont /{face} /Encoding /WinAnsiEncoding"
         if "+" in face:  # a face the file brings along: it says what the face is called and how wide its glyphs are
             body += (
@@ -95,6 +108,8 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
             elif kind == "note":
                 *box, words = rest
                 annots.append(add(f"<< /Type /Annot /Subtype /Text /Rect [{' '.join(map(str, box))}] /Contents ({words}) >>".encode()))
+            elif kind == "ops":
+                ops.append(rest[0])
             else:
                 raise ValueError(kind)
         content = add(stream("\n".join(ops).encode("cp1252")))

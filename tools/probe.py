@@ -16,9 +16,10 @@ A PDF is read the way a puller reads one (pull.read_pdf): by two libraries, with
 written ~~like this~~. The page line then also gives the pages, the lines of text, and the
 marks a puller must account for (struck and underlined text, colour, glyphs in a face of
 symbols, pictures, links, notes, form fields). A file that cannot be the publisher's text (a
-scan, an encrypted file, a download cut short) is REFUSED. Two counts say whether a puller
-can read the file as it stands: the pages the two libraries read differently, and the lines
-that end in a letter and a hyphen. --lines shows the layout a puller reads paragraphs from,
+scan, an encrypted file, a download cut short) is REFUSED. Four counts say whether a puller
+can read the file as it stands: the pages the two libraries read differently, the glyphs
+the file gives no character for, the words the two libraries split differently, and the
+lines that end in a letter and a hyphen. --lines shows the layout a puller reads paragraphs from,
 and --marks shows which lines carry the marks, so that what each mark means in this file can
 be read off the text it lies on. --save writes the file out, so that a page can be looked at
 as a person sees it: the file says which character each glyph is, both libraries read that,
@@ -183,6 +184,26 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
         lines.append(f"            pages with no text: {', '.join(map(str, read.empty_pages))}")
     differing = {m.group(1) for m in (re.match(r"page (\d+):", line) for line in read.disagreements) if m}
     lines.append(f"            pages the two libraries read differently: {len(differing) or len(read.disagreements)} of {read.pages}")
+    without = len({line.page for line in read.lines if line.nameless})
+    lines.append(
+        f"            glyphs the file gives no character for: {read.nameless:,}"
+        + (
+            f" on {without} of {read.pages} page(s), each written {pdf.NAMELESS} below. The file draws them and does not "
+            "say what they are. A puller refuses this file"
+            if read.nameless else ""
+        )
+    )
+    lines.append(
+        f"            words the two libraries split differently: {len(read.split_words):,}"
+        + (
+            " (on pages where they read the same characters). The file does not say where a word ends, and "
+            "only the page shows which is right. A puller refuses this file"
+            if read.split_words else ""
+        )
+    )
+    lines += [f"              {line}" for line in read.split_words[: args.limit]]
+    if len(read.split_words) > args.limit:
+        lines.append(f"              ... and {len(read.split_words) - args.limit} more words")
     broken = sum(1 for line in read.lines if pdf.ends_in_hyphen(line))
     lines.append(
         f"            lines that end in a letter and a hyphen: {broken:,} of {len(read.lines):,}"
@@ -201,18 +222,25 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
                 f"            p{line.page} at {line.indent:5.1f} to {line.right:5.1f} gap {gap:>5} size {line.size:4.1f} {face} | {_clip(line.text, 110)}"
             )
     if args.marks:
-        marked = [line for line in read.lines if line.struck or line.underlined or line.coloured or line.slanted or line.raised or line.symbol]
+        marked = [
+            line for line in read.lines
+            if line.struck or line.underlined or line.coloured or line.slanted or line.raised or line.symbol or line.nameless
+        ]
         lines.append(
             f"  marks     {len(marked)} of {len(read.lines)} lines hold struck, underlined, coloured, italic or raised type, or a glyph in a face of symbols"
-            + (f", the first {args.limit}" if len(marked) > args.limit else "")
+            " or with no character in the file"
+            + (f", the first {args.limit} (--limit shows more)" if len(marked) > args.limit else "")
         )
         if marked:
-            lines.append("            page, the glyphs on the line, and how many are struck (s), underlined (u), coloured (c), italic (i), raised (r), in a face of symbols (y)")
+            lines.append(
+                "            page, the glyphs on the line, and how many are struck (s), underlined (u), coloured (c), italic (i), "
+                "raised (r), in a face of symbols (y), with no character in the file (n)"
+            )
         for line in marked[: args.limit]:
             glyphs = sum(1 for ch in line.plain if not ch.isspace())
             lines.append(
                 f"            p{line.page} {glyphs:3d} glyphs s{line.struck:<3d} u{line.underlined:<3d} c{line.coloured:<3d} "
-                f"i{line.slanted:<3d} r{line.raised:<3d} y{line.symbol:<3d} | {_clip(line.text, 110)}"
+                f"i{line.slanted:<3d} r{line.raised:<3d} y{line.symbol:<3d} n{line.nameless:<3d} | {_clip(line.text, 110)}"
             )
     if args.text:
         hits = list(re.finditer(args.text, plain))

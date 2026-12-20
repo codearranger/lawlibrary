@@ -552,12 +552,34 @@ def pdf_text(source: Source, handled: dict[str, str], *, furniture: Sequence[str
     both readings, and a pattern that matches nothing is refused.
 
     The file must end the way a PDF ends, must not be encrypted, and no page may be a picture
-    of a page. Both libraries must read the same characters on every page.
+    of a page. Both libraries must read the same characters on every page and split them into
+    the same words, the file must give a character for every glyph, and no line may print
+    the characters a struck run or a link is written with here.
     """
     read = read_pdf(source)
     try:
+        if read.nameless:
+            pages = sorted({line.page for line in read.lines if line.nameless})
+            raise pdf.PdfError(
+                f"the file draws {read.nameless:,} glyph(s) and gives no character for them, on {len(pages)} of "
+                f"{read.pages} page(s) (the first is page {pages[0]}). What they are is not in the file, so its text "
+                "cannot be taken from it: leave a stub that points to the file"
+            )
         if read.disagreements:
             raise pdf.PdfError("the two libraries read the file differently. " + " ".join(read.disagreements[:3]))
+        if read.split_words:
+            raise pdf.PdfError(
+                f"the two libraries read the same characters and split {len(read.split_words)} word(s) differently. "
+                + ". ".join(read.split_words[:3])
+                + ". The file does not say which is right, and this rail does not measure the page to decide: "
+                "leave a stub that says so"
+            )
+        for line in read.lines:
+            if line.words is not None and pdf.reads_as_a_mark(line.words):
+                raise pdf.PdfError(
+                    f"page {line.page}: the line {line.words[:60]!r} prints the characters a struck run ({pdf.STRIKE}) or "
+                    "a link ([words](address)) is written with here, so its text could not be told from a mark"
+                )
         missing = sorted(kind for kind in read.census if kind not in handled)
         if missing:
             detail = "; ".join(f"{kind} x{read.census[kind]} ({pdf.WHAT[kind]})" for kind in missing)
@@ -1615,6 +1637,8 @@ def run(main: Callable[[], int]) -> int:
         return 1
 
 
+NO_WRAP = 10**9  # a line width PyYAML never reaches: it breaks no value into lines
+
 CORPUS_KEYS = (
     "id", "title", "jurisdiction", "court", "type", "authority", "description", "source_urls", "license",
     "text_status", "source_updated", "currency_note", "retrieved", "puller", "status", "coverage_notes",
@@ -1628,7 +1652,9 @@ def update_corpus(corpus_dir: Path, **fields) -> None:
     data = load_yaml(cfile)
     data.update(fields)
     data = {k: data[k] for k in (*CORPUS_KEYS, *[k for k in data if k not in CORPUS_KEYS]) if k in data}
+    # No width: a long note stays on one line, so writing a record again changes no line of it
+    # but the fields asked for.
     cfile.write_text(
-        yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8"
+        yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=NO_WRAP), encoding="utf-8"
     )
     print(f"  updated {cfile}")

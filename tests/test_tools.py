@@ -444,6 +444,22 @@ def test_new_puller_gives_a_stub_its_skeleton(tmp_path, capsys):
     assert "Next: replace the puller's TODOs" in capsys.readouterr().out
 
 
+def test_new_puller_changes_no_line_of_the_record_but_the_one_it_adds(tmp_path, capsys):
+    """A stub's note can run to well over a thousand characters. Written again by a tool, it
+    used to come back broken into lines, and a worker's diff showed a note nobody had changed."""
+    lib = build_tree(tmp_path)
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS, "--source-url", "https://law.example.gov/code/toc", "--no-puller") == 0
+    record = lib / "xx/corpora/code/corpus.yaml"
+    note = "Holds no text yet. " + "The publisher gives the code as one file of many pages. " * 30
+    pull.update_corpus(record.parent, coverage_notes=note.strip())
+    before = record.read_text(encoding="utf-8").splitlines()
+    assert max(map(len, before)) > 1500  # the note is one line
+    assert new_p(tmp_path, "xx/corpora/code") == 0
+    after = record.read_text(encoding="utf-8").splitlines()
+    assert [line for line in after if line not in before] == ["puller: pullers/xx/code.py"]
+    assert len(after) == len(before) + 1
+
+
 def test_new_puller_gives_a_stub_whose_source_is_a_pdf_the_pdf_skeleton(tmp_path, capsys):
     lib = build_tree(tmp_path)
     args = [a if a != URL else PDF_URL for a in CORPUS_ARGS]
@@ -1355,12 +1371,39 @@ def test_the_probe_shows_which_lines_of_a_pdf_carry_marks(web, tmp_path, monkeyp
     assert probe.main(["--marks", URL + ".pdf"]) == 0
     out = capsys.readouterr().out
     assert "marks     1 of 4 lines hold struck, underlined, coloured, italic or raised type" in out
-    assert "p1  45 glyphs s45  u0   c0   i0   r0   y0   | ~~(b) An appeal lies to the district court in every case.~~" in out
+    assert "p1  45 glyphs s45  u0   c0   i0   r0   y0   n0   | ~~(b) An appeal lies to the district court in every case.~~" in out
     # A file without such marks says so in one line.
     web[URL + "-plain.pdf"] = make_pdf(RULE_PDF[:3])
     assert probe.main(["--marks", URL + "-plain.pdf"]) == 0
     out = capsys.readouterr().out
     assert "marks     0 of 3 lines hold struck, underlined, coloured, italic or raised type" in out and " glyphs s" not in out
+
+
+def test_the_probe_counts_glyphs_with_no_character_and_words_split_differently(web, tmp_path, monkeypatch, capsys):
+    """Two things a puller stops on that the count of differing pages does not show. A worker
+    reads them here, before it writes a puller for the file."""
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(RULE_PDF)
+    assert probe.main([URL + ".pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "glyphs the file gives no character for: 0\n" in out and "words the two libraries split differently: 0\n" in out
+    web[URL + "-split.pdf"] = make_pdf([
+        ("ops", "BT /F1 1 Tf 0.3 Tw 11 0 0 11 72 700 Tm [(the affiant is authorized so to ve)] TJ 15.919 0 Td [(rify the oath.)] TJ ET"),
+        ("text", 72, 680, "A second line of plain text."),
+    ])
+    assert probe.main([URL + "-split.pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "pages the two libraries read differently: 0 of 1" in out
+    assert "words the two libraries split differently: 1 (on pages where they read the same characters)." in out
+    assert "only the page shows which is right. A puller refuses this file" in out
+    assert "              page 1: one library reads 'verify', the other 've rify'" in out
+    web[URL + "-drawn.pdf"] = make_pdf([("text", 72, 700, "see the form [5]"), ("text", 148.5, 700, "\x01", {"face": "F6"})])
+    assert probe.main(["--marks", URL + "-drawn.pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "glyphs the file gives no character for: 1 on 1 of 1 page(s), each written \ufffd below." in out
+    assert "The file draws them and does not say what they are. A puller refuses this file" in out
+    assert "marks     1 of 1 lines hold" in out and "or with no character in the file" in out
+    assert "y0   n1   | see the form [5]\ufffd" in out
 
 
 def test_the_probe_names_each_face_of_symbols_and_writes_the_file_out_for_a_look(web, tmp_path, monkeypatch, capsys):
@@ -1380,7 +1423,7 @@ def test_the_probe_names_each_face_of_symbols_and_writes_the_file_out_for_a_look
     assert "symbol: glyphs in a face of symbols." in out and "compare each with the page" in out
     assert "face of symbols WPTypographicSymbols: the file gives ' (U+0027) x1" in out
     assert "marks     1 of 2 lines hold struck, underlined, coloured, italic or raised type, or a glyph in a face of symbols" in out
-    assert "y1   | prescribed by 28 U.S.C. ' 636(a)." in out
+    assert "y1   n0   | prescribed by 28 U.S.C. ' 636(a)." in out
     (saved,) = (tmp_path / "view").iterdir()
     assert saved.suffix == ".pdf" and saved.read_bytes() == data
     assert f"saved     {saved} (the file as fetched: open it to see a page as a person sees it)" in out

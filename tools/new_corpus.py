@@ -52,6 +52,7 @@ from lib.library import (  # noqa: E402
     owner_of,
     puller_path,
 )
+from lib.pull import NO_WRAP  # noqa: E402
 
 TEMPLATE = Path(__file__).resolve().parent / "templates" / "puller.py.tmpl"
 PDF_TEMPLATE = Path(__file__).resolve().parent / "templates" / "pdf_puller.py.tmpl"
@@ -173,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cdir.mkdir(parents=True)
     (cdir / CORPUS_FILE).write_text(
-        yaml.safe_dump(meta, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8"
+        yaml.safe_dump(meta, sort_keys=False, allow_unicode=True, width=NO_WRAP), encoding="utf-8"
     )
     print(f"created {cdir / CORPUS_FILE}")
 

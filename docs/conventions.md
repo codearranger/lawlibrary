@@ -333,8 +333,11 @@ than was tested:
 **When the source is a PDF.** A PDF holds glyphs at positions on a page, so the two readings
 come from two libraries that share no code: the document is built from the first reading
 (pdfminer.six), and the check compares it with the second (pypdf). A character the two read
-differently stops the puller. Three more things are not compared, because the file does not
-hold them:
+differently stops the puller. So does a word the two split differently. A file does not say
+where a word ends: each library works that out from where the glyphs stand, in its own way,
+and a space between two letters or digits that only one of them finds makes two words of
+one. The helpers do not yet measure the page to decide between them, so such a file is not
+pulled. Three more things are not compared, because the file does not hold them:
 
 - Where a paragraph begins. The file has lines, not paragraphs. The puller says which lines
   start one, from where a line begins, the gap above it, its type size and its face. No check
@@ -352,7 +355,10 @@ the glyphs set in a face of symbols as the mark `symbol`. Such a face is one who
 so, or one the file takes hardly a letter from and that is no bold or italic form of a face
 it sets words in. The puller accounts for the mark from a look at the page, and a file that
 calls a glyph by another character than the page shows is not pulled, since a puller may not
-correct the text. The count cannot find every such glyph. So a page of each new document is
+correct the text. A file can also draw a glyph and give no character for it at all: one
+pamphlet, set wholly in faces the file draws itself, gave none for any letter of its text.
+The reader counts such glyphs and writes each as the sign for a character that is not known,
+and the file is not pulled. The count of symbols cannot find every wrongly named glyph. So a page of each new document is
 compared with the file as a person sees it, when the document is written and again when it
 is reviewed.
 
@@ -441,7 +447,7 @@ one way of doing that.
 | `between()` | A missing end marker pulling in the rest of the page. Both markers must be present. |
 | `require_handled()` | Dropping markup that carries legal meaning. Links, struck text, insertions, underlining, italics, superscripts and subscripts, tables and images are counted, and the puller must say how it treats each kind that occurs. |
 | `verbatim_check()` | Altered, invented, reordered or dropped text. Every paragraph must be one unbroken run of the source, character for character apart from white space, and source text the document passes over must have become a heading or be named in `left_out`. |
-| `pdf_text()` | Reading a PDF as if it were plain text. Two libraries must read the same characters on every page. Struck text comes marked `~~like this~~` and the words under a link as a Markdown link. Struck and underlined text, colour, italics, raised glyphs, pictures, links, notes, form fields and ruled lines are counted, and the puller must say how it treats each kind that occurs. A scan, an encrypted file and a file cut short are refused. Running heads and page numbers are taken out only by patterns the puller names, and the lines each pattern took are printed. |
+| `pdf_text()` | Reading a PDF as if it were plain text. Two libraries must read the same characters on every page and split them into the same words, and the file must give a character for every glyph. Struck text comes marked `~~like this~~` and the words under a link as a Markdown link. Struck and underlined text, colour, italics, raised glyphs, pictures, links, notes, form fields and ruled lines are counted, and the puller must say how it treats each kind that occurs. A scan, an encrypted file and a file cut short are refused. Running heads and page numbers are taken out only by patterns the puller names, and the lines each pattern took are printed. |
 | `expect_edges()` | A boundary that moved. The text must begin and end with the words the puller expects. |
 | `build_document()` | A document that skipped the checks. It runs them, counts the headings and fingerprints the source. |
 | `build_document(volatile=...)` | A fingerprint that changes when the source did not. It names the values a server writes anew on each request, and refuses a pattern that would take out anything else. |
@@ -514,19 +520,20 @@ margin, a larger gap, a change of size, or room left at the end of the line abov
 as `fragments` and the second reading as `verify_text`, and says with `expect_edges()` how
 the text begins and ends. `python3 tools/probe.py --lines <url>` shows the lines before a
 puller is written, `--marks` shows which of them carry struck, underlined, coloured,
-italic or raised type or a glyph in a face of symbols, and `--save` writes the file out so
+italic or raised type, a glyph in a face of symbols or one with no character, and `--save` writes the file out so
 that a page can be looked at. One puller can read pages and PDFs: it then declares the tags of its
 pages in `HANDLED` and the marks of its files in `PDF_HANDLED`, as
 `pullers/us/wa/king-county/courts/superior-court/local_rules.py` does.
 
 What cannot be pulled yet is recorded as a stub, or as a `partial` corpus whose
 `coverage_notes` name what is linked and not reproduced: a scanned PDF, an encrypted PDF, a
-PDF set in columns or read differently by the two libraries on any page, a PDF that holds
+PDF set in columns or read differently by the two libraries on any page, a PDF whose words
+the two libraries split differently, a PDF that holds
 more than the text (a cover, a table of contents, an index), since the helpers cannot yet
 bound the text inside a file, a PDF that breaks words at the ends of its lines throughout,
 since the reader cannot tell such a hyphen from one that belongs to the word, a PDF that
-calls a glyph by another character than its page shows, and a page whose text is built by a
-script.
+calls a glyph by another character than its page shows or gives no character for it, and a
+page whose text is built by a script.
 
 ## 10. The index
 

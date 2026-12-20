@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.9.0
+version: 0.10.0
 ---
 
 # Add a Corpus
@@ -93,6 +93,7 @@ Read the `verdict` and `page` lines before anything else:
 | `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
 | `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on with `references/pdf-sources.md`. For a PDF it takes the place of what steps 2, 5 and 6 here say about markers, tags and reading the output. |
 | `page      pdf, ...` with `REFUSED: ...` under it | The file is a scan, is encrypted or was cut short, so its text cannot be read | "When the source cannot be read" |
+| `REFUSED: ... the file cannot be read as a PDF: ...` with the name of an error | The reader itself failed: a fault in the tools, which says nothing about the file | Change nothing in the record. Stop, and give the line under `INSTRUCTIONS` in your report. |
 | `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, "When the source cannot be read". |
 | `WARNING: the page holds only ... characters of text` | The site may have answered with a rejection or an error page and status 200 | Read the `text` line. A rejection is a refusal: "When the source cannot be read". A wrong address is corrected. |
 
@@ -349,6 +350,11 @@ your brief. It is what the next look at the stub starts from.
    worker should do, not who or what wrote the note. The one plain fact that may stand is "No
    puller has been written for it yet."
 5. Do not count the reasons ("for three reasons"). A later look may find another.
+6. Only what a reader needs to find the source and to see what stands in the way. The size
+   of a file in bytes, what robots.txt says (the licence fields hold that) and a percentage
+   beside the count it was worked out from stay out.
+7. A fault of the tools is no fact about the source. When a tool stops with an error of its
+   own, the note stays as it was and your report says what the tool printed.
 
 The note of the Rules of the Supreme Court is a pattern (the corpus
 `us/courts/scotus/corpora/rules`):
