@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.6.2
+version: 0.7.0
 ---
 
 # Add a Corpus
@@ -331,3 +331,28 @@ script, or a PDF the probe refuses (a scan, an encrypted file):
    and a person decides what follows.
 5. Check the unit (step 8) and report. A person may be able to get permission, or a bulk
    download the publisher offers.
+
+## A stub that is looked at again
+
+A stub's `coverage_notes` say why the library holds no text, and the reason can stop being
+true: the helpers learn a format, a publisher opens or moves its pages, a new edition comes
+out. To look at a stub again is one unit. The record exists, so step 1 is settled, and
+steps 3 and 4 are too unless the look shows otherwise.
+
+1. Do step 2 in full, with a new, empty cache, starting from the record's `source_urls`.
+   What the old note says was read on another day: an address or a number from it is opened
+   again before it is repeated.
+2. If a puller can read the text today, the stub can get its text: that is this skill from
+   step 4 on, with `tools/new_puller.py`. A brief may end the unit at the look, because the
+   puller needs a stronger model. Then leave the stub as a stub, and say in `coverage_notes`
+   and in your report what the probe showed and that nothing it showed stops a puller.
+3. If a puller cannot, write `coverage_notes` anew with today's date, as "When the source
+   cannot be read" says, and for a PDF as "A file that cannot be pulled yet" in
+   `references/pdf-sources.md` says. Keep a sentence of the old note only when today's look
+   showed the same thing. What it did not show is left out, or kept with the day it was
+   seen and the words that it was not seen again today.
+4. Leave the rest of the record as it is: the ID, the title, the type, the licence fields.
+   Change `source_urls` only when an address moved and the probe read the new one. When the
+   publisher's terms or its robots.txt changed, the licence is step 3 again.
+5. Check the unit (step 8). A corpus record holds no `notes` and no `authority` entries, so
+   there is no evidence file.

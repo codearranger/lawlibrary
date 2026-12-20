@@ -14,7 +14,7 @@ description: >
   honest, and whether three units read the same as the live page. It ends
   in one decision: land, send back, take over, or reduce to a stub.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.3.0
+version: 0.3.1
 ---
 
 # Review a Unit
@@ -125,7 +125,7 @@ The check printed each new statement with its quotes. For each one:
 | `within`, `member_of`, `territory`, `divisions` | Does each rest on a provision, and is `territory_complete` honest about places the library does not hold? |
 | `official_sources` | Is each the publisher's own page for that kind of law, not a mirror, a search result or a commercial database? Is each `kind` the one other records use for such a page (`calendar` is a hearing calendar, not a list of holidays)? |
 | `license` | Open `terms_url`. Do `status`, `basis` and `notes` say what the page says? Is `needs_review` set wherever the checklist says so? A reservation in robots.txt is recorded, not argued away. A stub's licence is read from the publisher's terms page like any other, never copied from a neighbouring record. |
-| `coverage_notes`, `currency_note` | Do they say what is held, what is left out, and what the source says about its date? |
+| `coverage_notes`, `currency_note` | Do they say what is held, what is left out, and what the source says about its date? In a stub's note, is every address, count and date one the probe prints today? Run the probe on the unit's cache, which asks the publisher nothing, and compare each one. |
 
 ### A puller
 

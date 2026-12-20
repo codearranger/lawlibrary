@@ -15,7 +15,7 @@ description: >
   in its own voice stands on a quote from its source, and each unit ends
   with tools/check_unit.py. Project-scoped maintainer skill; not shipped
   in the plugin.
-version: 0.3.1
+version: 0.3.2
 ---
 
 # Expand the Library
@@ -45,7 +45,7 @@ python3 tools/coverage_report.py
 | Report section | What it means | Skill |
 |---|---|---|
 | Records still containing TODO | A scaffold that was never finished. Finish it or remove it before starting anything new. | whichever made it |
-| Stub or partial corpora | No text yet (`stub`), or part of the source left out (`partial`). Read `coverage_notes` first: some corpora are stubs on purpose, because the publisher reserved its pages or a person has to decide. | `add-corpus` |
+| Stub or partial corpora | No text yet (`stub`), or part of the source left out (`partial`). Read `coverage_notes` first: some corpora are stubs on purpose, because the publisher reserved its pages or a person has to decide. A stub whose note gives a reason that no longer holds is looked at again. | `add-corpus`, and its last section for a second look |
 | Courts whose rules are not all in the library | The rule sets named are stubs. One shared set (statewide or federal rules) clears several courts at once. | `add-corpus` |
 | Courts that also serve places the library does not hold | Add the places, then add them to the court's `territory`. | `add-jurisdiction`, then `add-court` (its last section) |
 | Jurisdictions no trial court in the library serves | The place has law in the library and no court to apply it. | `add-court` |
