@@ -838,8 +838,41 @@ def strip_tags(fragment: str) -> str:
     return re.sub(r"\s+", " ", text).replace("\xa0", " ").strip()
 
 
-_BASE = re.compile(r"""(?is)<base\b[^>]*?\bhref\s*=\s*["']([^"']*)["']""")
-_ANCHOR = re.compile(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>(?:(.*?)</a\s*>)?""")
+class _Links(HTMLParser):
+    """The links of a page, read the way a browser reads its tags: an address may stand in
+    double quotes, in single quotes or in none, only the ``href`` attribute is an address, and
+    what stands in a script or a comment is no link."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.base: str | None = None
+        self.found: list[tuple[str, list[str]]] = []
+        self._words: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        href = next((value for name, value in attrs if name == "href"), None)
+        if tag == "base" and self.base is None and href is not None:
+            self.base = href
+        elif tag == "a":
+            self._words = None  # a link does not hold another: a new one ends the one before it
+            if href and href.strip():
+                self._words = []
+                self.found.append((href, self._words))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a":
+            self._words = None
+
+    def handle_data(self, data: str) -> None:
+        if self._words is not None:
+            self._words.append(data)
+
+
+def _links(page: str) -> _Links:
+    reader = _Links()
+    reader.feed(page)
+    reader.close()
+    return reader
 
 
 def link_base(page: str, url: str) -> str:
@@ -849,17 +882,18 @@ def link_base(page: str, url: str) -> str:
     relative link against that address and not against the page's own. The first such element
     counts. Without one it is the address of the page.
     """
-    m = _BASE.search(page)
-    return urllib.parse.urljoin(url, html.unescape(m.group(1)).strip()) if m else url
+    base = _links(page).base
+    return url if base is None else urllib.parse.urljoin(url, base.strip())
 
 
 def page_links(page: str, url: str) -> list[tuple[str, str]]:
     """Every link of the HTML ``page`` fetched from ``url`` as ``(address, words)``, each
     address resolved the way a browser resolves it (see ``link_base``)."""
-    base = link_base(page, url)
+    reader = _links(page)
+    base = url if reader.base is None else urllib.parse.urljoin(url, reader.base.strip())
     return [
-        (urllib.parse.urljoin(base, html.unescape(m.group(1)).strip()), strip_tags(m.group(2) or ""))
-        for m in _ANCHOR.finditer(page)
+        (urllib.parse.urljoin(base, href.strip()), strip_tags("".join(words)))
+        for href, words in reader.found
     ]
 
 

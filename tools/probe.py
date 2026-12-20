@@ -148,7 +148,7 @@ def pdf_lines(source: pull.Source, args: argparse.Namespace, second: pull.Source
         read = pull.read_pdf(source)
     except LayoutError as exc:
         return lines + [validators, f"            REFUSED: {exc}"], False
-    lines = [f"  page      pdf, {len(source.data):,} bytes, {read.pages} page(s), {len(read.lines)} lines of text", validators]
+    lines = [f"  page      pdf, {len(source.data):,} bytes, {read.pages} page(s), {len(read.lines):,} lines of text", validators]
     marks = ", ".join(f"{kind} x{n}" for kind, n in read.census.items()) or "none"
     lines.append(f"            marks a puller must account for (HANDLED): {marks}")
     lines += [f"              {kind}: {pdf.WHAT[kind]}" for kind in read.census]

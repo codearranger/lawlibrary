@@ -150,6 +150,27 @@ def test_links_resolve_against_the_base_address_a_page_declares():
     ]
 
 
+def test_links_are_read_the_way_a_browser_reads_them():
+    """An address may stand without quotes, as it does on a court's page that links its rules.
+    Only the href attribute is an address, and a script or a comment holds no link."""
+    url = "https://law.example.gov/rules/"
+    page = (
+        '<a href=https://cdn.example.gov/files/rules%202026.pdf class="button" target=_blank>DOWNLOAD PDF</a>'
+        "<a class='x' href='one.html'>One</a>"
+        '<a data-href="not-this.html" title="t">No address</a>'
+        '<A HREF="two.html">Two <span>more</span></A>'
+        '<a href="  ">Empty</a>'
+        "<script>var s = '<a href=\"in-a-script.html\">x</a>';</script>"
+        '<!-- <a href="in-a-comment.html">x</a> -->'
+    )
+    assert pull.page_links(page, url) == [
+        ("https://cdn.example.gov/files/rules%202026.pdf", "DOWNLOAD PDF"),
+        ("https://law.example.gov/rules/one.html", "One"),
+        ("https://law.example.gov/rules/two.html", "Two more"),
+    ]
+    assert pull.link_base("<base target=_top><base href=https://cdn.example.gov/site/ target=_top>", url) == "https://cdn.example.gov/site/"
+
+
 def test_struck_text_is_marked_or_left_plain():
     assert html_to_paragraphs("<p>fee of <del>$20</del> $25</p>") == ["fee of ~~$20~~ $25"]
     assert html_to_paragraphs("<p>fee of <strike>$20</strike> $25</p>", strike=False) == ["fee of $20 $25"]
