@@ -11,5 +11,5 @@ license:
   basis: edict-of-government
   notes: Court rules adopted by the Washington Supreme Court.
 status: stub
-coverage_notes: 'Not pulled yet. The site groups the sets as Rules of General Application (GR, ER and the conduct and admission rules), Rules on Appeal (RAP), Rules for Superior Court (AR, CCR, CR, SCCAR, SPR, GALR, CrR, SPRC, JuCR) and Rules for Courts of Limited Jurisdiction (ARLJ, RALJ, CRLJ, CrRLJ, IRLJ), with one PDF per rule. Plan: one document per set. A puller needs PDF text extraction, which the pull helpers do not have yet. On 2026-12-19 the site answered the library''s default User-Agent with a redirect to its error page.'
+coverage_notes: 'Holds no text yet. The corpus will hold the statewide rules of court: general application, appeal, superior court, and courts of limited jurisdiction. On 2026-12-20 the library''s reader asked for https://www.courts.wa.gov/court_rules/ and the site answered with a redirect to https://www.courts.wa.gov/error.html, as it had on 2026-12-19. The site''s robots.txt allows the reader, and why the site answers it with an error page is not known. No page of the rules has been read, so how the site publishes them is not recorded here.'
 documents: []
