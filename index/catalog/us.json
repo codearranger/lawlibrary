@@ -182,6 +182,43 @@
       ]
     },
     {
+      "id": "us/corpora/usc-title-42",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "United States Code, Title 42: The Public Health and Welfare",
+      "type": "code",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-20",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap126.htm"
+      ],
+      "path": "library/us/corpora/usc-title-42",
+      "record": "library/us/corpora/usc-title-42/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/corpora/usc-title-42/chapter-126",
+          "title": "United States Code, Title 42: The Public Health and Welfare, Chapter 126. EQUAL OPPORTUNITY FOR INDIVIDUALS WITH DISABILITIES",
+          "citation": "42 U.S.C.",
+          "path": "library/us/corpora/usc-title-42/chapter-126.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap126.htm",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 9,
+          "units": 52,
+          "bytes": 195782
+        }
+      ]
+    },
+    {
       "id": "us/courts/ca9/corpora/circuit-rules",
       "jurisdiction": "us",
       "court": "us/courts/ca9",
