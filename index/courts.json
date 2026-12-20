@@ -68,7 +68,8 @@
       "kind": "trial-general",
       "territory": [
         "us/wa/king-county",
-        "us/wa/pierce-county"
+        "us/wa/pierce-county",
+        "us/wa/snohomish-county"
       ],
       "territory_complete": false,
       "divisions": [],

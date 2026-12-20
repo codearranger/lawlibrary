@@ -475,6 +475,10 @@
           "via": "us/wa"
         },
         {
+          "court": "us/courts/wawd",
+          "via": "us/wa/snohomish-county"
+        },
+        {
           "court": "us/courts/ca9",
           "via": "us/wa"
         },
