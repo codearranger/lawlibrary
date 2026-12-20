@@ -467,8 +467,10 @@
       "courts_serving": [
         {
           "court": "us/wa/courts/court-of-appeals",
-          "via": "us/wa",
-          "divisions": []
+          "via": "us/wa/snohomish-county",
+          "divisions": [
+            "Division One"
+          ]
         },
         {
           "court": "us/wa/courts/supreme-court",
@@ -533,8 +535,10 @@
       "courts_serving": [
         {
           "court": "us/wa/courts/court-of-appeals",
-          "via": "us/wa",
-          "divisions": []
+          "via": "us/wa/spokane-county",
+          "divisions": [
+            "Division Three"
+          ]
         },
         {
           "court": "us/wa/courts/supreme-court",
