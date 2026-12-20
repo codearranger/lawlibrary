@@ -217,7 +217,7 @@
       "rules": [
         {
           "ref": "us/wa/king-county/courts/superior-court/corpora/local-rules",
-          "status": "partial"
+          "status": "complete"
         },
         {
           "ref": "us/wa/corpora/court-rules",

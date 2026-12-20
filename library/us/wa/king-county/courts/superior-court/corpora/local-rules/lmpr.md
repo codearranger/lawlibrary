@@ -10,7 +10,7 @@ text_status: consolidated
 language: en
 source_url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-mental-proceedings-rules
 source_pages: 11
-retrieved: '2026-12-19'
+retrieved: '2026-12-20'
 source_updated: '2026-09-01'
 currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026."'
 source_sha256: 9375cad0bc12373594aa9d6695d598546b8c4eb566834a711f09976ea405f360
@@ -26,7 +26,7 @@ notes: 'Headings use the title on each rule''s own page. The set''s index page t
 - Source: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-mental-proceedings-rules (one page per rule)
 - Rules: 10
 - Index page: 2026 Local Rules are in effect as of September 1, 2026.
-- Retrieved: 2026-12-19
+- Retrieved: 2026-12-20
 
 > Verbatim text from the King County Superior Court Clerk's local rules pages (kingcounty.gov). Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:

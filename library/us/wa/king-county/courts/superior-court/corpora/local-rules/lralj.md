@@ -10,7 +10,7 @@ text_status: consolidated
 language: en
 source_url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-ralj
 source_pages: 9
-retrieved: '2026-12-19'
+retrieved: '2026-12-20'
 source_updated: '2026-09-01'
 currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026."'
 source_sha256: 464c3d7e24588abb979b5a2edbc6eb65c5242f9512dd3eac010e61d2aa672fe6
@@ -25,7 +25,7 @@ units: 8
 - Source: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-ralj (one page per rule)
 - Rules: 8
 - Index page: 2026 Local Rules are in effect as of September 1, 2026.
-- Retrieved: 2026-12-19
+- Retrieved: 2026-12-20
 
 > Verbatim text from the King County Superior Court Clerk's local rules pages (kingcounty.gov). Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:

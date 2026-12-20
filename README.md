@@ -69,7 +69,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/wa/corpora/court-rules` | Washington State Court Rules | stub | 0 |
 | `us/wa/king-county/corpora/charter` | King County Charter | complete | 118 |
 | `us/wa/king-county/courts/district-court/corpora/local-rules` | King County District Court Local Rules | complete | 63 |
-| `us/wa/king-county/courts/superior-court/corpora/local-rules` | King County Superior Court Local Rules | partial | 170 |
+| `us/wa/king-county/courts/superior-court/corpora/local-rules` | King County Superior Court Local Rules | complete | 173 |
 | `us/wa/seattle/corpora/charter` | Seattle City Charter | stub | 0 |
 | `us/wa/seattle/corpora/municipal-code` | Seattle Municipal Code | stub | 0 |
 | `us/wa/seattle/courts/municipal-court/corpora/local-rules` | Seattle Municipal Court Local Rules | complete | 34 |

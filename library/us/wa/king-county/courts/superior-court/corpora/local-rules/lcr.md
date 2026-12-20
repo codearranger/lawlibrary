@@ -10,9 +10,9 @@ text_status: consolidated
 language: en
 source_url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-civil-rules
 source_pages: 47
-retrieved: '2026-12-19'
+retrieved: '2026-12-20'
 source_updated: '2026-09-01'
-currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026." LCR 40, LCR 40.1: the rule''s page carries a notice that emergency changes were adopted under GR 7 and links to them as a PDF. The notice is kept under the rule''s first notes heading. The PDF is not reproduced here, and the page does not say whether its text already includes the changes.'
+currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026." LCR 40, LCR 40.1: the rule''s page carries a notice that emergency changes were adopted under GR 7. The notice is kept under the rule''s first notes heading, and its link leads to the changes as this corpus holds them, in emergency-changes.md. LCR 40: the one passage of 12 letters or more that the changes strike out stood, letter for letter, in the rule''s page as retrieved, so the page still gives text that the changes take out. LCR 40.1: 2 of the 3 passages of 12 letters or more that the changes strike out stood, letter for letter, in the rule''s page as retrieved, so the page still gives text that the changes take out.'
 source_sha256: a89785bcb1c454cbe42c8b21675f65322a24a642b18472149d57ff50b66bd115
 verbatim: true
 divisions: 0
@@ -26,7 +26,7 @@ notes: 'Headings use the title on each rule''s own page. The set''s index page t
 - Source: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-civil-rules (one page per rule)
 - Rules: 46
 - Index page: 2026 Local Rules are in effect as of September 1, 2026.
-- Retrieved: 2026-12-19
+- Retrieved: 2026-12-20
 
 > Verbatim text from the King County Superior Court Clerk's local rules pages (kingcounty.gov). Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:
@@ -558,7 +558,7 @@ Comment: The King County Superior Court will adopt a process for approving Patte
 
 #### Notes (not operative text)
 
-In accordance with GR 7, the King County Superior Court has adopted emergency changes to LCR 40. The changes can be found here: [Local Civil Rule 40 - emergency changes](https://cdn.kingcounty.gov/-/media/king-county/depts/dja/local-rules/lcr-40_emergency_rule-2026-09-01.pdf?rev=184824be1e284855bc0b366bfb690dc5&hash=2829163B08B48450D9979FD9FC6C8765)
+In accordance with GR 7, the King County Superior Court has adopted emergency changes to LCR 40. The changes can be found here: [Local Civil Rule 40 - emergency changes](emergency-changes.md#lcr-40)
 
 #### Text
 
@@ -684,7 +684,7 @@ Petitions for certificates of rehabilitation is a term sometimes used to describ
 
 #### Notes (not operative text)
 
-In accordance with GR 7, the King County Superior Court has adopted emergency changes to LCR 40.1. The changes can be found here: [Local Civil Rule 40.1 - emergency changes](https://cdn.kingcounty.gov/-/media/king-county/depts/dja/local-rules/lcr401emergencyrule20260901.pdf?rev=9669af75936e48438ecce5ecf4138b40&hash=1F383D451F096CF17C85DAF885246C95)
+In accordance with GR 7, the King County Superior Court has adopted emergency changes to LCR 40.1. The changes can be found here: [Local Civil Rule 40.1 - emergency changes](emergency-changes.md#lcr-40-1)
 
 #### Text
 

@@ -10,7 +10,7 @@ text_status: consolidated
 language: en
 source_url: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-rules-civil-arbitration
 source_pages: 17
-retrieved: '2026-12-19'
+retrieved: '2026-12-20'
 source_updated: '2026-09-01'
 currency_note: 'The index page states: "2026 Local Rules are in effect as of September 1, 2026."'
 source_sha256: ec22fce4f1e20017b31b50eeea630411f18fe0e801ee160fd48593cbb9058316
@@ -26,7 +26,7 @@ notes: 'Headings use the title on each rule''s own page. The set''s index page t
 - Source: https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-rules-civil-arbitration (one page per rule)
 - Rules: 16
 - Index page: 2026 Local Rules are in effect as of September 1, 2026.
-- Retrieved: 2026-12-19
+- Retrieved: 2026-12-20
 
 > Verbatim text from the King County Superior Court Clerk's local rules pages (kingcounty.gov). Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:

@@ -84,14 +84,14 @@
       "title": "King County Superior Court Local Rules",
       "type": "court-rule",
       "authority": "Judges of the King County Superior Court",
-      "status": "partial",
+      "status": "complete",
       "text_status": "consolidated",
       "license": {
         "status": "government-open",
         "needs_review": false
       },
       "source_updated": "2026-09-01",
-      "retrieved": "2026-12-19",
+      "retrieved": "2026-12-20",
       "source_urls": [
         "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules"
       ],
@@ -107,7 +107,7 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-general-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 8,
           "bytes": 29598
@@ -121,10 +121,10 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-civil-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 46,
-          "bytes": 159581
+          "bytes": 159622
         },
         {
           "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lcar",
@@ -135,7 +135,7 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-rules-civil-arbitration",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 16,
           "bytes": 19937
@@ -149,7 +149,7 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-guardian-ad-litem-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 7,
           "bytes": 9663
@@ -163,7 +163,7 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-criminal-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 11,
           "bytes": 17177
@@ -177,7 +177,7 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-mental-proceedings-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 10,
           "bytes": 10539
@@ -191,10 +191,10 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-juvenile-court-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 40,
-          "bytes": 71254
+          "bytes": 71256
         },
         {
           "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/lralj",
@@ -205,7 +205,7 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-ralj",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 8,
           "bytes": 6056
@@ -219,10 +219,24 @@
           "language": "en",
           "source_url": "https://kingcounty.gov/en/dept/dja/courts-jails-legal-system/superior-court-local-rules/local-family-law-rules",
           "source_updated": "2026-09-01",
-          "retrieved": "2026-12-19",
+          "retrieved": "2026-12-20",
           "divisions": 0,
           "units": 24,
           "bytes": 85597
+        },
+        {
+          "id": "us/wa/king-county/courts/superior-court/corpora/local-rules/emergency-changes",
+          "title": "King County Superior Court Local Rules: Emergency Changes",
+          "citation": "King County Superior Court Local Rules, emergency changes",
+          "path": "library/us/wa/king-county/courts/superior-court/corpora/local-rules/emergency-changes.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://cdn.kingcounty.gov/-/media/king-county/depts/dja/local-rules/lcr-40_emergency_rule-2026-09-01.pdf?rev=184824be1e284855bc0b366bfb690dc5&hash=2829163B08B48450D9979FD9FC6C8765",
+          "source_updated": null,
+          "retrieved": "2026-12-20",
+          "divisions": 0,
+          "units": 3,
+          "bytes": 29957
         }
       ]
     }
