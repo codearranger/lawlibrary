@@ -13,11 +13,11 @@
       "status": "complete",
       "text_status": "consolidated",
       "license": {
-        "status": "unknown",
-        "needs_review": true
+        "status": "public-domain",
+        "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-19",
+      "retrieved": "2026-12-20",
       "source_urls": [
         "https://www.un.org/en/about-us/un-charter/full-text"
       ],
@@ -33,10 +33,10 @@
           "language": "en",
           "source_url": "https://www.un.org/en/about-us/un-charter/full-text",
           "source_updated": null,
-          "retrieved": "2026-12-19",
-          "divisions": 37,
+          "retrieved": "2026-12-20",
+          "divisions": 36,
           "units": 111,
-          "bytes": 60185
+          "bytes": 58207
         }
       ]
     }

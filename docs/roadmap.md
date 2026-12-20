@@ -39,9 +39,10 @@ place.
   Revised Code of Washington and the Washington Administrative Code, the King County Code.
   Held so far: chapter 5 of Title 28 of the United States Code, and Titles 2 and 3 of the
   RCW. The other chapters of Title 28 that the court records cite are not held, because on
-  2026-12-20 no page of govinfo.gov that was read linked their pages. The RCW is held with
-  its licence marked for review: the Legislature's disclaimer says the Statute Law Committee
-  claims copyright in the code.
+  2026-12-20 no page of govinfo.gov that was read linked their pages. The Legislature's
+  disclaimer says the Statute Law Committee claims copyright in the RCW. The enacted text
+  is held on the government edicts doctrine (Georgia v. Public.Resource.Org); any valid
+  copyright in additional material does not extend to it.
 - The other counties of Washington: Pierce, Snohomish and Spokane are held.
 - Seattle: the city, its municipal court and the court's local rules are held. On 2026-12-20
   the charter and the municipal code were published through a codifier whose robots.txt
@@ -126,7 +127,6 @@ whole publisher.
 
 | Gap | What is needed |
 |---|---|
-| The UN Charter is held under an unconfirmed licence (`needs_review`) | A person confirms the position, or the text is pulled again from a publisher whose terms allow redistribution |
 | Where a paragraph begins in a document pulled from a PDF is the puller's reading | A PDF holds lines, not paragraphs, so no check compares a paragraph break with the file. Each such document is compared with its file by eye when it lands and whenever the file changes (`docs/conventions.md`, section 7). A second, independent reading of paragraphs would close the gap. |
 | A PDF can call a glyph by a wrong character, and no check sees it | Both libraries read the file's own table of characters. The reader counts the glyphs in faces of symbols, where this has been seen (section signs that a file of the W.D. Wash. local rules calls apostrophes), and a page of each new document is compared with the file as a person sees it (`docs/conventions.md`, section 7). A reading taken from the picture of the page would close the gap. |
 | Text that a redline puts in carries no mark | Struck text is written `~~like this~~`. Underlined text is kept without a mark, and the document and its corpus's `markup` say so. Whether added text gets a mark of its own is a convention still to decide. The emergency changes to three King County Superior Court rules are the first case. |

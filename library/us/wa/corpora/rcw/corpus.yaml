@@ -11,8 +11,7 @@ license:
   status: government-open
   basis: edict-of-government
   terms_url: https://leg.wa.gov/disclaimer/
-  needs_review: true
-  notes: 'The Legislature publishes the code for the public at app.leg.wa.gov, and no terms of use for the code itself were found. Its disclaimer page says: "Any user intending to obtain the Revised Code of Washington or the Washington Administrative Code for the purpose of selling the same is advised to contact the Washington State Statute Law Committee, which claims copyright for both codes, at (360) 786-6777." A person should confirm that holding and passing on the text is within what the Committee permits.'
+  notes: 'The Legislature publishes the code for the public at app.leg.wa.gov, and no terms of use for the code itself were found. Its disclaimer page says: "Any user intending to obtain the Revised Code of Washington or the Washington Administrative Code for the purpose of selling the same is advised to contact the Washington State Statute Law Committee, which claims copyright for both codes, at (360) 786-6777." The enacted statutory text is outside copyright under the government edicts doctrine. In Georgia v. Public.Resource.Org, Inc., 590 U.S. ___ (2020), the Court said that "no one can own the law" (slip op., at 7) and that "Courts have thus long understood the government edicts doctrine to apply to legislative materials" (slip op., at 8); the slip opinion was read on 2026-12-20 at https://www.supremecourt.gov/opinions/19pdf/18-1150_new_d18e.pdf. Any valid copyright in additional material does not extend to the enacted statutory text. On 2026-12-20 a person reviewed this position.'
 text_status: consolidated
 source_updated: null
 currency_note: The pages state no revision date and send no Last-Modified header. The latest session law that a section's history line cites in these two titles is from 2026.

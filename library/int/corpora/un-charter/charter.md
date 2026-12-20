@@ -8,12 +8,12 @@ type: treaty
 text_status: consolidated
 language: en
 source_url: https://www.un.org/en/about-us/un-charter/full-text
-retrieved: '2026-12-19'
+retrieved: '2026-12-20'
 source_updated: null
-currency_note: The page states no revision date. Its closing note records amendments to Articles 23, 27, 61 and 109, the latest in force from 24 September 1973; the article text shown includes them.
-source_sha256: 63a9ea8cb5a5d24b9abfe0be5734bc73bf8038ce3b547b7007f8798e6c1a5e9a
+currency_note: The page states no revision date. Its closing note, which is not held, records amendments to Articles 23, 27, 61 and 109, the latest in force from 24 September 1973; the article text shown includes them.
+source_sha256: f093e4171fbd473a0d35f35866dabf19a79c72e87a399dcef63631d41c702f82
 verbatim: true
-divisions: 37
+divisions: 36
 units: 111
 ---
 
@@ -22,14 +22,14 @@ units: 111
 - Citation: U.N. Charter
 - Source: https://www.un.org/en/about-us/un-charter/full-text
 - Chapters: 19; articles: 111
-- Retrieved: 2026-12-19
+- Retrieved: 2026-12-20
 
 > Verbatim text from the United Nations (un.org), English text. Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:
 > verify against the official source before relying on it.
 > Numbers and letters at the start of list items come from the source's list markup.
-> The closing Note on Amendments is the UN's commentary and sits under a notes heading.
-> Licence not settled: un.org's terms of use restrict reuse. See corpus.yaml.
+> The UN's Note on Amendments, which follows the Charter on the page, is commentary and is not held.
+> Licence: the treaty text is in the public domain. See corpus.yaml.
 
 ## Preamble
 
@@ -786,15 +786,3 @@ Amendments to the present Charter shall come into force for all Members of the U
 The present Charter, of which the Chinese, French, Russian, English, and Spanish texts are equally authentic, shall remain deposited in the archives of the Government of the United States of America. Duly certified copies thereof shall be transmitted by that Government to the Governments of the other signatory states.
 
 In Faith Whereof the representatives of the Governments of the United Nations have signed the present Charter. DONE at the city of San Francisco the twenty-sixth day of June, one thousand nine hundred and forty-five.
-
-## Note on Amendments to Articles 23, 27, 61, 109
-
-#### Notes (not operative text)
-
-Amendments to Articles 23, 27 and 61 of the Charter were adopted by the General Assembly on 17 December 1963 and came into force on 31 August 1965. A further amendment to Article 61 was adopted by the General Assembly on 20 December 1971, and came into force on 24 September 1973. An amendment to Article 109, adopted by the General Assembly on 20 December 1965, came into force on 12 June 1968.
-
-The amendment to Article 23 enlarges the membership of the Security Council from eleven to fifteen. The amended Article 27 provides that decisions of the Security Council on procedural matters shall be made by an affirmative vote of nine members (formerly seven) and on all other matters by an affirmative vote of nine members (formerly seven), including the concurring votes of the five permanent members of the Security Council.
-
-The amendment to Article 61, which entered into force on 31 August 1965, enlarged the membership of the Economic and Social Council from eighteen to twenty-seven. The subsequent amendment to that Article, which entered into force on 24 September 1973, further increased the membership of the Council from twenty-seven to fifty-four.
-
-The amendment to Article 109, which relates to the first paragraph of that Article, provides that a General Conference of Member States for the purpose of reviewing the Charter may be held at a date and place to be fixed by a two-thirds vote of the members of the General Assembly and by a vote of any nine members (formerly seven) of the Security Council. Paragraph 3 of Article 109, which deals with the consideration of a possible review conference during the tenth regular session of the General Assembly, has been retained in its original form in its reference to a "vote, of any seven members of the Security Council", the paragraph having been acted upon in 1955 by the General Assembly, at its tenth regular session, and by the Security Council.

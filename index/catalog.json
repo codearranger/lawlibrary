@@ -11,17 +11,17 @@
       "status": "complete",
       "text_status": "consolidated",
       "license": {
-        "status": "unknown",
-        "needs_review": true
+        "status": "public-domain",
+        "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-19",
+      "retrieved": "2026-12-20",
       "source_urls": [
         "https://www.un.org/en/about-us/un-charter/full-text"
       ],
       "documents": 1,
       "units": 111,
-      "bytes": 60185,
+      "bytes": 58207,
       "path": "library/int/corpora/un-charter",
       "record": "library/int/corpora/un-charter/corpus.yaml",
       "catalog": "index/catalog/int.json"
@@ -314,7 +314,7 @@
       "text_status": "consolidated",
       "license": {
         "status": "government-open",
-        "needs_review": true
+        "needs_review": false
       },
       "source_updated": null,
       "retrieved": "2026-12-20",
