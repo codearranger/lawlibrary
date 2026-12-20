@@ -314,7 +314,7 @@
       "text_status": "consolidated",
       "license": {
         "status": "government-open",
-        "needs_review": true
+        "needs_review": false
       },
       "source_updated": null,
       "retrieved": "2026-12-20",

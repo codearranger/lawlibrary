@@ -11,8 +11,7 @@ license:
   status: government-open
   basis: edict-of-government
   terms_url: https://leg.wa.gov/disclaimer/
-  needs_review: true
-  notes: 'The Legislature publishes the code for the public at app.leg.wa.gov, and no terms of use for the code itself were found. Its disclaimer page says: "Any user intending to obtain the Revised Code of Washington or the Washington Administrative Code for the purpose of selling the same is advised to contact the Washington State Statute Law Committee, which claims copyright for both codes, at (360) 786-6777." A person should confirm that holding and passing on the text is within what the Committee permits.'
+  notes: 'The Legislature publishes the code for the public at app.leg.wa.gov, and no terms of use for the code itself were found. Its disclaimer page says: "Any user intending to obtain the Revised Code of Washington or the Washington Administrative Code for the purpose of selling the same is advised to contact the Washington State Statute Law Committee, which claims copyright for both codes, at (360) 786-6777." On 2026-12-20 a person reviewed this position and decided that the text of the law is in the public domain as an edict of government, and that the copyright the Committee claims is in the publication, not in the text of the law.'
 text_status: consolidated
 source_updated: null
 currency_note: The pages state no revision date and send no Last-Modified header. The latest session law that a section's history line cites in these two titles is from 2026.
