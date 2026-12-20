@@ -58,7 +58,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import difflib
-import html
 import io
 import json
 import os
@@ -67,7 +66,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.parse
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -95,7 +93,6 @@ CUTS = (0.1, 0.35, 0.6, 0.85)
 QUOTE_MIN = 30  # characters, spaces aside, that a quote needs: enough to stand in one place only
 VERIFIED_DAYS = 14  # how old a "verified" date written by the change may be
 _ADDRESS = re.compile(r"https?://\S+")
-_HREF = re.compile(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']""")
 _DATED = re.compile(r"(?m)^(retrieved: |- Retrieved: ).*$")
 _IGNORE = shutil.ignore_patterns("__pycache__", ".pytest_cache")
 
@@ -315,8 +312,7 @@ def source_text(source: str, root: Path, seen: dict) -> tuple[str | None, str]:
 
 def links_to(page: str, address: str, target: str) -> bool:
     """True when the page at ``address`` holds a link to ``target``."""
-    hrefs = (urllib.parse.urljoin(address, html.unescape(m.group(1)).strip()) for m in _HREF.finditer(page))
-    return any(pull.same_page(href, target) for href in hrefs)
+    return any(pull.same_page(href, target) for href, _ in pull.page_links(page, address))
 
 
 def sources_check(changed: dict[str, str], base: str, root: Path, evidence: Path | None, today: date | None = None) -> tuple[list[str], list[str], list[str], str]:

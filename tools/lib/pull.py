@@ -681,6 +681,31 @@ def strip_tags(fragment: str) -> str:
     return re.sub(r"\s+", " ", text).replace("\xa0", " ").strip()
 
 
+_BASE = re.compile(r"""(?is)<base\b[^>]*?\bhref\s*=\s*["']([^"']*)["']""")
+_ANCHOR = re.compile(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>(?:(.*?)</a\s*>)?""")
+
+
+def link_base(page: str, url: str) -> str:
+    """The address that the relative links of ``page`` resolve against.
+
+    A page may declare it in a ``<base href>`` element, and a browser then resolves every
+    relative link against that address and not against the page's own. The first such element
+    counts. Without one it is the address of the page.
+    """
+    m = _BASE.search(page)
+    return urllib.parse.urljoin(url, html.unescape(m.group(1)).strip()) if m else url
+
+
+def page_links(page: str, url: str) -> list[tuple[str, str]]:
+    """Every link of the HTML ``page`` fetched from ``url`` as ``(address, words)``, each
+    address resolved the way a browser resolves it (see ``link_base``)."""
+    base = link_base(page, url)
+    return [
+        (urllib.parse.urljoin(base, html.unescape(m.group(1)).strip()), strip_tags(m.group(2) or ""))
+        for m in _ANCHOR.finditer(page)
+    ]
+
+
 def split_by_headings(fragment: str, tags: tuple[str, ...] = ("h2", "h3")) -> list[tuple[str, str, str]]:
     """Split an HTML fragment at the given heading tags.
 

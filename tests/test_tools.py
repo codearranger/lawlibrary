@@ -692,6 +692,20 @@ def test_the_probe_reports_what_a_puller_will_get(web, tmp_path, monkeypatch, ca
     assert web.fetched == [ROBOTS, URL]
 
 
+def test_the_probe_resolves_links_the_way_a_browser_does(web, tmp_path, monkeypatch, capsys):
+    """The page says where its relative links start. Without that, the probe would print an
+    address the publisher never wrote, and a worker would go on to request it."""
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[ROBOTS] = "User-agent: *\nAllow: /\n"
+    page = "https://law.example.gov/courts/rules/local"
+    web[page] = PAGE.replace("<head>", '<head><base href="/" />').replace("<footer>", '<footer><a href="terms/use">Terms of use</a>')
+    assert "<base" in web[page] and "terms/use" in web[page]
+    assert probe.main([page, "--links", "terms"]) == 0
+    out = capsys.readouterr().out
+    assert "https://law.example.gov/terms/use | Terms of use" in out
+    assert "courts/rules/terms" not in out
+
+
 def test_the_probe_warns_about_a_page_too_short_to_be_a_source(web, tmp_path, monkeypatch, capsys):
     """A firewall can answer with status 200 and a page that only says the request was rejected."""
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
@@ -1007,6 +1021,13 @@ def test_every_new_address_answers_or_is_linked_from_a_page_that_does(stated, we
     result, out = verdict(root, evidence=proof(good, {"source": CODE, "linked_from": gazette}))
     assert result == "NOT OK" and f"{gazette} holds no link to {CODE}" in out
     assert CODE not in web.fetched  # a page the publisher reserves is never fetched, not even to check it
+
+
+def test_a_link_is_read_against_the_base_address_its_page_declares():
+    page = '<html><head><base href="/"></head><body><a href="north">The code</a></body></html>'
+    here = "https://codes.example.com/about/publisher"
+    assert check_unit.links_to(page, here, CODE)
+    assert not check_unit.links_to(page.replace('<base href="/">', ""), here, CODE)
 
 
 def test_a_statement_cannot_rest_on_a_page_this_client_is_not_given(stated, web):

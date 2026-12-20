@@ -32,12 +32,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import html
 import os
 import re
 import sys
 import tempfile
-import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,7 +43,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import pull  # noqa: E402
 from lib.pull import FetchError, LayoutError  # noqa: E402
 
-_LINK = re.compile(r'(?is)<a\b[^>]*?\bhref\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</a>')
 _HEADING = re.compile(r"(?is)<(h[1-6])\b[^>]*>(.*?)</\1\s*>")
 _TITLE = re.compile(r"(?is)<title\b[^>]*>(.*?)</title>")
 
@@ -116,12 +113,7 @@ def page_lines(source: pull.Source, args: argparse.Namespace) -> list[str]:
 
     if args.links is not None:
         pattern = re.compile(args.links, re.IGNORECASE)
-        found = []
-        for m in _LINK.finditer(text):
-            href = urllib.parse.urljoin(source.url, html.unescape(m.group(1)))
-            words = pull.strip_tags(m.group(2))
-            if pattern.search(href) or pattern.search(words):
-                found.append((href, words))
+        found = [(href, words) for href, words in pull.page_links(text, source.url) if pattern.search(href) or pattern.search(words)]
         lines.append(f"  links     {len(found)} match {args.links!r}" + (f", the first {args.limit}" if len(found) > args.limit else ""))
         lines += [f"            {href} | {_clip(words, 70)}" for href, words in found[: args.limit]]
 

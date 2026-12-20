@@ -124,6 +124,32 @@ def test_link_function_sees_href_and_text():
     assert seen == [("/r/7", "Rule 7")]
 
 
+def test_links_resolve_against_the_base_address_a_page_declares():
+    """A page may declare where its relative links start. A browser follows that, so the
+    tools must too, or they print addresses that the publisher never wrote."""
+    url = "https://law.example.gov/courts/rules/local"
+    plain = '<html><body><a href="fees">Fees</a> <a href="/forms">Forms</a> <a href="https://other.example.gov/x">X</a></body></html>'
+    assert pull.link_base(plain, url) == url
+    assert pull.page_links(plain, url) == [
+        ("https://law.example.gov/courts/rules/fees", "Fees"),
+        ("https://law.example.gov/forms", "Forms"),
+        ("https://other.example.gov/x", "X"),
+    ]
+    based = plain.replace("<body>", '<head><base target="_top"><base href="/" /></head><body>')
+    assert pull.link_base(based, url) == "https://law.example.gov/"
+    assert pull.page_links(based, url) == [
+        ("https://law.example.gov/fees", "Fees"),
+        ("https://law.example.gov/forms", "Forms"),
+        ("https://other.example.gov/x", "X"),
+    ]
+    elsewhere = plain.replace("<body>", "<base href='https://cdn.example.gov/site/'><body>")
+    assert pull.page_links(elsewhere, url)[0] == ("https://cdn.example.gov/site/fees", "Fees")
+    assert pull.page_links('<a href="a&amp;b">A &amp; <b>B</b></a><a href="open">', url) == [
+        ("https://law.example.gov/courts/rules/a&b", "A & B"),
+        ("https://law.example.gov/courts/rules/open", ""),
+    ]
+
+
 def test_struck_text_is_marked_or_left_plain():
     assert html_to_paragraphs("<p>fee of <del>$20</del> $25</p>") == ["fee of ~~$20~~ $25"]
     assert html_to_paragraphs("<p>fee of <strike>$20</strike> $25</p>", strike=False) == ["fee of $20 $25"]
