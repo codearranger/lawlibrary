@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.6.1
+version: 0.6.2
 ---
 
 # Delegate Library Work
@@ -249,6 +249,12 @@ entry out and said so under `DECISIONS`, which was right, and the brief was wron
   message, schedule, publish or start other sessions. The brief's sentence on tools and rule
   10 of the contract are then the only limit, so never leave that sentence out. One worker
   without it started an empty session by mistake.
+- Before the first batch of a session, ask one worker what it has. Start a `library-worker`
+  on the small tier with a prompt that is no brief: it asks for the name of every tool the
+  worker can call, and tells it to call none. The answer should be the tools the agent file
+  names and the tool that hands the report back, and none that belongs to a connector. When
+  the answer holds more, the agent file is not in force in that session, and the sentence in
+  the brief is the only limit.
 - Name the model tier when you start each worker.
 - While a worker has a unit, leave the unit alone. Do your own work elsewhere: the next
   briefs, a review, a tool.
