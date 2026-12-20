@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.4.0
+version: 0.5.0
 ---
 
 # Delegate Library Work
@@ -147,16 +147,22 @@ What a batch of three second looks and one PDF puller showed:
 - The mid tier, given a puller for a PDF that the probe called readable, wrote the whole
   puller, and the verbatim check stopped the run on a word the two libraries split
   differently. The worker did what `add-corpus` says: it loosened nothing, deleted the
-  puller, left the stub with a note and named the cause. One run was spent on a finding the
-  probe should have made, so the probe now prints that count and section 3 says to read it
-  first.
+  puller, left the stub with a note and named the cause. The probe now prints that count,
+  and section 3 says to read it first.
+- That split word was no fact about the file. The coordinating machine had an older release
+  of the second PDF library than `requirements.txt` asked for, and the older release split
+  words that the current one reads whole. Notes, a fix and a step of the roadmap were
+  written from it before the tests failed on a machine with the current release. The
+  requirements now name one release of each library, and the reader runs with no other.
+  Before a batch, run `pip install -r requirements.txt` on the machine the workers use. And
+  when the same odd finding turns up in files from publishers that share nothing, look at
+  the machine before the files.
 - Two of the four reports named a fault in the tools under `INSTRUCTIONS`: a file that
   stopped the reader with an error of its own, and the probe and the check disagreeing
   about one file. Each became a fix with a test before the next batch.
-- A rail that learns to see more makes older notes say too little. After the reader began
-  to compare where words end, two notes landed one batch earlier were short by one
-  obstacle. When a rail changes, run the probe again on every stub of that format and
-  correct each note as a unit of its own.
+- A rail that learns to see more can make older notes say too little. When a rail changes,
+  run the probe again on every stub of that format and correct each note as a unit of its
+  own.
 
 ## 5. Prepare a worktree and a work directory
 

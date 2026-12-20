@@ -18,6 +18,11 @@ replaces what steps 2, 5 and 6 say about markers and tags.
 - **Where a word ends.** The file does not say. Each library works it out from where the
   glyphs stand, in its own way, and the two can read the same characters and still split a
   word differently: `verify` in one and `ve rify` in the other. The puller stops there too.
+- **The releases of the two libraries.** What a reading finds depends on them. An older
+  release of the second library split words in three files that the current release reads
+  whole. The reader runs only with the releases that `requirements.txt` names. When the
+  probe or a puller says `this machine has ...`, run `pip install -r requirements.txt`,
+  start again, and say so in your report.
 - **Marks.** A line through text, a line under it, colour, italic type, raised type, a
   glyph in a face of symbols, a picture, a link, a note, a form field. In a redline, struck
   text is text taken out and underlined text is text put in. The puller holds one sentence
@@ -52,8 +57,9 @@ python3 tools/probe.py --save <work directory>/view https://www.example.gov/rule
 | `REFUSED: ...` under the `page` line | A scan, an encrypted file, or a download cut short. The line says which, and names the page of a scan. | "When the source cannot be read" in the skill. Fetch nothing more. |
 | `REFUSED: ... the file cannot be read as a PDF: ...` with the name of an error | The reader itself failed. That is a fault in the tools and says nothing about the file. | Change nothing in the record. Stop, and give the line under `INSTRUCTIONS` in your report. |
 | `WARNING: page 3: the two readings ...` ending in `A puller refuses this file` | The two libraries do not read that page alike | "A file that cannot be pulled yet", below |
+| `STOPPED: this machine has pypdf ..., and the PDF reader is checked with pypdf ...` | Nothing about the file: this machine has another release of a library than the reader is checked with | Run `pip install -r requirements.txt` and probe again |
 | `glyphs the file gives no character for: 12 on 2 of 9 page(s)` | The file draws those glyphs and does not say which characters they are | The same section, below |
-| `words the two libraries split differently: 34`, with a line for each word | The two libraries read the same characters and do not agree where those words end | The same section, below |
+| `words the two libraries split differently: 3`, with a line for each word | The two libraries read the same characters and do not agree where those words end | The same section, below |
 | `marks a puller must account for (HANDLED): struck x20, underlined x96` | The kinds of mark in the file, each with a count | One `HANDLED` sentence for each kind (step 2) |
 | `face of symbols WPTypographicSymbols: the file gives ' (U+0027) x29` | A face that holds symbols, with the character the file gives for each of its glyphs and how often | Compare each with the page: "Look at the page", below |
 | `saved     ...` | Where `--save` wrote the file as it was fetched | Open it to see a page as a person sees it |

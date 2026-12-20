@@ -3,12 +3,15 @@ furniture, and what is refused outright. Every file here is made by ``conftest.m
 
 import hashlib
 import io
+from pathlib import Path
 
 import pytest
 from conftest import make_pdf
 
 from tools.lib import pdf, pull
 from tools.lib.pull import LayoutError, Source
+
+ROOT = Path(__file__).resolve().parents[1]
 
 RULE = [
     ("text", 100, 700, "RULE 1. SCOPE", {"face": "F2"}),
@@ -262,16 +265,21 @@ def test_brackets_a_page_prints_are_not_read_as_a_link():
         pull.pdf_text(source(make_pdf(marks)), {"link": "Kept as links."})
 
 
-# Word spacing is set, and the word is set in two pieces with a move between them that leaves
-# no gap on the page: the first piece is 14.119 wide in Helvetica, and its six spaces are 0.3
-# wider each. The second library loses its place and puts a space at the move.
-SPLIT = "BT /F1 1 Tf 0.3 Tw 11 0 0 11 72 700 Tm [(the affiant is authorized so to ve)] TJ 15.919 0 Td [(rify the oath.)] TJ ET"
+def second_library_reads(monkeypatch, was: str, now: str) -> None:
+    """Make the second library read ``was`` as ``now``, in every page it reads from here on."""
+    import pypdf
+
+    real = pypdf.PageObject.extract_text
+    monkeypatch.setattr(pypdf.PageObject, "extract_text", lambda self, *a, **k: real(self, *a, **k).replace(was, now))
 
 
-def test_words_the_two_libraries_split_differently_are_reported_and_stop_a_puller():
-    """A PDF does not say where a word ends. In a court's admiralty rules the two libraries
-    read the same characters on every page, and one of them had ``ve rify`` and ``o fficer``."""
-    data = make_pdf([("ops", SPLIT), ("text", 72, 680, "A second line of plain text.")])
+def test_words_the_two_libraries_split_differently_are_reported_and_stop_a_puller(monkeypatch):
+    """A PDF does not say where a word ends, and each library works it out in its own way. An
+    older release of the second library read ``ve rify`` where three courts' pages show
+    ``verify``. Which library is wrong cannot be told from the file, so the reader stops."""
+    data = make_pdf([("text", 72, 700, "the affiant is authorized so to verify the oath."), ("text", 72, 680, "A second line of plain text.")])
+    assert pdf.read_pdf(data).split_words == []
+    second_library_reads(monkeypatch, "verify", "ve rify")
     read = pdf.read_pdf(data)
     assert read.lines[0].text == "the affiant is authorized so to verify the oath."
     assert read.check_pages[0].startswith("the affiant is authorized so to ve rify the oath.")
@@ -279,7 +287,33 @@ def test_words_the_two_libraries_split_differently_are_reported_and_stop_a_pulle
     assert read.split_words == ["page 1: one library reads 'verify', the other 've rify'"]
     with pytest.raises(LayoutError, match=r"rule\.pdf: the two libraries read the same characters and split 1 word\(s\) differently\. page 1: one library reads 'verify', the other 've rify'\."):
         pull.pdf_text(source(data), {})
-    assert pdf.read_pdf(make_pdf(RULE)).split_words == []
+
+
+def test_the_reader_runs_only_with_the_releases_it_is_checked_with(monkeypatch, capsys):
+    """What a reading finds depends on the release of each library. A machine with an older
+    release of the second one found 34 split words in a file where the release that
+    requirements.txt names finds none, and a morning's findings were built on it. So the
+    reader and requirements.txt name the same releases, and the reader stops on any other."""
+    from importlib import metadata
+
+    named = dict(line.split("==") for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").split() if "==" in line)
+    assert {name: named.get(name) for name in pdf.LIBRARIES} == pdf.LIBRARIES
+    assert {name: metadata.version(name) for name in pdf.LIBRARIES} == pdf.LIBRARIES, "run pip install -r requirements.txt"
+
+    real = metadata.version
+    monkeypatch.setattr(metadata, "version", lambda name: "6.17.0" if name == "pypdf" else real(name))
+    with pytest.raises(pdf.ReaderError, match=r"this machine has pypdf 6\.17\.0, and the PDF reader is checked with pypdf 7\.4\.2\. .* run pip install -r requirements\.txt"):
+        pdf.read_pdf(make_pdf(RULE))
+    # A puller says so in one line and writes nothing.
+    assert pull.run(lambda: pull.pdf_text(source(make_pdf(RULE)), {}) and 0) == 1
+    assert "REFUSING TO WRITE: this machine has pypdf 6.17.0" in capsys.readouterr().err
+
+    def gone(name):
+        raise metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(metadata, "version", gone)
+    with pytest.raises(pdf.ReaderError, match=r"this machine has no pdfminer\.six, and the PDF reader is checked with pdfminer\.six 20260107"):
+        pdf.read_pdf(make_pdf(RULE))
 
 
 def test_which_words_two_readings_split_differently():

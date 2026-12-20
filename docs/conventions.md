@@ -337,7 +337,12 @@ differently stops the puller. So does a word the two split differently. A file d
 where a word ends: each library works that out from where the glyphs stand, in its own way,
 and a space between two letters or digits that only one of them finds makes two words of
 one. The helpers do not yet measure the page to decide between them, so such a file is not
-pulled. Three more things are not compared, because the file does not hold them:
+pulled. What a library finds also depends on its release: an older release of the second
+library split words in three files of court rules that the current one reads whole. So
+`requirements.txt` names one release of each library, the reader (`tools/lib/pdf.py`,
+`LIBRARIES`) runs only with those two, and a change of either release is a change of the
+reader, after which every PDF the library holds is read again from its file. Three more
+things are not compared, because the file does not hold them:
 
 - Where a paragraph begins. The file has lines, not paragraphs. The puller says which lines
   start one, from where a line begins, the gap above it, its type size and its face. No check

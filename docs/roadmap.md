@@ -59,28 +59,28 @@ whole publisher.
   characters and end each word in the same place, struck and underlined text and the other
   marks are counted and must be accounted for, and a scan, an encrypted file, a file cut
   short and a file that gives no character for a glyph are refused (`docs/conventions.md`,
-  sections 7 and 9). `tools/new_corpus.py --pdf` scaffolds a puller for one, and
-  `tools/probe.py` gives the four counts that say whether a file can be read as it stands,
-  with `--lines` and `--marks` for the layout and the marks. The first text pulled this way
-  is the emergency changes to three local rules of the King County Superior Court. Eleven
+  sections 7 and 9). The reader runs only with the release of each library that
+  `requirements.txt` names, since what a reading finds depends on it.
+  `tools/new_corpus.py --pdf` scaffolds a puller for one, and `tools/probe.py` gives the
+  four counts that say whether a file can be read as it stands, with `--lines` and `--marks`
+  for the layout and the marks. The first text pulled this way is the emergency changes to
+  three local rules of the King County Superior Court. Eleven
   more files of court rules were looked at on 2026-12-20, and their corpora say what each
-  look showed. None can be pulled as it stands. Still to come, in this order:
-  1. Settling where a word ends when the two libraries split it differently, from the gap
-     the page leaves between the glyphs, with each settled place counted and recorded. The
-     Local Supplemental Admiralty Rules of the W.D. Wash. need this step alone: 34 words on
-     13 pages.
-  2. Bounding the text inside a file that also holds a cover, a table of contents or an
+  look showed. One can be read as it stands, the Local Supplemental Admiralty Rules of the
+  W.D. Wash. (13 pages), and a puller for it is the next unit. Still to come for the others,
+  in this order:
+  1. Bounding the text inside a file that also holds a cover, a table of contents or an
      index, and taking page furniture out before the two readings are compared, since two
      libraries can order the parts of a running head differently.
-  3. A rule for words broken at the ends of lines. The Rules of the Supreme Court need steps
-     1 to 3: 43 words split differently, 4 of 86 pages read differently, a table of contents
-     and an index, and about one line in eight ending in a letter and a hyphen.
-  4. A way for a puller to say what the page shows for a glyph the file calls by a wrong
-     character. The W.D. Wash. magistrate judge rules need steps 1 and 4. The pamphlets of
+  2. A rule for words broken at the ends of lines. The Rules of the Supreme Court need steps
+     1 and 2: 4 of 86 pages read differently, a table of contents and an index, and about
+     one line in eight ending in a letter and a hyphen.
+  3. A way for a puller to say what the page shows for a glyph the file calls by a wrong
+     character. The W.D. Wash. magistrate judge rules need this step alone. The pamphlets of
      the Federal Rules of Evidence, of Civil Procedure and of Criminal Procedure need steps
-     2 to 4 at the least, with 37 of 44, 132 of 142 and 86 of 95 pages read differently.
-  5. Tables and pages set in columns.
-  6. Scans, and files that give no characters for their glyphs, which need character
+     1 to 3 at the least, with 37 of 44, 132 of 142 and 86 of 95 pages read differently.
+  4. Tables and pages set in columns.
+  5. Scans, and files that give no characters for their glyphs, which need character
      recognition and a second reading to check it against. The pamphlet of the Federal Rules
      of Appellate Procedure is such a file, and the bodies of its forms are pictures.
 
@@ -88,7 +88,9 @@ whole publisher.
   differently on nearly every page, and why has not been looked into. Which edition of the
   federal rules to hold is open as well: on 2026-12-20 the publisher's pages said the
   evidence and the appellate rules were amended effective December 1, 2026, and the
-  pamphlets they linked were still the ones dated December 1, 2025.
+  pamphlets they linked were still the ones dated December 1, 2025. And where a word ends is
+  settled today only by two libraries agreeing: a file on which they do not agree is
+  refused, and measuring the gap the page leaves between glyphs would decide such a file.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
   regulations, Akoma Ntoso, and the legislation XML that the United Kingdom and the European
   Union publish.

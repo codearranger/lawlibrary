@@ -1387,11 +1387,13 @@ def test_the_probe_counts_glyphs_with_no_character_and_words_split_differently(w
     assert probe.main([URL + ".pdf"]) == 0
     out = capsys.readouterr().out
     assert "glyphs the file gives no character for: 0\n" in out and "words the two libraries split differently: 0\n" in out
-    web[URL + "-split.pdf"] = make_pdf([
-        ("ops", "BT /F1 1 Tf 0.3 Tw 11 0 0 11 72 700 Tm [(the affiant is authorized so to ve)] TJ 15.919 0 Td [(rify the oath.)] TJ ET"),
-        ("text", 72, 680, "A second line of plain text."),
-    ])
-    assert probe.main([URL + "-split.pdf"]) == 0
+    web[URL + "-split.pdf"] = make_pdf([("text", 72, 700, "the affiant is authorized so to verify the oath."), ("text", 72, 680, "A second line of plain text.")])
+    import pypdf
+
+    real = pypdf.PageObject.extract_text
+    with monkeypatch.context() as patch:  # the second library ends a word where the first does not
+        patch.setattr(pypdf.PageObject, "extract_text", lambda self, *a, **k: real(self, *a, **k).replace("verify", "ve rify"))
+        assert probe.main([URL + "-split.pdf"]) == 0
     out = capsys.readouterr().out
     assert "pages the two libraries read differently: 0 of 1" in out
     assert "words the two libraries split differently: 1 (on pages where they read the same characters)." in out
@@ -1404,6 +1406,21 @@ def test_the_probe_counts_glyphs_with_no_character_and_words_split_differently(w
     assert "The file draws them and does not say what they are. A puller refuses this file" in out
     assert "marks     1 of 1 lines hold" in out and "or with no character in the file" in out
     assert "y0   n1   | see the form [5]\ufffd" in out
+
+
+def test_the_probe_stops_on_a_machine_with_another_release_of_a_pdf_library(web, tmp_path, monkeypatch, capsys):
+    """A count the probe prints is only as good as the two libraries behind it. With another
+    release than requirements.txt names it reads nothing and says what to run."""
+    from importlib import metadata
+
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(RULE_PDF)
+    real = metadata.version
+    monkeypatch.setattr(metadata, "version", lambda name: "6.17.0" if name == "pypdf" else real(name))
+    assert probe.main([URL + ".pdf"]) == 2
+    said = capsys.readouterr()
+    assert "STOPPED: this machine has pypdf 6.17.0, and the PDF reader is checked with pypdf 7.4.2." in said.err
+    assert "run pip install -r requirements.txt" in said.err and "pages the two libraries" not in said.out
 
 
 def test_the_probe_names_each_face_of_symbols_and_writes_the_file_out_for_a_look(web, tmp_path, monkeypatch, capsys):

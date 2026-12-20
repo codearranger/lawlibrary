@@ -11,6 +11,8 @@ is a drawing. Four things follow.
                   A file does not say where a word ends either: each library works that out
                   in its own way. A word the two split differently is reported
                   (``split_differently``), and ``pdf_text`` refuses the file.
+                  Both readings depend on the release of each library, so the reader runs
+                  only with the two releases that ``LIBRARIES`` names.
   Marks are drawings.  Struck text is ordinary text with a rule drawn across it, and inserted
                   text is ordinary text with a rule under it. Read without the rules, a
                   redline gives deleted words as if they were in force. The census finds the
@@ -110,6 +112,36 @@ _STYLE = re.compile(r"(?i)bold|italic|oblique|regular|roman|light|medium|black|h
 
 class PdfError(RuntimeError):
     """The file cannot be read as the publisher's text. ``pull`` turns it into a LayoutError."""
+
+
+# What a reading finds depends on the two libraries as much as on the file. An older release
+# of the second one ended words in other places than the page shows, in three files of court
+# rules, and the release named here does not. ``requirements.txt`` names the same releases,
+# and a test holds the two lists together. A change of either release is a change of the
+# reader: every PDF the library holds is then read again from its file.
+LIBRARIES = {"pdfminer.six": "20260107", "pypdf": "7.4.2"}
+
+
+class ReaderError(RuntimeError):
+    """This machine has another release of a library than the reader is checked with. It
+    says nothing about any file."""
+
+
+def require_libraries() -> None:
+    """Stop unless this machine has the releases that ``LIBRARIES`` names."""
+    from importlib import metadata
+
+    for name, wanted in LIBRARIES.items():
+        try:
+            found = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            found = None
+        if found != wanted:
+            has = f"{name} {found}" if found else f"no {name}"
+            raise ReaderError(
+                f"this machine has {has}, and the PDF reader is checked with {name} {wanted}. What a reading finds "
+                "depends on the release, so nothing is read: run pip install -r requirements.txt"
+            )
 
 
 @dataclass
@@ -530,7 +562,9 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
 
 def read_pdf(data: bytes) -> PdfRead:
     """Read a PDF twice and report what it holds. Raises PdfError for a file that cannot be
-    the publisher's text: see the top of this module."""
+    the publisher's text: see the top of this module. Raises ReaderError on a machine that
+    has another release of one of the two libraries."""
+    require_libraries()
     import pypdf
     from pypdf.errors import PyPdfError
 

@@ -54,7 +54,6 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
       ("image", x, y, width, height)     a one-pixel picture drawn that large
       ("link", x0, y0, x1, y1, "https://www.example.gov/")
       ("note", x0, y0, x1, y1, "words")  a text note attached to the page
-      ("ops", "BT ... ET")               drawing commands, written into the page as they are
     """
     objects: list[bytes] = []
 
@@ -108,8 +107,6 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
             elif kind == "note":
                 *box, words = rest
                 annots.append(add(f"<< /Type /Annot /Subtype /Text /Rect [{' '.join(map(str, box))}] /Contents ({words}) >>".encode()))
-            elif kind == "ops":
-                ops.append(rest[0])
             else:
                 raise ValueError(kind)
         content = add(stream("\n".join(ops).encode("cp1252")))

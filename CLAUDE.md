@@ -113,6 +113,10 @@ working on this repository and do not ship in the plugin.
 - A court's own `court-rule` corpus must be listed in that court's `rules`.
 - A puller stays in the repository only once it has produced its corpus. Delete an unfinished
   skeleton and leave the stub.
+- The PDF reader runs only with the releases of pdfminer.six and pypdf that
+  `requirements.txt` names, because what a reading finds depends on the release. Run
+  `pip install -r requirements.txt` before work on a PDF. A change of either release is a
+  change of the reader: read every PDF the library holds again from its file.
 - Docs and skills name only files, tools and flags that exist. `tests/test_docs.py` checks
   this. Examples use URLs already recorded in the library, or `example.gov`.
 - Skill changes: frontmatter `name` equals the directory, `description` is at most 1,024

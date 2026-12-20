@@ -19,7 +19,9 @@ symbols, pictures, links, notes, form fields). A file that cannot be the publish
 scan, an encrypted file, a download cut short) is REFUSED. Four counts say whether a puller
 can read the file as it stands: the pages the two libraries read differently, the glyphs
 the file gives no character for, the words the two libraries split differently, and the
-lines that end in a letter and a hyphen. --lines shows the layout a puller reads paragraphs from,
+lines that end in a letter and a hyphen. What a reading finds depends on the release of each
+library, so a machine that has another release than requirements.txt names is told so, nothing
+is read, and the probe ends with status 2. --lines shows the layout a puller reads paragraphs from,
 and --marks shows which lines carry the marks, so that what each mark means in this file can
 be read off the text it lies on. --save writes the file out, so that a page can be looked at
 as a person sees it: the file says which character each glyph is, both libraries read that,
@@ -407,6 +409,10 @@ def main(argv: list[str] | None = None) -> int:
             lines, ok = probe(url, args)
             print("\n".join(lines))
             readable = readable and ok
+    except pdf.ReaderError as exc:
+        # Nothing about the source: this machine cannot read a PDF the way the library does.
+        print(f"STOPPED: {exc}", file=sys.stderr)
+        return 2
     finally:
         if own_cache:
             del os.environ["LAWLIBRARY_HTTP_CACHE"]
