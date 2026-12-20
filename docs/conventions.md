@@ -357,7 +357,9 @@ compared with the file as a person sees it, when the document is written and aga
 is reviewed.
 
 Struck text in a PDF is text with a rule drawn through it. The reader finds the rule by where
-it lies and writes the run `~~like this~~`, as for a page. A link in a PDF is a rectangle laid
+it lies and writes the run `~~like this~~`, as for a page. A rule that leaves no trace on the
+page is no mark: a file made from a table often draws the borders of its cells in white, under
+every line of the text. A link in a PDF is a rectangle laid
 over the page with an address behind it: the words under it are written as a Markdown link. A
 link that lies on no words cannot be written, and the puller prints it. Pages are read from
 the top down: a page set in columns is read wrongly, the two readings then disagree on the

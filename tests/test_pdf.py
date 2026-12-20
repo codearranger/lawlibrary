@@ -74,6 +74,24 @@ def test_a_rule_through_text_is_struck_text_and_a_rule_under_it_is_underlined():
     assert read.disagreements == []  # the second reading holds the same words: a rule is not text
 
 
+def test_a_rule_that_cannot_be_seen_is_no_mark():
+    """A file made from a table draws the borders of its cells, and often in white. A white
+    rule under a line of text underlines nothing that a reader of the page sees."""
+    white, red = {"colour": (1, 1, 1)}, {"colour": (1, 0, 0)}
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "probate, and receiverships and"),
+        ("rule", 72, 698.5, 225, white),  # under the whole line
+        ("rule", 72, 703.5, 113, white),  # through "probate,"
+        ("rule", 72, 600, 540, white),  # touches no text
+        ("text", 72, 686, "unlawful detainer matters"),
+        ("rule", 72, 684.5, 113, red),  # under "unlawful"
+    ]))
+    first, second = read.lines
+    assert (first.text, first.struck, first.underlined) == ("probate, and receiverships and", 0, 0)
+    assert second.underlined == 8
+    assert read.census == {"underlined": 8}
+
+
 def test_a_line_says_how_much_of_it_is_italic_raised_and_coloured():
     read = pdf.read_pdf(make_pdf([
         ("text", 72, 700, "See"),

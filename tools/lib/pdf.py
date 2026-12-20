@@ -12,6 +12,8 @@ is a drawing. Four things follow.
                   text is ordinary text with a rule under it. Read without the rules, a
                   redline gives deleted words as if they were in force. The census finds the
                   rules by where they lie, and a struck run is written ``~~like this~~``.
+                  A rule that cannot be seen is no mark: a file made from a table often
+                  draws the borders of its cells in white, under every line of the text.
                   A link is a rectangle laid over the page with an address behind it: the
                   words under it are written ``[like this](address)``.
   Paragraphs are a guess.  A line says where it starts, how far it is from the line above, its
@@ -76,6 +78,8 @@ _UNDER = (-0.25, 0.30)
 _THROUGH = (0.30, 0.85)
 # The brightest part of a colour that still reads as black, from 0 (black) to 1.
 _DARK = 0.3
+# The darkest part of a colour that cannot be told from the white of the page.
+_PALE = 0.97
 
 _LIGATURES = {
     "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st",
@@ -217,25 +221,41 @@ def given(counts: dict[str, int]) -> str:
     return ", ".join(f"{ch} (U+{ord(ch):04X}) x{n}" if len(ch) == 1 else f"{ch} x{n}" for ch, n in counts.items())
 
 
-def _black(colour) -> bool:
-    """True for black and for a tone so dark it reads as black, however the file says it:
-    gray, RGB or CMYK. Text pasted from a web page is often a very dark gray."""
-    if colour is None:
-        return True
+def _tone(colour) -> tuple | None:
+    """A colour as parts from 0 (dark) to 1 (light), however the file says it: gray, RGB or
+    CMYK. None for a colour that is not given in numbers, such as a pattern."""
     if isinstance(colour, (int, float)):
         colour = (colour,)
     if not isinstance(colour, (tuple, list)) or not all(isinstance(v, (int, float)) for v in colour):
-        return False
-    if len(colour) == 1:
-        tone = colour
-    elif len(colour) == 3:
-        tone = colour
-    elif len(colour) == 4:
+        return None
+    if len(colour) in (1, 3):
+        return tuple(colour)
+    if len(colour) == 4:
         c, m, y, k = colour
-        tone = ((1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k))
-    else:
-        return False
-    return max(tone) <= _DARK
+        return ((1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k))
+    return None
+
+
+def _black(colour) -> bool:
+    """True for black and for a tone so dark it reads as black. Text pasted from a web page is
+    often a very dark gray."""
+    if colour is None:
+        return True
+    tone = _tone(colour)
+    return tone is not None and max(tone) <= _DARK
+
+
+def _unseen(shape) -> bool:
+    """True for a drawn shape that leaves no trace on a white page: one that is neither
+    filled nor stroked, or whose paint is white. A page with a dark ground is not allowed
+    for: law is printed black on white."""
+    paints = []
+    if getattr(shape, "fill", False):
+        paints.append(getattr(shape, "non_stroking_color", None))
+    if getattr(shape, "stroke", False):
+        paints.append(getattr(shape, "stroking_color", None))
+    tones = [_tone(paint) for paint in paints]
+    return all(tone is not None and min(tone) >= _PALE for tone in tones)
 
 
 def unlinked(text: str) -> str:
@@ -333,7 +353,7 @@ def _page_lines(number: int, layout, census: collections.Counter, links: Sequenc
                 "character recognition and is not the publisher's text. Leave a stub that points to the file"
             )
     census["image"] += len(pictures)
-    rules = [s for s in shapes if s.height <= _THIN and s.width >= 1.0]
+    rules = [s for s in shapes if s.height <= _THIN and s.width >= 1.0 and not _unseen(s)]
     used: set[int] = set()
 
     rows: list[list] = []

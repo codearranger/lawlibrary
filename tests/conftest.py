@@ -44,7 +44,8 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
 
       ("text", x, y, "words")            Helvetica 11; add size=, face= ("F2" bold, "F3" italic,
                                          "F4" a face of symbols, "F5" Courier) and colour=(r, g, b)
-      ("rule", x0, y, x1)                a filled rectangle 0.6 points thick from x0 to x1
+      ("rule", x0, y, x1)                a filled rectangle 0.6 points thick from x0 to x1; add
+                                         colour=(r, g, b) for one that is not black
       ("image", x, y, width, height)     a one-pixel picture drawn that large
       ("link", x0, y0, x1, y1, "https://www.example.gov/")
       ("note", x0, y0, x1, y1, "words")  a text note attached to the page
@@ -82,8 +83,9 @@ def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
                 words = words.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
                 ops.append(f"BT {r} {g} {b} rg /{opts.get('face', 'F1')} {opts.get('size', 11)} Tf 1 0 0 1 {x} {y} Tm ({words}) Tj ET")
             elif kind == "rule":
-                x0, y, x1 = rest
-                ops.append(f"0 0 0 rg {x0} {y} {x1 - x0} 0.6 re f")
+                x0, y, x1, *more = rest
+                r, g, b = (more[0] if more else {}).get("colour", (0, 0, 0))
+                ops.append(f"{r} {g} {b} rg {x0} {y} {x1 - x0} 0.6 re f")
             elif kind == "image":
                 x, y, w, h = rest
                 ops.append(f"q {w} 0 0 {h} {x} {y} cm /Im1 Do Q")
