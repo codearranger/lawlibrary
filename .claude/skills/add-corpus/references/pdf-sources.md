@@ -39,6 +39,7 @@ python3 tools/probe.py --twice https://www.example.gov/rule.pdf
 |---|---|---|
 | `page      pdf, ... page(s), ... lines of text` | Both libraries can read the file | Go on |
 | `REFUSED: ...` under the `page` line | A scan, an encrypted file, or a download cut short | "When the source cannot be read" in the skill. Fetch nothing more. |
+| `WARNING: page 3: the two readings ...` ending in `A puller refuses this file` | The two libraries do not read that page alike | "A file that cannot be pulled yet", below |
 | `marks a puller must account for (HANDLED): struck x20, underlined x96` | The kinds of mark in the file, each with a count | One `HANDLED` sentence for each kind (step 2) |
 | `twice     the second copy is the same file, byte for byte` | The fingerprint of the file is steady | Go on |
 | `twice     the second copy is a different file` | The server builds the file anew on each request | Leave a stub and say so in `coverage_notes` |
@@ -66,6 +67,27 @@ p1 at 108.0 to 504.7 gap   1.1 size 11.0 -- | (1) Assignment of Case to Judge. T
 One row of `--marks` gives the page, the glyphs on the line, and how many of them are struck
 (`s`), underlined (`u`), coloured (`c`), italic (`i`) and raised (`r`). It lists only the
 lines that hold a mark.
+
+## A file that cannot be pulled yet
+
+Decide this before anything else. Three shapes of file stop here, and many printed
+pamphlets have all three.
+
+| Shape | How you see it | Why it stops |
+|---|---|---|
+| The two readings differ | The probe prints `WARNING: page ...` lines that end in `A puller refuses this file` | `pdf_text()` refuses the whole file when one page reads differently in the two libraries. It does so also when that page is a cover, or when the difference lies in a running head. |
+| The file holds more than the text | Around the rules stand a cover, a title page, a table of contents, an index, forms or an appendix | The helpers cannot yet bound the text inside a file, as `between()` bounds it on a page. The whole file is compared, so the other parts cannot be left out. |
+| Words are broken at the ends of lines | More than one row in fifty of `--lines` ends in a letter and a hyphen, such as `com-` above `pilation` | The reader keeps such a hyphen, because the file does not say whether it belongs to the word. A text full of broken words cannot be searched or quoted. |
+
+A file of any of these shapes stays a stub. Follow "When the source cannot be read" in the
+skill, and in `coverage_notes` say after "Holds no text yet.": what the publisher
+publishes and at which address, the day you looked, how many pages the file has, and which
+of the three shapes stops a puller, with the probe's own words or your count. Say nothing
+you did not see in the probe's output. A person or a later tool may open such a file, so
+the note is what the next reader starts from.
+
+A file that is the text and nothing else, apart from its page furniture, goes on to
+step 2.
 
 ## 2. Decide six things
 

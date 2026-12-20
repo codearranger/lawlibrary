@@ -506,7 +506,11 @@ pages in `HANDLED` and the marks of its files in `PDF_HANDLED`, as
 
 What cannot be pulled yet is recorded as a stub, or as a `partial` corpus whose
 `coverage_notes` name what is linked and not reproduced: a scanned PDF, an encrypted PDF, a
-PDF set in columns, and a page whose text is built by a script.
+PDF set in columns or read differently by the two libraries on any page, a PDF that holds
+more than the text (a cover, a table of contents, an index), since the helpers cannot yet
+bound the text inside a file, a PDF that breaks words at the ends of its lines throughout,
+since the reader cannot tell such a hyphen from one that belongs to the word, and a page
+whose text is built by a script.
 
 ## 10. The index
 

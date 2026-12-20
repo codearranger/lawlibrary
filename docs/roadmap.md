@@ -61,8 +61,14 @@ whole publisher.
   (`docs/conventions.md`, sections 7 and 9). `tools/new_corpus.py --pdf` scaffolds a puller
   for one, and `tools/probe.py --lines` and `--marks` show the layout and the marks it reads
   from. The first text pulled this way is the emergency changes to three local rules of the
-  King County Superior Court. Still to come: tables, pages set in columns, and scans, which
-  need character recognition and a second reading to check it against.
+  King County Superior Court. Still to come, in this order: bounding the text inside a file
+  that also holds a cover, a table of contents or an index, and taking page furniture out
+  before the two readings are compared, since two libraries can order the parts of a
+  running head differently; a rule for words broken at the ends of lines; tables and pages
+  set in columns; and scans, which need character recognition and a second reading to check
+  it against. The pamphlet of the Federal Rules of Evidence, looked at on 2026-12-20,
+  needs the first three: its two readings differ on 37 of its 44 pages, and about one
+  line in six ends in a letter and a hyphen.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
   regulations, Akoma Ntoso, and the legislation XML that the United Kingdom and the European
   Union publish.
