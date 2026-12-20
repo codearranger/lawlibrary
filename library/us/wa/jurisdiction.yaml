@@ -69,10 +69,6 @@ case_law_sources:
   - name: Washington Courts opinions
     url: https://www.courts.wa.gov/opinions/
 children_planned:
-  - id: us/wa/seattle
-    name: Seattle
-    level: municipality
-    notes: Lies in King County (within us/wa/king-county). Seattle Municipal Code and City Charter.
   - id: us/wa/bellevue
     name: Bellevue
     level: municipality

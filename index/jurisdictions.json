@@ -130,10 +130,10 @@
         }
       ],
       "children": [
-        "us/wa/king-county"
+        "us/wa/king-county",
+        "us/wa/seattle"
       ],
       "children_planned": [
-        "us/wa/seattle",
         "us/wa/bellevue",
         "us/wa/pierce-county",
         "us/wa/snohomish-county",
@@ -262,6 +262,88 @@
       "path": "library/us/wa/king-county",
       "record": "library/us/wa/king-county/jurisdiction.yaml",
       "catalog": "index/catalog/us/wa/king-county.json"
+    },
+    {
+      "id": "us/wa/seattle",
+      "name": "Seattle",
+      "official_name": null,
+      "level": "municipality",
+      "kind": "first-class charter city",
+      "parent": "us/wa",
+      "within": [
+        "us/wa/king-county"
+      ],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us/wa/seattle",
+          "relation": "self"
+        },
+        {
+          "id": "us/wa/king-county",
+          "relation": "within"
+        },
+        {
+          "id": "us/wa",
+          "relation": "ancestor"
+        },
+        {
+          "id": "us",
+          "relation": "ancestor"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
+      ],
+      "children": [],
+      "children_planned": [],
+      "iso_code": null,
+      "ocd_id": null,
+      "fips_code": null,
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "corpora": [],
+      "courts": [],
+      "courts_serving": [
+        {
+          "court": "us/wa/king-county/courts/district-court",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/wa/king-county/courts/superior-court",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/wa/courts/court-of-appeals",
+          "via": "us/wa/king-county",
+          "divisions": [
+            "Division One"
+          ]
+        },
+        {
+          "court": "us/wa/courts/supreme-court",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/wawd",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/courts/ca9",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [],
+      "path": "library/us/wa/seattle",
+      "record": "library/us/wa/seattle/jurisdiction.yaml",
+      "catalog": null
     }
   ]
 }
