@@ -54,9 +54,12 @@ the library does not hold it yet.
 A puller written for one website opens one corpus. An adapter for a publishing format opens a
 whole publisher.
 
-- **PDF.** Most court rules are published only as PDF, and the helpers read only HTML today.
-  A PDF text adapter with the same rails (bounded text, a verbatim check, a refusal to write)
-  comes first.
+- **PDF.** Most court rules are published only as PDF. `pdf_text()` reads a PDF that holds
+  its text in one column, with the same rails as a page: two libraries must read the same
+  characters, struck and underlined text and the other marks are counted and must be
+  accounted for, and a scan, an encrypted file and a file cut short are refused
+  (`docs/conventions.md`, sections 7 and 9). Still to come: tables, pages set in columns, and
+  scans, which need character recognition and a second reading to check it against.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
   regulations, Akoma Ntoso, and the legislation XML that the United Kingdom and the European
   Union publish.

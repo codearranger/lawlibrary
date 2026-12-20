@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.5.0
+version: 0.5.1
 ---
 
 # Add a Corpus
@@ -90,7 +90,8 @@ Read the `verdict` and `page` lines before anything else:
 | `verdict   REFUSED: robots.txt ...` | The site disallows the page, reserves a use of its pages (`Content-Signal`), or closes it to AI readers | "When the source cannot be read", below. Fetch nothing from that site. |
 | `verdict   REFUSED: ... redirects to ...` | The page moved, or the site answers this client with an error page | Find the page's present address on the publisher's site. If it leads to an error page, the site is refusing: "When the source cannot be read". |
 | `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
-| `page      pdf` | The text is a PDF, which the helpers cannot read yet | "When the source cannot be read" |
+| `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on. Read "Formats" in `docs/conventions.md` section 9 first, and look at the file with `--lines`. |
+| `page      pdf, ...` with `REFUSED: ...` under it | The file is a scan, is encrypted or was cut short, so its text cannot be read | "When the source cannot be read" |
 | `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, "When the source cannot be read". |
 | `WARNING: the page holds only ... characters of text` | The site may have answered with a rejection or an error page and status 200 | Read the `text` line. A rejection is a refusal: "When the source cannot be read". A wrong address is corrected. |
 
@@ -303,7 +304,7 @@ does not commit; someone working alone commits the unit.
 
 A refusal by robots.txt (a disallowed path, a `Content-Signal` that says no, a page closed to
 AI readers), a 403, a challenge page, a login, a redirect to an error page, text built by
-script, or PDF only:
+script, or a PDF the probe refuses (a scan, an encrypted file):
 
 1. Do not work around it: no other tool, no other client name, no mirror, no copy from a
    search result. Do not type or paste the text.

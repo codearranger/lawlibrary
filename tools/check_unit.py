@@ -276,6 +276,39 @@ def _pages():
             del os.environ["LAWLIBRARY_HTTP_CACHE"]
 
 
+# How ``read_address`` hands on a PDF: its text after the first mark, or why it could not be
+# read after the second. A page of HTML is handed on as it is.
+_PDF = "\x00pdf\x00"
+_PDF_UNREAD = "\x00pdf unread\x00"
+
+
+def _page_text(source) -> str:
+    if source.data is None:
+        return source.text
+    try:
+        read = pull.read_pdf(source)
+    except pull.LayoutError as exc:
+        return _PDF_UNREAD + str(exc)
+    if read.disagreements:
+        return _PDF_UNREAD + "two libraries read the file differently. " + read.disagreements[0]
+    return _PDF + read.text
+
+
+def stands_in(text: str, quote: str) -> str:
+    """``yes`` when the quote stands in the text, ``struck`` when it stands only in text that
+    is struck through (written ``~~like this~~``), and ``no`` when it is not there."""
+    if "~~" in quote:
+        return "struck"
+    found = "no"
+    at = text.find(quote)
+    while at != -1:
+        if text.count("~~", 0, at) % 2 == 0 and "~~" not in text[at : at + len(quote)]:
+            return "yes"
+        found = "struck"
+        at = text.find(quote, at + 1)
+    return found
+
+
 def read_address(address: str, seen: dict[str, tuple[str, str]]) -> tuple[str, str]:
     """How an address answers this client, through the rail:
 
@@ -287,7 +320,7 @@ def read_address(address: str, seen: dict[str, tuple[str, str]]) -> tuple[str, s
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 why = pull.refusal(address)
-                seen[address] = ("refused", why) if why else ("open", pull.fetch_source(address, quiet=True).text)
+                seen[address] = ("refused", why) if why else ("open", _page_text(pull.fetch_source(address, quiet=True)))
         except pull.LayoutError as exc:
             seen[address] = ("blocked", str(exc))
         except pull.FetchError as exc:
@@ -301,8 +334,10 @@ def source_text(source: str, root: Path, seen: dict) -> tuple[str | None, str]:
         kind, body = read_address(source, seen)
         if kind != "open":
             return None, body
-        if body[:2000].lstrip().lower().startswith("%pdf-"):
-            return None, "pdf"
+        if body.startswith(_PDF_UNREAD):
+            return None, "pdf: " + body[len(_PDF_UNREAD) :]
+        if body.startswith(_PDF):
+            return body[len(_PDF) :], ""
         return pull.plain_text(body), ""
     problem = resolve_ref(source, root / "library")
     if problem:
@@ -335,14 +370,16 @@ def sources_check(changed: dict[str, str], base: str, root: Path, evidence: Path
     seen: dict[str, tuple[str, str]] = {}
     stands: dict[str, list[str]] = {}  # source -> the quotes that stand in it
     linked: dict[str, str] = {}  # an address the rail does not read -> the official page that links to it
-    pdfs: set[str] = set()
+    pdfs: dict[str, str] = {}  # a PDF the check could not read -> why
 
     with _pages():
         for entry in entries:
             source, name = entry["source"], f"evidence entry {entry['n']}"
             if "linked_from" in entry:
                 kind, page = read_address(entry["linked_from"], seen)
-                if kind != "open":
+                if kind == "open" and page.startswith((_PDF, _PDF_UNREAD)):
+                    problems.append(f"{name}: {entry['linked_from']} is a PDF. A link is shown by a page that holds it")
+                elif kind != "open":
                     problems.append(f"{name}: {entry['linked_from']} could not be read, so it shows nothing: {_clip(page, 160)}")
                 elif not links_to(page, entry["linked_from"], source):
                     problems.append(f"{name}: {entry['linked_from']} holds no link to {source}")
@@ -351,13 +388,18 @@ def sources_check(changed: dict[str, str], base: str, root: Path, evidence: Path
                 continue
             quote = _squash(entry["quote"])
             text, why = source_text(source, root, seen)
-            if why == "pdf":
-                pdfs.add(source)
+            if why.startswith("pdf: "):
+                pdfs[source] = why[5:]
             elif text is None:
                 problems.append(f"{name}: {source} could not be read: {_clip(why, 200)}")
             elif len(quote.replace(" ", "")) < QUOTE_MIN:
                 problems.append(f"{name}: the quote is too short to prove anything. Copy {QUOTE_MIN} characters or more")
-            elif quote not in _squash(text):
+            elif stands_in(_squash(text), quote) == "struck":
+                problems.append(
+                    f"{name}: the quote stands in text that {source} strikes through (~~like this~~). Struck text is "
+                    f"text taken out, and a statement cannot rest on it: | {_clip(quote, 160)}"
+                )
+            elif stands_in(_squash(text), quote) == "no":
                 problems.append(
                     f"{name}: the quote is not in {source} word for word. Copy one unbroken passage, "
                     f"and give two passages as two entries: | {_clip(quote, 160)}"
@@ -375,7 +417,10 @@ def sources_check(changed: dict[str, str], base: str, root: Path, evidence: Path
                 elif source in stands:
                     detail += [f"  from {source}"] + [f"       | {_clip(quote, 500)}" for quote in stands[source]]
                 elif source in pdfs:
-                    unproven.append(f"{where}: {source} is a PDF, which the check cannot read yet. A reviewer compares the quote by eye")
+                    unproven.append(
+                        f"{where}: {source} is a PDF the check could not read ({_clip(pdfs[source], 160)}). "
+                        "A reviewer compares the quote by eye"
+                    )
                 elif evidence:
                     problems.append(f"{where}: no quote in the evidence file stands in {source}")
             stamp = str(statement["verified"] or "")
@@ -595,11 +640,14 @@ def cut_short(root: Path, corpus: str, puller: str, cache: str, timeout: int) ->
         with tempfile.TemporaryDirectory(prefix="lawlibrary-cut-") as tmp:
             pages = 0
             for entry in sorted(Path(cache).glob("*.json")):
-                data = json.loads(entry.read_text(encoding="utf-8"))
-                if not str(data.get("url", "")).endswith("/robots.txt"):
-                    data["text"] = data["text"][: int(len(data["text"]) * fraction)]
+                page = pull.read_cached(entry)
+                if not page.url.endswith("/robots.txt"):
+                    if page.data is not None:
+                        page.data = page.data[: int(len(page.data) * fraction)]
+                    else:
+                        page.text = page.text[: int(len(page.text) * fraction)]
                     pages += 1
-                (Path(tmp) / entry.name).write_text(json.dumps(data), encoding="utf-8")
+                pull.write_cached(Path(tmp) / entry.name, page)
             if not pages:
                 return f"{corpus}: the cache at {cache} holds no pages, so the puller's guards were not tried", ""
             status, last, theirs = _run_puller(root, corpus, puller, tmp, timeout)

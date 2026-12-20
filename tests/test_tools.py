@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import FakeResponse
+from conftest import FakeResponse, make_pdf
 from helpers import build_tree, corpus, edit_yaml, read_yaml
 
 import build_index
@@ -765,12 +765,9 @@ def test_the_probe_fetches_no_page_a_puller_may_not_fetch(web, tmp_path, monkeyp
 def test_the_probe_can_read_the_rules_alone_and_names_what_it_cannot_read(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
     web[URL] = PAGE
-    web[URL + ".pdf"] = "%PDF-1.6 binary"
     web[URL + "/moved"] = FakeResponse("<h1>Error</h1>", "https://law.example.gov/error.html")
     assert probe.main(["--rules", URL]) == 0
     assert "no page was fetched" in capsys.readouterr().out and URL not in web.fetched
-    assert probe.main([URL + ".pdf"]) == 0
-    assert "page      pdf, " in capsys.readouterr().out
     assert probe.main([URL + "/moved", URL + "/missing"]) == 1
     out = capsys.readouterr().out
     assert "verdict   REFUSED: https://law.example.gov/code/moved redirects to https://law.example.gov/error.html" in out
@@ -1153,12 +1150,68 @@ def test_verified_is_the_day_the_sources_were_read(stated):
     assert result == "NOT OK" and "verified says 2025-06-01, and today is " in out
 
 
-def test_a_pdf_source_is_left_to_the_reviewer(stated, web):
+RULE_PDF = [
+    ("text", 100, 700, "RULE 1. JURISDICTION", {"face": "F2"}),
+    ("text", 90, 680, "(a) The trial court of each county has original jurisdiction"),
+    ("text", 72, 666, "in all civil cases."),
+    ("text", 90, 652, "(b) An appeal lies to the district court in every case."),
+    ("rule", 90, 655.5, 360),  # the source strikes (b) through
+]
+
+
+def test_the_probe_reads_a_pdf_the_way_a_puller_will(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(RULE_PDF)
+    assert probe.main(["--lines", "--text", "original", "--twice", URL + ".pdf"]) == 0
+    out = capsys.readouterr().out
+    assert "page      pdf, " in out and ", 1 page(s), 4 lines of text" in out
+    assert "marks a puller must account for (HANDLED): struck x" in out
+    assert "Struck text is text taken out. It is written ~~like this~~ below" in out
+    assert "p1 at 100.0 gap   top size 11.0 B- | RULE 1. JURISDICTION" in out
+    assert "p1 at  72.0 gap   3.0 size 11.0 -- | in all civil cases." in out
+    assert "in text   1 places match 'original'" in out and "has original jurisdiction in all civil cases. ~~(b) An appeal" in out
+    assert "twice     the second copy is the same file, byte for byte" in out
+
+
+def test_the_probe_refuses_a_pdf_that_cannot_be_the_publishers_text(web, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    web[URL + ".pdf"] = make_pdf(RULE_PDF)[:500]
+    web[URL + "/scan.pdf"] = make_pdf([("image", 0, 0, 612, 792)])
+    assert probe.main([URL + ".pdf"]) == 1
+    assert "REFUSED: https://law.example.gov/code.pdf: the file does not end the way a PDF ends" in capsys.readouterr().out
+    assert probe.main([URL + "/scan.pdf"]) == 1
+    assert "REFUSED: https://law.example.gov/code/scan.pdf: page 1 is a picture of a page (a scan)" in capsys.readouterr().out
+
+
+def test_a_quote_can_stand_in_a_pdf_but_not_in_text_it_strikes_through(stated, web):
     root, say, proof = stated
-    web[ACT + ".pdf"] = "%PDF-1.7 binary"
+    web[ACT + ".pdf"] = make_pdf(RULE_PDF)
     say(sources=[ACT + ".pdf"])
     result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": QUOTE}))
-    assert result == "NOT PROVEN" and "is a PDF, which the check cannot read yet" in out
+    assert result == "OK" and f"from {ACT}.pdf" in out  # the quote runs over the end of a line of the file
+    result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": "An appeal lies to the district court in every case."}))
+    assert result == "NOT OK" and f"the quote stands in text that {ACT}.pdf strikes through" in out
+    result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": "The trial court of each county has no jurisdiction."}))
+    assert result == "NOT OK" and f"the quote is not in {ACT}.pdf word for word" in out
+
+
+def test_a_pdf_the_check_cannot_read_is_left_to_the_reviewer(stated, web):
+    root, say, proof = stated
+    web[ACT + ".pdf"] = make_pdf([("image", 0, 0, 612, 792)])
+    say(sources=[ACT + ".pdf"])
+    result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": QUOTE}))
+    assert result == "NOT PROVEN" and "is a PDF the check could not read (" in out and "is a picture of a page" in out
+    result, out = verdict(root, evidence=proof({"source": ACT + ".pdf", "quote": QUOTE}, {"source": CODE, "linked_from": ACT + ".pdf"}))
+    assert f"{ACT}.pdf is a PDF. A link is shown by a page that holds it" in out
+
+
+def test_struck_text_in_the_library_carries_no_statement_either():
+    text = "The court sits in two places. ~~It sits in a third place as well.~~ It sits daily."
+    assert check_unit.stands_in(text, "The court sits in two places.") == "yes"
+    assert check_unit.stands_in(text, "It sits in a third place as well.") == "struck"
+    assert check_unit.stands_in(text, "places. ~~It sits in a third") == "struck"
+    assert check_unit.stands_in(text, "It sits weekly.") == "no"
+    assert check_unit.stands_in(text + " It sits in a third place as well.", "It sits in a third place as well.") == "yes"
 
 
 def test_the_cache_holds_pages_from_the_day_of_retrieval(unit):

@@ -15,10 +15,10 @@ from lib import pull  # noqa: E402
 class FakeResponse:
     """What urlopen returns: a body, the URL the request ended at, and headers."""
 
-    def __init__(self, body: str, url: str, **headers):
-        self.body, self.url = body.encode("utf-8"), url
+    def __init__(self, body: str | bytes, url: str, **headers):
+        self.body, self.url = body if isinstance(body, bytes) else body.encode("utf-8"), url
         self.headers = email.message.Message()
-        self.headers["Content-Type"] = "text/html; charset=utf-8"
+        self.headers["Content-Type"] = "application/pdf" if isinstance(body, bytes) else "text/html; charset=utf-8"
         for key, value in headers.items():
             self.headers[key.replace("_", "-")] = value
 
@@ -35,8 +35,81 @@ class FakeResponse:
         return False
 
 
+_FACES = {"F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique"}
+
+
+def make_pdf(*pages: list[tuple], form: bool = False) -> bytes:
+    """A small PDF, one list of marks per page. Positions are in points from the bottom left
+    corner of a 612 by 792 page, as a PDF counts them.
+
+      ("text", x, y, "words")            Helvetica 11; add size=, face= ("F2" bold, "F3" italic)
+                                         and colour=(r, g, b)
+      ("rule", x0, y, x1)                a filled rectangle 0.6 points thick from x0 to x1
+      ("image", x, y, width, height)     a one-pixel picture drawn that large
+      ("link", x0, y0, x1, y1, "https://www.example.gov/")
+      ("note", x0, y0, x1, y1, "words")  a text note attached to the page
+    """
+    objects: list[bytes] = []
+
+    def add(body: bytes) -> int:
+        objects.append(body)
+        return len(objects)
+
+    def stream(data: bytes, extra: str = "") -> bytes:
+        return f"<< /Length {len(data)}{extra} >>\nstream\n".encode() + data + b"\nendstream"
+
+    catalog, tree = add(b""), add(b"")
+    fonts = {name: add(f"<< /Type /Font /Subtype /Type1 /BaseFont /{face} /Encoding /WinAnsiEncoding >>".encode()) for name, face in _FACES.items()}
+    picture = add(stream(b"\x80", " /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8"))
+    kids = []
+    for marks in pages:
+        ops, annots = [], []
+        for kind, *rest in marks:
+            if kind == "text":
+                x, y, words, *more = rest
+                opts = more[0] if more else {}
+                r, g, b = opts.get("colour", (0, 0, 0))
+                words = words.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+                ops.append(f"BT {r} {g} {b} rg /{opts.get('face', 'F1')} {opts.get('size', 11)} Tf 1 0 0 1 {x} {y} Tm ({words}) Tj ET")
+            elif kind == "rule":
+                x0, y, x1 = rest
+                ops.append(f"0 0 0 rg {x0} {y} {x1 - x0} 0.6 re f")
+            elif kind == "image":
+                x, y, w, h = rest
+                ops.append(f"q {w} 0 0 {h} {x} {y} cm /Im1 Do Q")
+            elif kind == "link":
+                *box, target = rest
+                annots.append(add(f"<< /Type /Annot /Subtype /Link /Rect [{' '.join(map(str, box))}] /A << /S /URI /URI ({target}) >> >>".encode()))
+            elif kind == "note":
+                *box, words = rest
+                annots.append(add(f"<< /Type /Annot /Subtype /Text /Rect [{' '.join(map(str, box))}] /Contents ({words}) >>".encode()))
+            else:
+                raise ValueError(kind)
+        content = add(stream("\n".join(ops).encode("cp1252")))
+        font_refs = " ".join(f"/{name} {n} 0 R" for name, n in fonts.items())
+        annot_refs = f" /Annots [{' '.join(f'{n} 0 R' for n in annots)}]" if annots else ""
+        kids.append(add(
+            f"<< /Type /Page /Parent {tree} 0 R /MediaBox [0 0 612 792] /Contents {content} 0 R{annot_refs} "
+            f"/Resources << /Font << {font_refs} >> /XObject << /Im1 {picture} 0 R >> >> >>".encode()
+        ))
+    field = add(b"<< /FT /Tx /T (name) /V (typed in) >>") if form else None
+    objects[tree - 1] = f"<< /Type /Pages /Kids [{' '.join(f'{n} 0 R' for n in kids)}] /Count {len(kids)} >>".encode()
+    objects[catalog - 1] = f"<< /Type /Catalog /Pages {tree} 0 R{f' /AcroForm << /Fields [{field} 0 R] >>' if form else ''} >>".encode()
+
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = []
+    for n, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += f"{n} 0 obj\n".encode() + body + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    out += b"".join(f"{offset:010d} 00000 n \n".encode() for offset in offsets)
+    out += f"trailer\n<< /Size {len(objects) + 1} /Root {catalog} 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(out)
+
+
 class FakeWeb(dict):
-    """Pages by URL. A value is the page text, a FakeResponse, an HTTP status, or an exception
+    """Pages by URL. A value is the page text, a file's bytes, a FakeResponse, an HTTP status, or an exception
     to raise. It may also be a function with no arguments that returns one of those: a page
     that is not the same on each request. A URL that is not there answers 404, like a site
     with no such page."""

@@ -18,10 +18,15 @@ The rails exist because a puller can pass a structural count and still produce u
                      puller. It reads the source through a different code path from the
                      one that builds the document.
   build_document()   runs the check, counts headings, fingerprints the source, and writes.
+  pdf_text()         a PDF is read by two libraries that must agree. Struck and underlined
+                     text, colour, pictures, links, notes and form fields are counted, and a
+                     puller must say how it treats each kind that occurs. A scan, an
+                     encrypted file and a file cut short are refused.
 """
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import difflib
 import hashlib
@@ -52,6 +57,7 @@ try:  # not on Windows: there the turns below are kept by the clock alone
 except ImportError:  # pragma: no cover
     fcntl = None
 
+from . import pdf
 from .library import CORPUS_FILE, LIBRARY_DIR, NOTES_HEADING, TEXT_HEADING, load_yaml, owner_of
 
 DEFAULT_USER_AGENT = "lawlibrary-puller/0.2"
@@ -95,13 +101,40 @@ def user_agent() -> str:
 
 @dataclass
 class Source:
-    """One fetched page plus the HTTP validators a later refresh can compare against."""
+    """One fetched page plus the HTTP validators a later refresh can compare against.
+
+    When the server sent a PDF, ``data`` holds the file and ``text`` is empty: a PDF is read
+    with ``pdf_text``, never as a page of text.
+    """
 
     url: str
     text: str
     etag: str | None = None
     last_modified: str | None = None  # ISO 8601, UTC
     final_url: str | None = None  # where the request ended up, when the server redirected it
+    data: bytes | None = None  # the file itself, when it is a PDF
+
+
+def is_pdf(raw: bytes) -> bool:
+    """True when a file begins the way a PDF does."""
+    return raw[:1024].lstrip(b"\xef\xbb\xbf \t\r\n\x00").startswith(b"%PDF-")
+
+
+def write_cached(path: Path, source: Source) -> None:
+    """Keep one fetched page or file. A file's bytes are kept in base64, since the cache is JSON."""
+    entry = asdict(source)
+    data = entry.pop("data")
+    if data is not None:
+        entry["data_b64"] = base64.b64encode(data).decode("ascii")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entry), encoding="utf-8")
+
+
+def read_cached(path: Path) -> Source:
+    """A page or file that ``write_cached`` kept."""
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    data = entry.pop("data_b64", None)
+    return Source(**entry, data=None if data is None else base64.b64decode(data))
 
 
 def _iso_http_date(value: str | None) -> str | None:
@@ -189,7 +222,7 @@ def fetch_source(
     """
     cached = _cache_file(url)
     if cached is not None and cached.exists():
-        return Source(**json.loads(cached.read_text(encoding="utf-8")))
+        return read_cached(cached)
     host = urllib.parse.urlsplit(url).netloc.lower()
     if robots:
         why = refusal(url)
@@ -214,14 +247,16 @@ def fetch_source(
                     f"{url} redirects to {moved}. If the page moved, update the puller's URL. If this is an "
                     "error page, the site is refusing this client: leave a stub and let a person decide."
                 )
-            try:
-                text = raw.decode(enc)
-            except UnicodeDecodeError:
-                text = raw.decode("cp1252", errors="replace")
-            source = Source(url=url, text=text, etag=etag, last_modified=modified, final_url=moved)
+            if is_pdf(raw):
+                source = Source(url=url, text="", etag=etag, last_modified=modified, final_url=moved, data=raw)
+            else:
+                try:
+                    text = raw.decode(enc)
+                except UnicodeDecodeError:
+                    text = raw.decode("cp1252", errors="replace")
+                source = Source(url=url, text=text, etag=etag, last_modified=modified, final_url=moved)
             if cached is not None:
-                cached.parent.mkdir(parents=True, exist_ok=True)
-                cached.write_text(json.dumps(asdict(source)), encoding="utf-8")
+                write_cached(cached, source)
             return source
         except LayoutError:
             raise
@@ -458,6 +493,88 @@ def require_handled(fragment: str, handled: dict[str, str]) -> dict[str, str]:
             "puller's handled-markup table."
         )
     return {t: handled[t] for t in sorted(census)}
+
+
+# --------------------------------------------------------------------------------------
+# PDF
+# --------------------------------------------------------------------------------------
+
+PdfLine = pdf.Line
+pdf_paragraphs = pdf.paragraphs
+pdf_join = pdf.join
+
+
+@dataclass
+class PdfText:
+    """A PDF as a puller works with it."""
+
+    lines: list[pdf.Line]  # every page from the top down, without page furniture
+    check_text: str  # the same pages as a second library reads them: pass it as ``verify_text``
+    markup: dict[str, str]  # the handled kinds that occur, ready to record in corpus.yaml
+    census: dict[str, int]
+    pages: int
+
+
+def read_pdf(source: Source) -> pdf.PdfRead:
+    """What a fetched PDF holds, for looking at it: lines, the second reading, and the census.
+
+    Raises LayoutError when the address did not answer with a PDF, or the file cannot be the
+    publisher's text (cut short, encrypted, a scan). Pages the two libraries read differently
+    are listed in ``disagreements`` and are not refused here: ``pdf_text`` refuses them.
+    """
+    if source.data is None:
+        raise LayoutError(
+            f"{source.url} did not answer with a PDF. A site can answer a reader it turns away with a page of "
+            "text and status 200: look at the address with tools/probe.py"
+        )
+    try:
+        return pdf.read_pdf(source.data)
+    except pdf.PdfError as exc:
+        raise LayoutError(f"{source.url}: {exc}") from None
+
+
+def pdf_text(source: Source, handled: dict[str, str], *, furniture: Sequence[str] = ()) -> PdfText:
+    """Read a fetched PDF for a puller, or refuse.
+
+    ``handled`` maps each kind of mark in ``pdf.CENSUS`` to one sentence saying what the
+    puller does with it, as ``require_handled`` asks for the tags of a page. A kind that
+    occurs and is not there stops the puller. Struck runs come marked ``~~like this~~``;
+    every other kind is counted and the text is left as it is.
+
+    ``furniture`` holds patterns for running heads, running feet and page numbers: whole
+    lines at the top or bottom of a page that are no part of the text. They are taken out of
+    both readings, and a pattern that matches nothing is refused.
+
+    The file must end the way a PDF ends, must not be encrypted, and no page may be a picture
+    of a page. Both libraries must read the same characters on every page.
+    """
+    read = read_pdf(source)
+    try:
+        if read.disagreements:
+            raise pdf.PdfError("the two libraries read the file differently. " + " ".join(read.disagreements[:3]))
+        missing = sorted(kind for kind in read.census if kind not in handled)
+        if missing:
+            detail = "; ".join(f"{kind} x{read.census[kind]} ({pdf.WHAT[kind]})" for kind in missing)
+            raise pdf.PdfError(
+                f"the file uses marks this puller does not account for: {detail}. Look at what each one marks "
+                "and add it to the puller's handled table"
+            )
+        lines, check_pages, report = pdf.without_furniture(read, furniture)
+    except pdf.PdfError as exc:
+        raise LayoutError(f"{source.url}: {exc}") from None
+    if not lines:
+        raise LayoutError(f"{source.url}: the file holds no text")
+    for line in report:
+        print(f"  left out as page furniture: {line}")
+    for number in read.empty_pages:
+        print(f"  page {number} of {source.url} holds no text")
+    return PdfText(
+        lines=lines,
+        check_text="\n".join(check_pages),
+        markup={kind: handled[kind] for kind in read.census},
+        census=read.census,
+        pages=read.pages,
+    )
 
 
 # --------------------------------------------------------------------------------------
@@ -1140,7 +1257,7 @@ _GENERATED = re.compile(r"[\w.:$+/=-]{1,256}")
 _LEFT_OUT_OF_FINGERPRINT = "\x00"
 
 
-def without_generated(fragments: Sequence[str], volatile: Sequence[str]) -> tuple[list[str], list[str]]:
+def without_generated(fragments: Sequence[str | bytes], volatile: Sequence[str]) -> tuple[list[str | bytes], list[str]]:
     """The fragments as ``source_sha256`` reads them, and a line of report for each pattern.
 
     Some pages carry values that their server writes anew on each request: an id built for a
@@ -1153,6 +1270,9 @@ def without_generated(fragments: Sequence[str], volatile: Sequence[str]) -> tupl
     A pattern may only take such values out. It is refused (LayoutError) when it matches
     nothing, when a match is not one unbroken token, or when the text of a fragment or the
     markup a puller must account for would read differently without the matches.
+
+    A fragment given as bytes is a whole file (a PDF). It is fingerprinted as it is, and no
+    pattern is tried on it.
     """
     out = list(fragments)
     report = []
@@ -1169,11 +1289,13 @@ def without_generated(fragments: Sequence[str], volatile: Sequence[str]) -> tupl
             values.append(m.group(0))
             return _LEFT_OUT_OF_FINGERPRINT
 
-        out = [compiled.sub(mark, fragment) for fragment in out]
+        out = [fragment if isinstance(fragment, bytes) else compiled.sub(mark, fragment) for fragment in out]
         if not values:
             raise LayoutError(f"volatile pattern {pattern!r} matches nothing in the source. Remove it, or look at the page again")
         report.append(f"{len(values)} generated value(s) ({len(set(values))} distinct) matching {pattern!r}")
     for before, after in zip(fragments, out):
+        if isinstance(before, bytes):
+            continue
         if plain_text(before) != plain_text(after) or markup_census(before) != markup_census(after):
             raise LayoutError(
                 "a volatile pattern reaches the text or the markup of the source, and only values that a server "
@@ -1282,7 +1404,7 @@ def build_document(
     text_status: str,
     language: str,
     sources: list[Source],
-    fragments: list[str],
+    fragments: list[str | bytes],
     lines: list[str],
     header: list[str],
     notice: str,
@@ -1302,7 +1424,9 @@ def build_document(
     ``lines`` are the body: heading lines (``## ``, ``### ``, ``#### ``) and verbatim
     paragraphs. ``fragments`` are the bounded pieces of source HTML the text came from; they
     are what the verbatim check reads and what ``source_sha256`` fingerprints. Pass
-    ``verify_text`` when the comparison text has to be bounded some other way. ``left_out``
+    ``verify_text`` when the comparison text has to be bounded some other way. A PDF goes in
+    ``fragments`` as its bytes (``source.data``), and ``verify_text`` is then required: give
+    the ``check_text`` that ``pdf_text`` returned, alone or after the text of the pages. ``left_out``
     names source text the document leaves out on purpose and that is not a heading; the
     check refuses anything else it finds passed over, and any entry that is not used. Set
     ``record_validators`` to False when the server's ETag and Last-Modified only say when the
@@ -1313,6 +1437,8 @@ def build_document(
     for line in lines:
         if line.startswith("#") and not re.match(r"#{2,4} \S", line):
             raise LayoutError(f"a text paragraph starts with '#', which would read as a heading: {line[:60]!r}")
+    if verify_text is None and any(isinstance(f, bytes) for f in fragments):
+        raise LayoutError("a file given as bytes has no text to compare with: pass verify_text (the check_text of pdf_text)")
     stats = verbatim_check(
         verify_text if verify_text is not None else " ".join(plain_text(f) for f in fragments),
         [f"# {title}", *lines],  # a source that prints the title has it accounted for by ours
@@ -1329,7 +1455,7 @@ def build_document(
         print(f"  left out of source_sha256: {line}")
     digest = hashlib.sha256()
     for fragment in fingerprinted:
-        digest.update(fragment.encode("utf-8"))
+        digest.update(fragment if isinstance(fragment, bytes) else fragment.encode("utf-8"))
     retrieved = today()
 
     frontmatter: dict = {

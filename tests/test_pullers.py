@@ -46,10 +46,14 @@ def test_a_puller_uses_the_rails(rel):
     source = (REPO_ROOT / rel).read_text(encoding="utf-8")
     assert source.startswith("#!/usr/bin/env python3\n\"\"\"")
     assert "sys.exit(run(main))" in source
-    for rail in ("fetch_source(", "require_handled(", "build_document(", "write_corpus("):
+    for rail in ("fetch_source(", "build_document(", "write_corpus("):
         assert rail in source, rail
+    # What can carry meaning is accounted for: the tags of a page, or the marks of a PDF.
+    assert "require_handled(" in source or "pdf_text(" in source
     # The text is bounded on both sides: by between(), or by two headings the parser requires.
-    assert "between(" in source or "headings not found" in source
+    # A PDF is a whole file, refused when it is cut short, and the puller says how its text
+    # begins and ends.
+    assert "between(" in source or "headings not found" in source or ("pdf_text(" in source and "expect_edges(" in source)
     for bypass in ("import requests", "urlopen(", ".write_text(", "open("):
         assert bypass not in source, bypass
 

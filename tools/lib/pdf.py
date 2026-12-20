@@ -1,0 +1,474 @@
+"""Reading the text of a PDF, with the rails a page of HTML gets.
+
+A PDF holds glyphs at positions on a page. It has no paragraphs, and what looks like markup
+is a drawing. Three things follow.
+
+  Two readings.   ``read_pdf`` reads the file with pdfminer.six, which says where every glyph
+                  and every drawn rule is, and builds the lines of each page from that. It
+                  reads the same file again with pypdf, which shares no code with the first.
+                  A page the two read differently is reported, and ``pdf_text`` refuses it.
+                  The second reading is also what ``verbatim_check`` compares a document with.
+  Marks are drawings.  Struck text is ordinary text with a rule drawn across it, and inserted
+                  text is ordinary text with a rule under it. Read without the rules, a
+                  redline gives deleted words as if they were in force. The census finds the
+                  rules by where they lie, and a struck run is written ``~~like this~~``.
+  Paragraphs are a guess.  A line says where it starts, how far it is from the line above, its
+                  type size and whether it is bold. The puller says which lines start a
+                  paragraph, since that differs from one family of documents to the next. No
+                  check can see a wrong paragraph break: white space is not compared.
+
+What is refused outright: a file that does not end the way a PDF ends (a download cut short),
+an encrypted file (its publisher restricts what a reader may do with it), a page that is a
+picture of a page (a scan, whose text layer is character recognition and not the publisher's
+text), and a file the two libraries do not count the same pages in.
+
+One column of text per page is assumed: lines are read from the top of the page down. A page
+set in columns is read wrongly here, and the two readings then disagree on the order.
+"""
+
+from __future__ import annotations
+
+import collections
+import io
+import logging
+import re
+import statistics
+from dataclasses import dataclass, field
+from typing import Callable, Iterable, Sequence
+
+# What the census counts. Each kind that occurs must be accounted for by the puller.
+CENSUS = ("struck", "underlined", "coloured", "italic", "raised", "image", "link", "note", "form", "rule")
+
+WHAT = {
+    "struck": "glyphs with a rule drawn through them: in a redline, text that is deleted",
+    "underlined": "glyphs with a rule drawn under them: in a redline, text that is added",
+    "coloured": "glyphs drawn in a colour other than black or a tone near it",
+    "italic": "letters set in an italic face",
+    "raised": "small glyphs set above the line, such as footnote marks",
+    "image": "pictures on a page (a seal, a signature, a scanned exhibit)",
+    "link": "links attached to a page; their targets are not in the text",
+    "note": "notes, highlights or stamps attached to a page; they are not in the text",
+    "form": "form fields; what is typed into a field is not in the text",
+    "rule": "ruled lines that touch no text, such as a separator or the grid of a table",
+}
+
+STRIKE = "~~"
+
+# A rule this thin, in points, is a line and not a box.
+_THIN = 2.0
+# Where a rule lies in a glyph's box, from its bottom (0) to its top (1): under the text or
+# through it. Measured on Word and Acrobat output, an underline lies near 0.2 and a strike
+# near 0.55.
+_UNDER = (-0.25, 0.30)
+_THROUGH = (0.30, 0.85)
+# The brightest part of a colour that still reads as black, from 0 (black) to 1.
+_DARK = 0.3
+
+_LIGATURES = {
+    "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st",
+}
+# Layout, not text: no-break space, soft hyphen, zero width space, byte order mark.
+_LAYOUT = {0x00A0: " ", 0x00AD: None, 0x200B: None, 0xFEFF: None, **{ord(k): v for k, v in _LIGATURES.items()}}
+
+_BOLD = re.compile(r"(?i)bold|black|heavy")
+_ITALIC = re.compile(r"(?i)italic|oblique")
+
+
+class PdfError(RuntimeError):
+    """The file cannot be read as the publisher's text. ``pull`` turns it into a LayoutError."""
+
+
+@dataclass
+class Line:
+    """One line of a page, as a reader sees it."""
+
+    page: int  # counted from 1
+    text: str  # white space squeezed; struck runs written ~~like this~~
+    indent: float  # where the first glyph starts, in points from the left edge of the page
+    right: float  # where the last glyph ends
+    top: float  # from the top edge of the page down to the top of the line, in points
+    size: float  # the commonest type size on the line, in points
+    gap: float | None  # white space between this line and the one above it; None at the top of a page
+    bold: bool  # every letter and digit is in a bold face
+    italic: bool  # every letter is in an italic face
+    struck: int = 0  # glyphs a rule is drawn through
+    underlined: int = 0  # glyphs a rule is drawn under
+    coloured: int = 0  # glyphs in a colour other than black or a tone near it
+
+    @property
+    def plain(self) -> str:
+        """The text without strike marks."""
+        return self.text.replace(STRIKE, "")
+
+
+@dataclass
+class PdfRead:
+    """What ``read_pdf`` found in one file."""
+
+    pages: int
+    lines: list[Line]
+    check_pages: list[str]  # each page's text as the second library reads it
+    census: dict[str, int]
+    disagreements: list[str] = field(default_factory=list)  # pages the two libraries read differently
+    empty_pages: list[int] = field(default_factory=list)
+
+    @property
+    def text(self) -> str:
+        """The text for searching and for quotes: each page as one run of text, a blank line
+        between pages. Lines are joined as ``join`` joins them, so a passage that runs over
+        the end of a line can be found, and a struck run stays marked."""
+        return "\n\n".join(
+            join([line for line in self.lines if line.page == number])
+            for number in sorted({line.page for line in self.lines})
+        )
+
+    @property
+    def check_text(self) -> str:
+        return "\n".join(self.check_pages)
+
+
+def normal(text: str) -> str:
+    """Take typesetting out of extracted text: ligature glyphs become their letters, a no-break
+    space becomes a space, and invisible characters go."""
+    return text.translate(_LAYOUT)
+
+
+def _squeeze(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _dense(text: str) -> str:
+    return re.sub(r"\s+", "", text)
+
+
+def _black(colour) -> bool:
+    """True for black and for a tone so dark it reads as black, however the file says it:
+    gray, RGB or CMYK. Text pasted from a web page is often a very dark gray."""
+    if colour is None:
+        return True
+    if isinstance(colour, (int, float)):
+        colour = (colour,)
+    if not isinstance(colour, (tuple, list)) or not all(isinstance(v, (int, float)) for v in colour):
+        return False
+    if len(colour) == 1:
+        tone = colour
+    elif len(colour) == 3:
+        tone = colour
+    elif len(colour) == 4:
+        c, m, y, k = colour
+        tone = ((1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k))
+    else:
+        return False
+    return max(tone) <= _DARK
+
+
+def _marked(glyphs: list[tuple[str, bool]]) -> str:
+    """Join glyphs into text, writing each struck run ``~~like this~~``. A space is struck when
+    the glyphs on both sides of it are."""
+    text = "".join(ch for ch, _ in glyphs)
+    flags: list[bool | None] = [None if ch.isspace() else struck for ch, struck in glyphs]
+    known = [n for n, flag in enumerate(flags) if flag is not None]
+    for a, b in zip(known, known[1:]):
+        for n in range(a + 1, b):
+            flags[n] = bool(flags[a] and flags[b])
+    out: list[str] = []
+    inside = False
+    for ch, flag in zip(text, flags):
+        if bool(flag) != inside:
+            out.append(STRIKE)
+            inside = not inside
+        out.append(ch)
+    if inside:
+        out.append(STRIKE)
+    return _squeeze("".join(out))
+
+
+def _layouts(data: bytes):
+    from pdfminer.high_level import extract_pages
+    from pdfminer.layout import LAParams
+
+    logging.getLogger("pdfminer").setLevel(logging.ERROR)
+    return extract_pages(io.BytesIO(data), laparams=LAParams(all_texts=True))
+
+
+def _walk(layout):
+    """Every text line, picture and drawn shape of a page, whatever it is nested in."""
+    from pdfminer.layout import LTCurve, LTFigure, LTImage, LTTextBox, LTTextLine
+
+    pieces, pictures, shapes = [], [], []
+    stack = [layout]
+    while stack:
+        for obj in stack.pop():
+            if isinstance(obj, LTTextLine):
+                pieces.append(obj)
+            elif isinstance(obj, LTImage):
+                pictures.append(obj)
+            elif isinstance(obj, LTCurve):  # LTLine and LTRect are curves too
+                shapes.append(obj)
+            elif isinstance(obj, (LTTextBox, LTFigure)):
+                stack.append(obj)
+    return pieces, pictures, shapes
+
+
+def _page_lines(number: int, layout, census: collections.Counter) -> list[Line]:
+    from pdfminer.layout import LTChar
+
+    pieces, pictures, shapes = _walk(layout)
+    area = float(layout.width * layout.height) or 1.0
+    for picture in pictures:
+        if picture.width * picture.height >= 0.5 * area:
+            raise PdfError(
+                f"page {number} is a picture of a page (a scan). Its text layer, if it has one, was made by "
+                "character recognition and is not the publisher's text. Leave a stub that points to the file"
+            )
+    census["image"] += len(pictures)
+    rules = [s for s in shapes if s.height <= _THIN and s.width >= 1.0]
+    used: set[int] = set()
+
+    rows: list[list] = []
+    for piece in sorted((p for p in pieces if p.get_text().strip()), key=lambda p: (-(p.y0 + p.y1) / 2, p.x0)):
+        if rows:
+            first = rows[-1][0]
+            overlap = min(first.y1, piece.y1) - max(first.y0, piece.y0)
+            if overlap >= 0.5 * min(first.height, piece.height):
+                rows[-1].append(piece)
+                continue
+        rows.append([piece])
+
+    lines: list[Line] = []
+    above: float | None = None
+    for row in rows:
+        row.sort(key=lambda p: p.x0)
+        glyphs: list[tuple[str, bool]] = []
+        chars = []
+        for piece in row:
+            if glyphs:
+                glyphs.append((" ", False))
+            for obj in piece:
+                text = normal(obj.get_text())
+                if not isinstance(obj, LTChar) or not text.strip():
+                    glyphs.append((" ", False))
+                    continue
+                struck = under = False
+                for n, rule in enumerate(rules):
+                    if not rule.x0 - 0.5 <= (obj.x0 + obj.x1) / 2 <= rule.x1 + 0.5 or obj.height <= 0:
+                        continue
+                    where = ((rule.y0 + rule.y1) / 2 - obj.y0) / obj.height
+                    if _THROUGH[0] < where <= _THROUGH[1]:
+                        struck = True
+                        used.add(n)
+                    elif _UNDER[0] <= where <= _UNDER[1]:
+                        under = True
+                        used.add(n)
+                glyphs.append((text, struck))
+                chars.append((obj, text, struck, under))
+        if not chars:
+            continue
+        sizes = collections.Counter(round(c.size, 1) for c, *_ in chars)
+        size = sizes.most_common(1)[0][0]
+        base = statistics.median(c.y0 for c, *_ in chars if round(c.size, 1) == size)
+        letters = [c for c, text, *_ in chars if text.isalnum()]
+        alpha = [c for c, text, *_ in chars if text.isalpha()]
+        italic = sum(1 for c in alpha if _ITALIC.search(c.fontname or ""))
+        line = Line(
+            page=number,
+            text=_marked(glyphs),
+            indent=round(min(c.x0 for c, *_ in chars), 1),
+            right=round(max(c.x1 for c, *_ in chars), 1),
+            top=round(layout.height - max(c.y1 for c, *_ in chars), 1),
+            size=size,
+            gap=None,
+            bold=bool(letters) and all(_BOLD.search(c.fontname or "") for c in letters),
+            italic=bool(alpha) and italic == len(alpha),
+            struck=sum(1 for _, _, struck, _ in chars if struck),
+            underlined=sum(1 for _, _, _, under in chars if under),
+            coloured=sum(1 for c, *_ in chars if not _black(getattr(getattr(c, "graphicstate", None), "ncolor", None))),
+        )
+        bottom = min(c.y0 for c, *_ in chars)
+        if above is not None:
+            line.gap = round(above - max(c.y1 for c, *_ in chars), 1)
+        above = bottom
+        census["struck"] += line.struck
+        census["underlined"] += line.underlined
+        census["coloured"] += line.coloured
+        census["italic"] += italic
+        census["raised"] += sum(1 for c, *_ in chars if c.size < 0.85 * size and c.y0 > base + 0.15 * size)
+        lines.append(line)
+    census["rule"] += sum(1 for n, rule in enumerate(rules) if n not in used and rule.width >= 12.0)
+    return lines
+
+
+def read_pdf(data: bytes) -> PdfRead:
+    """Read a PDF twice and report what it holds. Raises PdfError for a file that cannot be
+    the publisher's text: see the top of this module."""
+    import pypdf
+    from pypdf.errors import PyPdfError
+
+    if not data[:1024].lstrip(b"\xef\xbb\xbf \t\r\n\x00").startswith(b"%PDF-"):
+        raise PdfError("the file does not begin the way a PDF does")
+    if not data.rstrip(b" \t\r\n\x00").endswith(b"%%EOF"):
+        raise PdfError("the file does not end the way a PDF ends: the download was cut short, or this is not the whole file")
+    logging.getLogger("pypdf").setLevel(logging.ERROR)
+    try:
+        reader = pypdf.PdfReader(io.BytesIO(data))
+        if reader.is_encrypted:
+            raise PdfError(
+                "the file is encrypted. Its publisher restricts what a reader may do with it, so it is not read: "
+                "leave a stub and let a person decide"
+            )
+        check_pages = [normal(page.extract_text() or "") for page in reader.pages]
+        census: collections.Counter = collections.Counter()
+        root = reader.trailer["/Root"]
+        form = root.get("/AcroForm")
+        fields = form.get_object().get("/Fields") if form is not None else None
+        census["form"] += len(fields.get_object()) if fields is not None else 0
+        for page in reader.pages:
+            annots = page.get("/Annots")
+            for annot in annots.get_object() if annots is not None else []:
+                subtype = str(annot.get_object().get("/Subtype"))
+                if subtype == "/Link":
+                    census["link"] += 1
+                elif subtype not in ("/Widget", "/Popup"):
+                    census["note"] += 1
+    except PyPdfError as exc:
+        raise PdfError(f"the file cannot be read as a PDF: {exc}") from None
+
+    lines: list[Line] = []
+    empty: list[int] = []
+    count = 0
+    try:
+        for count, layout in enumerate(_layouts(data), 1):
+            found = _page_lines(count, layout, census)
+            if not found:
+                empty.append(count)
+            lines += found
+    except PdfError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - pdfminer raises many kinds of error on a damaged file
+        raise PdfError(f"the file cannot be read as a PDF: {type(exc).__name__}: {exc}") from None
+    if count != len(check_pages):
+        raise PdfError(f"one library counts {count} pages in the file and the other {len(check_pages)}")
+
+    disagreements: list[str] = []
+    for number, second in enumerate(check_pages, 1):
+        first = " ".join(line.plain for line in lines if line.page == number)
+        a, b = _dense(first), _dense(second)
+        if a == b:
+            continue
+        if sorted(first.split()) == sorted(second.split()):
+            disagreements.append(f"page {number}: the two readings hold the same words in a different order (columns, or a table)")
+            continue
+        at = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        disagreements.append(
+            f"page {number}: the two readings differ after {a[max(0, at - 40):at]!r}: one reads {a[at:at + 40]!r}, the other {b[at:at + 40]!r}"
+        )
+    return PdfRead(
+        pages=count,
+        lines=lines,
+        check_pages=check_pages,
+        census={kind: census[kind] for kind in CENSUS if census[kind]},
+        disagreements=disagreements,
+        empty_pages=empty,
+    )
+
+
+def without_furniture(read: PdfRead, furniture: Sequence[str]) -> tuple[list[Line], list[str], list[str]]:
+    """Take running heads, running feet and page numbers out of both readings.
+
+    ``furniture`` holds patterns, each of which must match a whole line. A line is furniture
+    only at the top or the bottom of its page, with no other text between it and the edge. A
+    pattern that matches nothing is refused, and so is one that also matches a line in the
+    body of a page: tighten it. The second reading must carry the same words at an edge of
+    the same page.
+
+    A line next to furniture that matches a pattern is furniture too, so a loose pattern can
+    take text with it. The report gives the lines each pattern took, up to three different
+    ones: read it.
+
+    Returns the lines that are left, the second reading's pages without the furniture, and
+    one line of report for each pattern.
+    """
+    patterns = [re.compile(p) for p in furniture]
+    hits = collections.Counter()
+    taken: dict[int, list[str]] = collections.defaultdict(list)
+    kept: list[Line] = []
+    check_pages = list(read.check_pages)
+
+    def which(line: Line) -> int | None:
+        return next((n for n, p in enumerate(patterns) if p.fullmatch(line.plain)), None)
+
+    for number in range(1, read.pages + 1):
+        page = [line for line in read.lines if line.page == number]
+        head: list[Line] = []
+        foot: list[Line] = []
+        while page and which(page[0]) is not None:
+            head.append(page.pop(0))
+        while page and which(page[-1]) is not None:
+            foot.insert(0, page.pop())
+        for line in page:
+            n = which(line)
+            if n is not None:
+                raise PdfError(
+                    f"page {number}: the line {line.plain[:60]!r} matches the furniture pattern {furniture[n]!r} but has "
+                    "text between it and both edges of the page. Tighten the pattern"
+                )
+        text = check_pages[number - 1].strip()
+        for line, top in [(l, True) for l in head] + [(l, False) for l in reversed(foot)]:
+            hits[which(line)] += 1
+            if line.plain not in taken[which(line)]:
+                taken[which(line)].append(line.plain)
+            words = r"\s*".join(re.escape(ch) for ch in _dense(line.plain))
+            at_start = re.match(r"\s*" + words, text)
+            at_end = re.search(words + r"\s*\Z", text)
+            first, second = (at_start, at_end) if top else (at_end, at_start)
+            found = first or second
+            if not found:
+                raise PdfError(
+                    f"page {number}: the first reading has the furniture line {line.plain[:60]!r} at an edge of the page "
+                    "and the second reading does not"
+                )
+            text = (text[: found.start()] + text[found.end():]).strip()
+        check_pages[number - 1] = text
+        if page and page[0].gap is not None:
+            page[0].gap = None  # the line above it is gone
+        kept += page
+    report = []
+    for n, pattern in enumerate(furniture):
+        if not hits[n]:
+            raise PdfError(f"the furniture pattern {pattern!r} matches no line at the top or bottom of a page")
+        shown = ", ".join(repr(text[:60]) for text in taken[n][:3]) + (", ..." if len(taken[n]) > 3 else "")
+        report.append(f"{hits[n]} line(s) matching {pattern!r}: {shown}")
+    return kept, check_pages, report
+
+
+def paragraphs(lines: Iterable[Line], starts: Callable[[Line | None, Line], bool]) -> list[list[Line]]:
+    """Group lines into paragraphs. ``starts(previous, line)`` says whether ``line`` begins a
+    new one; ``previous`` is None for the first line."""
+    out: list[list[Line]] = []
+    previous: Line | None = None
+    for line in lines:
+        if previous is None or starts(previous, line):
+            out.append([])
+        out[-1].append(line)
+        previous = line
+    return out
+
+
+_BROKEN_WORD = re.compile(r"[^\W\d_]-$")
+
+
+def join(lines: Sequence[Line]) -> str:
+    """The text of one paragraph. Lines are joined with a space. A line that ends in a letter
+    and a hyphen is joined to a line that starts with a small letter without one: the hyphen
+    stays, since the file does not say whether it belongs to the word. A struck run that
+    goes on over the end of a line is written as one run."""
+    text = ""
+    for line in lines:
+        piece = line.text
+        if not text:
+            text = piece
+        elif _BROKEN_WORD.search(text.replace(STRIKE, "")) and piece.replace(STRIKE, "")[:1].islower():
+            text += piece
+        else:
+            text += " " + piece
+    return _squeeze(re.sub(re.escape(STRIKE) + r"(\s*)" + re.escape(STRIKE), r"\1", text))

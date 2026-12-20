@@ -118,8 +118,10 @@ extractor counts from the source's list. Compare a few numbered lists with the p
 
 ## Formats the helpers cannot read yet
 
-- **PDF.** Most court rules are published as PDF. There is no PDF adapter yet
-  (`docs/roadmap.md`). Leave a stub that says so.
+- **A PDF that is a scan, is encrypted or is set in columns.** `pdf_text()` reads a PDF
+  that holds its text in one column (`docs/conventions.md`, section 9). It refuses a scan and
+  an encrypted file, and it stops when its two readings disagree, as they do on columns.
+  Leave a stub that says so, in the tool's own words.
 - **Text built by script.** If the HTML the server sends does not contain the text, look for
   the data source the page itself loads (an official JSON or XML endpoint the publisher
   documents). If there is none, leave a stub.

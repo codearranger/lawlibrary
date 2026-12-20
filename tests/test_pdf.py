@@ -1,0 +1,277 @@
+"""The PDF reader and its rails: two readings that must agree, marks that are drawings, page
+furniture, and what is refused outright. Every file here is made by ``conftest.make_pdf``."""
+
+import hashlib
+import io
+
+import pytest
+from conftest import make_pdf
+
+from tools.lib import pdf, pull
+from tools.lib.pull import LayoutError, Source
+
+RULE = [
+    ("text", 100, 700, "RULE 1. SCOPE", {"face": "F2"}),
+    ("text", 90, 680, "(a) Filing. A motion (and its copies) shall be filed"),
+    ("text", 72, 666, "with the clerk within ten days."),
+    ("text", 90, 652, "(b) Service. Copies are served on every party."),
+]
+
+
+def source(data: bytes, url: str = "https://law.example.gov/rule.pdf") -> Source:
+    return Source(url=url, text="", data=data)
+
+
+# ----------------------------------------------------------------------------- reading
+
+
+def test_a_page_is_read_as_lines_with_what_a_puller_tells_paragraphs_apart_by():
+    read = pdf.read_pdf(make_pdf(RULE, [("text", 72, 700, "Second page.", {"size": 9, "face": "F3"})]))
+    assert (read.pages, read.disagreements, read.empty_pages) == (2, [], [])
+    assert [line.text for line in read.lines] == [
+        "RULE 1. SCOPE",
+        "(a) Filing. A motion (and its copies) shall be filed",
+        "with the clerk within ten days.",
+        "(b) Service. Copies are served on every party.",
+        "Second page.",
+    ]
+    head, first, second, third, last = read.lines
+    assert (head.page, head.indent, head.bold, head.size, head.gap) == (1, 100.0, True, 11.0, None)
+    assert (first.indent, first.bold, first.gap) == (90.0, False, 9.0)
+    assert (second.indent, second.gap) == (72.0, 3.0)  # 14 points from line to line, less the 11 of the type
+    assert (last.page, last.size, last.italic, last.gap) == (2, 9.0, True, None)
+    assert read.census == {"italic": 10}
+    assert read.text == (
+        "RULE 1. SCOPE (a) Filing. A motion (and its copies) shall be filed with the clerk within ten days. "
+        "(b) Service. Copies are served on every party.\n\nSecond page."
+    )
+    # The second reading comes from another library. It is what a document is compared with.
+    assert pdf._dense(read.check_text) == pdf._dense(read.text)
+
+
+def test_pieces_on_one_line_are_one_line_and_a_ligature_is_its_letters():
+    # A tab leaves the number and the words of a paragraph as two pieces of text.
+    read = pdf.read_pdf(make_pdf([("text", 90, 700, "(1)"), ("text", 126, 700, "Words after a tab."), ("text", 72, 686, "The next line.")]))
+    assert [(line.text, line.indent) for line in read.lines] == [("(1) Words after a tab.", 90.0), ("The next line.", 72.0)]
+    assert pdf.normal("o\ufb03ce \ufb01led\u00a0here\u00ad \u200bnow") == "office filed here now"
+
+
+def test_a_rule_through_text_is_struck_text_and_a_rule_under_it_is_underlined():
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "probate, and receiverships and"),
+        ("rule", 72, 703.5, 113),  # through "probate,"
+        ("rule", 115, 698.5, 133),  # under "and"
+        ("text", 72, 686, "unlawful detainer matters"),
+        ("rule", 72, 689.5, 156),  # through "unlawful detainer"
+        ("rule", 72, 600, 540),  # a separator that touches no text
+    ]))
+    first, second = read.lines
+    assert first.text == "~~probate,~~ and receiverships and"
+    assert (first.struck, first.underlined) == (8, 3)
+    assert second.text == "~~unlawful detainer~~ matters"
+    assert first.plain == "probate, and receiverships and"
+    assert read.census == {"struck": 24, "underlined": 3, "rule": 1}
+    assert read.disagreements == []  # the second reading holds the same words: a rule is not text
+
+
+def test_a_strike_can_end_inside_a_word():
+    # The source strikes the s of "receiverships" and the word after it.
+    read = pdf.read_pdf(make_pdf([("text", 72, 700, "receiverships and matters"), ("rule", 132.5, 703.5, 160)]))
+    assert read.lines[0].text == "receivership~~s and~~ matters"
+
+
+def test_colour_pictures_links_notes_and_form_fields_are_counted():
+    read = pdf.read_pdf(make_pdf([
+        ("text", 72, 700, "Added words.", {"colour": (1, 0, 0)}),
+        ("text", 72, 686, "Pasted from a web page.", {"colour": (0.137, 0.133, 0.122)}),  # a tone near black
+        ("image", 500, 740, 40, 20),
+        ("link", 72, 686, 200, 698, "https://www.example.gov/"),
+        ("note", 300, 700, 320, 720, "A reviewer's remark"),
+    ], form=True))
+    assert read.census == {"coloured": 11, "image": 1, "link": 1, "note": 1, "form": 1}
+    assert [line.coloured for line in read.lines] == [11, 0]
+
+
+def test_a_small_raised_glyph_is_counted():
+    read = pdf.read_pdf(make_pdf([("text", 72, 700, "the court"), ("text", 117, 704, "1", {"size": 7}), ("text", 124, 700, "may order")]))
+    assert read.lines[0].text == "the court 1 may order" and read.census == {"raised": 1}
+
+
+# ----------------------------------------------------------------------------- what is refused
+
+
+def test_a_file_cut_short_is_refused():
+    whole = make_pdf(RULE)
+    for cut in (0.9, 0.5, 0.1):
+        with pytest.raises(pdf.PdfError, match="does not end the way a PDF ends"):
+            pdf.read_pdf(whole[: int(len(whole) * cut)])
+    with pytest.raises(pdf.PdfError, match="does not begin the way a PDF does"):
+        pdf.read_pdf(b"<html><body>Not found</body></html>")
+
+
+def test_an_encrypted_file_is_refused():
+    import pypdf
+
+    writer = pypdf.PdfWriter(clone_from=pypdf.PdfReader(io.BytesIO(make_pdf(RULE))))
+    writer.encrypt("", owner_password="owner", algorithm="RC4-128")
+    out = io.BytesIO()
+    writer.write(out)
+    with pytest.raises(pdf.PdfError, match="encrypted"):
+        pdf.read_pdf(out.getvalue())
+
+
+def test_a_picture_of_a_page_is_refused():
+    with pytest.raises(pdf.PdfError, match=r"page 2 is a picture of a page \(a scan\)"):
+        pdf.read_pdf(make_pdf(RULE, [("image", 0, 0, 612, 792), ("text", 72, 700, "Text that character recognition made.")]))
+    # A page with no text at all is named, and it is not an error.
+    assert pdf.read_pdf(make_pdf(RULE, [])).empty_pages == [2]
+
+
+def test_readings_that_differ_are_reported(monkeypatch):
+    import pypdf
+
+    monkeypatch.setattr(pypdf.PageObject, "extract_text", lambda self, *a, **k: "RULE 1. SCOPE (a) Filing. A motion shall be filed")
+    read = pdf.read_pdf(make_pdf(RULE))
+    assert len(read.disagreements) == 1 and read.disagreements[0].startswith("page 1: the two readings differ after ")
+    monkeypatch.setattr(pypdf.PageObject, "extract_text", lambda self, *a, **k: "Second line. First line.")
+    read = pdf.read_pdf(make_pdf([("text", 72, 700, "First line."), ("text", 72, 686, "Second line.")]))
+    assert read.disagreements == ["page 1: the two readings hold the same words in a different order (columns, or a table)"]
+
+
+# ----------------------------------------------------------------------------- page furniture
+
+PAGED = (
+    [("text", 250, 760, "Local Rules of the Court"), *RULE, ("text", 290, 40, "Page 1 of 2")],
+    [("text", 250, 760, "Local Rules of the Court"), ("text", 72, 700, "(c) Time. The time runs from service."), ("text", 290, 40, "Page 2 of 2")],
+)
+
+
+def test_furniture_is_taken_out_of_both_readings():
+    read = pdf.read_pdf(make_pdf(*PAGED))
+    lines, check_pages, report = pdf.without_furniture(read, [r"Local Rules of the Court", r"Page \d+ of \d+"])
+    assert [line.text for line in lines] == [
+        "RULE 1. SCOPE",
+        "(a) Filing. A motion (and its copies) shall be filed",
+        "with the clerk within ten days.",
+        "(b) Service. Copies are served on every party.",
+        "(c) Time. The time runs from service.",
+    ]
+    assert lines[0].gap is None and lines[4].gap is None  # the line above each of them is gone
+    assert "Page" not in " ".join(check_pages) and "Local Rules" not in " ".join(check_pages)
+    assert pdf._dense(" ".join(check_pages)) == pdf._dense(" ".join(line.text for line in lines))
+    assert report == [
+        "2 line(s) matching 'Local Rules of the Court': 'Local Rules of the Court'",
+        "2 line(s) matching 'Page \\\\d+ of \\\\d+': 'Page 1 of 2', 'Page 2 of 2'",
+    ]
+
+
+def test_a_furniture_pattern_must_match_at_the_edge_of_a_page_and_nowhere_else():
+    read = pdf.read_pdf(make_pdf(*PAGED))
+    with pytest.raises(pdf.PdfError, match="matches no line at the top or bottom of a page"):
+        pdf.without_furniture(read, [r"Local Rules of the Court", r"Seite \d+"])
+    with pytest.raises(pdf.PdfError, match="has text between it and both edges of the page. Tighten the pattern"):
+        pdf.without_furniture(read, [r"Local Rules of the Court", r"Page \d+ of \d+", r"\(a\) Filing.*"])
+    with pytest.raises(pdf.PdfError, match="matches no line"):  # a pattern must match the whole line
+        pdf.without_furniture(read, [r"Local Rules"])
+
+
+# ----------------------------------------------------------------------------- paragraphs
+
+
+def test_the_puller_says_which_lines_start_a_paragraph():
+    read = pdf.read_pdf(make_pdf(RULE))
+    groups = pdf.paragraphs(read.lines, lambda previous, line: line.indent > 72.0)
+    assert [pdf.join(group) for group in groups] == [
+        "RULE 1. SCOPE",
+        "(a) Filing. A motion (and its copies) shall be filed with the clerk within ten days.",
+        "(b) Service. Copies are served on every party.",
+    ]
+
+
+def test_joining_keeps_a_hyphen_and_makes_one_run_of_a_strike_that_goes_over_a_line_end():
+    def line(text):
+        return pdf.Line(page=1, text=text, indent=72.0, right=500.0, top=0.0, size=11.0, gap=None, bold=False, italic=False)
+
+    assert pdf.join([line("the fact-"), line("finding hearing")]) == "the fact-finding hearing"
+    assert pdf.join([line("under RCW 26-"), line("28 and")]) == "under RCW 26- 28 and"  # only a small letter joins on
+    assert pdf.join([line("receivership~~s and~~"), line("~~unlawful detainer~~ matters")]) == "receivership~~s and unlawful detainer~~ matters"
+    assert pdf.join([line("~~a struck fact-~~"), line("~~finding~~ hearing")]) == "~~a struck fact-finding~~ hearing"
+
+
+# ----------------------------------------------------------------------------- the rail a puller uses
+
+
+def test_a_puller_must_account_for_every_kind_of_mark(capsys):
+    data = make_pdf([("text", 72, 700, "kept and gone"), ("rule", 117, 703.5, 142), ("text", 72, 686, "Red.", {"colour": (1, 0, 0)})])
+    with pytest.raises(LayoutError, match=r"rule\.pdf: the file uses marks this puller does not account for: coloured x4 \(.*\); struck x4 \(glyphs with a rule drawn through them"):
+        pull.pdf_text(source(data), {})
+    handled = {"struck": "Text the order deletes. Kept, marked as struck.", "coloured": "Changes are printed in red. Kept as plain text.", "image": "Not used."}
+    text = pull.pdf_text(source(data), handled)
+    assert [line.text for line in text.lines] == ["kept and ~~gone~~", "Red."]
+    assert text.markup == {"struck": handled["struck"], "coloured": handled["coloured"]}  # only the kinds that occur
+    assert (text.pages, text.census) == (1, {"struck": 4, "coloured": 4})
+    assert pdf._dense(text.check_text) == "keptandgoneRed."
+
+
+def test_the_rail_refuses_what_is_not_a_readable_pdf(monkeypatch):
+    with pytest.raises(LayoutError, match="did not answer with a PDF"):
+        pull.pdf_text(Source(url="https://law.example.gov/rule.pdf", text="<html>Access denied</html>"), {})
+    with pytest.raises(LayoutError, match=r"rule\.pdf: the file does not end the way a PDF ends"):
+        pull.pdf_text(source(make_pdf(RULE)[:400]), {})
+    with pytest.raises(LayoutError, match="the file holds no text"):
+        pull.pdf_text(source(make_pdf([])), {})
+    import pypdf
+
+    monkeypatch.setattr(pypdf.PageObject, "extract_text", lambda self, *a, **k: "Other words.")
+    with pytest.raises(LayoutError, match="the two libraries read the file differently. page 1: the two readings differ"):
+        pull.pdf_text(source(make_pdf(RULE)), {})
+
+
+def test_the_rail_takes_furniture_out_and_says_so(capsys):
+    text = pull.pdf_text(source(make_pdf(*PAGED)), {}, furniture=[r"Local Rules of the Court", r"Page \d+ of \d+"])
+    assert len(text.lines) == 5 and "Page" not in text.check_text
+    assert "left out as page furniture: 2 line(s) matching 'Page \\\\d+ of \\\\d+': 'Page 1 of 2', 'Page 2 of 2'" in capsys.readouterr().out
+    with pytest.raises(LayoutError, match="matches no line at the top or bottom of a page"):
+        pull.pdf_text(source(make_pdf(*PAGED)), {}, furniture=[r"Seite \d+"])
+
+
+# ----------------------------------------------------------------------------- fetching and fingerprinting
+
+
+def test_a_pdf_is_fetched_as_a_file_and_kept_in_the_cache(web, tmp_path, monkeypatch):
+    url = "https://law.example.gov/rule.pdf"
+    data = make_pdf(RULE)
+    web[url] = data
+    web["https://law.example.gov/page"] = "<html><body><p>A page.</p></body></html>"
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
+    first = pull.fetch_source(url)
+    assert (first.data, first.text) == (data, "")
+    again = pull.fetch_source(url)
+    assert again == first and web.fetched.count(url) == 1  # the second time from the cache, the same bytes
+    page = pull.fetch_source("https://law.example.gov/page")
+    assert page.data is None and "A page." in page.text
+    assert pull.read_cached(tmp_path / "cache" / pull.cache_name(url)).data == data
+
+
+def test_a_pdf_document_is_fingerprinted_by_its_bytes_and_checked_against_the_second_reading(tmp_path, capsys):
+    data = make_pdf(RULE)
+    src = source(data)
+    text = pull.pdf_text(src, {})
+    corpus = tmp_path / "library" / "xx" / "corpora" / "rules"
+    body = [pdf.join(group) for group in pdf.paragraphs(text.lines, lambda previous, line: line.indent > 72.0)]
+    lines = ["### Rule 1. Scope", *body[1:]]
+
+    def build(**kwargs):
+        return pull.build_document(
+            corpus, "rules", title="Rules", citation="Rules", doc_type="court-rule", text_status="consolidated", language="en",
+            sources=[src], fragments=[data], lines=lines, header=[], notice="notice", library_dir=tmp_path / "library", min_coverage=0.8, **kwargs,
+        )
+
+    with pytest.raises(LayoutError, match="a file given as bytes has no text to compare with: pass verify_text"):
+        build()
+    draft = build(verify_text=text.check_text)
+    assert draft.frontmatter["source_sha256"] == hashlib.sha256(data).hexdigest()
+    assert draft.frontmatter["units"] == 1
+    lines[1] = lines[1].replace("ten days", "five days")
+    with pytest.raises(LayoutError, match="verbatim check"):
+        build(verify_text=text.check_text)

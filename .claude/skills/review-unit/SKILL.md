@@ -14,7 +14,7 @@ description: >
   honest, and whether three units read the same as the live page. It ends
   in one decision: land, send back, take over, or reduce to a stub.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.2.1
+version: 0.2.2
 ---
 
 # Review a Unit
@@ -52,7 +52,7 @@ Run it with `LAWLIBRARY_HTTP_CACHE` set to the unit's `cache` directory. It must
 |---|---|
 | `UNIT OK` | Go on |
 | `UNIT NOT OK` | Send the `FAIL` lines back (section 7). Do not repair the unit quietly: the worker's skill or brief has a gap, and section 8 is where it gets fixed. |
-| `UNIT NOT PROVEN` | Supply what the `SKIP` line names if you can. A PDF source is compared by you, by eye. |
+| `UNIT NOT PROVEN` | Supply what the `SKIP` line names if you can. A PDF the check could not read is compared by you, by eye. |
 
 Two results of the checks that run the puller are not the worker's fault, and are yours to
 settle:

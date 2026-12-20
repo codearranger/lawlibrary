@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.2.1
+version: 0.2.2
 ---
 
 # Delegate Library Work
@@ -219,9 +219,9 @@ python3 tools/check_unit.py --evidence /somewhere/outside/the/repository/units/u
 
 Run it with `LAWLIBRARY_HTTP_CACHE` set to that unit's `cache` directory. It must end in
 `UNIT OK`. The one other ending a unit may land with is `UNIT NOT PROVEN` whose only `SKIP`
-is a PDF source: compare each quote from that PDF with the PDF yourself first, and say in the
-commit message that you did. Commit the unit alone, with a message that says what was added
-and where the text came from. Then remove the worktree and its branch:
+is a PDF the check could not read: compare each quote with the file yourself first, and say
+in the commit message that you did. Commit the unit alone, with a message that says what was
+added and where the text came from. Then remove the worktree and its branch:
 
 ```bash
 git worktree remove --force .worktrees/us-wa-seattle

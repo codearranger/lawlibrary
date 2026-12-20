@@ -187,6 +187,11 @@ written, every paragraph is compared with the source character for character, wh
 aside. Headings, list markers and cell separators are the library's own and are not part of
 that comparison.
 
+A document pulled from a PDF says so in its corpus's `markup`. A PDF holds lines of type, not
+paragraphs, so the paragraph breaks of such a document are the puller's reading of the page
+layout, and a word the file breaks with a hyphen at the end of a line keeps the hyphen. The
+characters are those that two separate PDF readers both found in the file.
+
 ## Currency
 
 Four fields answer "how current is this text", and they mean different things.

@@ -16,7 +16,7 @@ description: >
   with tools/check_unit.py. The court's own rules, orders and fee
   schedules are corpora added with add-corpus. Project-scoped maintainer
   skill; not shipped in the plugin.
-version: 0.5.0
+version: 0.5.1
 ---
 
 # Add a Court
@@ -285,7 +285,8 @@ says, and nothing less?
 | "this client is not given" an address | The site turns automated readers away. It cannot support a statement. As an official source it needs a `linked_from` entry in the evidence file (`../add-jurisdiction/references/source-discovery.md`). |
 | "no quote in the evidence file stands in" a source | Add the passage, or remove the source and whatever rested on it alone |
 | "the quote is not in ... word for word" | Copy the passage again from what the probe or `tools/lookup.py` prints. Do not retype it. |
-| "is a PDF, which the check cannot read yet" | Say so in your report. A reviewer compares it by eye. |
+| "the quote stands in text that ... strikes through" | Struck text is text taken out, and nothing rests on it. Quote the text that stands, or remove the statement. |
+| "is a PDF the check could not read" | Say so in your report. A reviewer compares it by eye. |
 
 Then finish as `expand-library` section 5 says: a worker with a brief writes its report and
 does not commit; someone working alone commits the unit.

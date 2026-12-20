@@ -326,6 +326,25 @@ than was tested:
   differently from a browser. Numbering set only by a style sheet cannot be seen, so compare
   a few lists with the page when writing a puller.
 
+**When the source is a PDF.** A PDF holds glyphs at positions on a page, so the two readings
+come from two libraries that share no code: the document is built from the first reading
+(pdfminer.six), and the check compares it with the second (pypdf). A character the two read
+differently stops the puller. Three more things are not compared, because the file does not
+hold them:
+
+- Where a paragraph begins. The file has lines, not paragraphs. The puller says which lines
+  start one, from where a line begins, the gap above it, its type size and its face. No check
+  can see a wrong break, so compare the paragraphs of a new document with the file by eye.
+- The join at the end of a line. Lines are joined with a space. A line that ends in a letter
+  and a hyphen is joined to a line that starts with a small letter without one, and the
+  hyphen stays, since the file does not say whether it belongs to the word.
+- Typesetting. A ligature glyph is written as its letters, and a no-break space as a space.
+
+Struck text in a PDF is text with a rule drawn through it. The reader finds the rule by where
+it lies and writes the run `~~like this~~`, as for a page. Pages are read from the top down:
+a page set in columns is read wrongly, the two readings then disagree on the order, and the
+puller stops.
+
 A document never holds leftover HTML tags or entities, control characters, or the replacement
 character. The validator rejects each of them.
 
@@ -402,6 +421,7 @@ one way of doing that.
 | `between()` | A missing end marker pulling in the rest of the page. Both markers must be present. |
 | `require_handled()` | Dropping markup that carries legal meaning. Links, struck text, insertions, underlining, italics, superscripts and subscripts, tables and images are counted, and the puller must say how it treats each kind that occurs. |
 | `verbatim_check()` | Altered, invented, reordered or dropped text. Every paragraph must be one unbroken run of the source, character for character apart from white space, and source text the document passes over must have become a heading or be named in `left_out`. |
+| `pdf_text()` | Reading a PDF as if it were plain text. Two libraries must read the same characters on every page. Struck and underlined text, colour, italics, raised glyphs, pictures, links, notes, form fields and ruled lines are counted, and the puller must say how it treats each kind that occurs. A scan, an encrypted file and a file cut short are refused. Running heads and page numbers are taken out only by patterns the puller names, and the lines each pattern took are printed. |
 | `expect_edges()` | A boundary that moved. The text must begin and end with the words the puller expects. |
 | `build_document()` | A document that skipped the checks. It runs them, counts the headings and fingerprints the source. |
 | `build_document(volatile=...)` | A fingerprint that changes when the source did not. It names the values a server writes anew on each request, and refuses a pattern that would take out anything else. |
@@ -422,7 +442,9 @@ the text or the counted markup would read differently without the matches.
 `python3 tools/probe.py <url> --between <start> <end> --twice` fetches a page a second time,
 shows the values that differ between the two copies and proposes the patterns. When the
 server's `ETag` or `Last-Modified` only say when the page was generated, pass
-`record_validators=False` for the same reason.
+`record_validators=False` for the same reason. A PDF is fingerprinted as the file it is:
+`source_sha256` covers its bytes, and no pattern is tried on them. A server that builds the
+file anew on each request cannot be fingerprinted that way, and `--twice` says so.
 
 **Fetching as a guest.**
 
@@ -461,9 +483,19 @@ puller writes carries the day it ran as `retrieved`, so the pages it read must h
 fetched on that day: `tools/check_unit.py` fails a corpus whose cache holds pages from
 another day. With the variable unset every page is fetched each time.
 
-**Formats.** The helpers read HTML. A source published only as PDF, or behind a script, cannot
-be pulled yet: record it as a stub, or as a `partial` corpus whose `coverage_notes` name what is
-linked and not reproduced.
+**Formats.** The helpers read HTML and PDF.
+
+A PDF is fetched like a page: `fetch_source()` keeps the file in `Source.data`, and its text
+is read only with `pdf_text()`. The reader gives lines, each with where it starts, the gap
+above it, its type size and whether it is bold or italic. The puller groups them into
+paragraphs with `pdf_paragraphs()` and joins each with `pdf_join()`, passes the file's bytes
+as `fragments` and the second reading as `verify_text`, and says with `expect_edges()` how
+the text begins and ends. `python3 tools/probe.py --lines <url>` shows the lines and the
+marks before a puller is written.
+
+What cannot be pulled yet is recorded as a stub, or as a `partial` corpus whose
+`coverage_notes` name what is linked and not reproduced: a scanned PDF, an encrypted PDF, a
+PDF set in columns, and a page whose text is built by a script.
 
 ## 10. The index
 
