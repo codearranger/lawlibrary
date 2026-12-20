@@ -1,4 +1,4 @@
-"""The maintainer tools: the coverage report, the three scaffolders, and the lookup tool.
+"""The maintainer tools: the coverage report, the scaffolders, and the lookup tool.
 
 The last tests scaffold a corpus, fill in the generated puller, and run it as a separate
 program against a page held in the development cache."""
@@ -24,6 +24,7 @@ import lookup
 import new_corpus
 import new_court
 import new_jurisdiction
+import new_puller
 import probe
 import validate
 from lib import pull
@@ -411,6 +412,90 @@ def test_a_title_cannot_break_the_generated_puller(tmp_path):
     puller = tmp_path / "pullers/xx/model_code.py"
     got = constants(puller)  # parsing proves the file is valid Python
     assert got["TITLE"] == title and got["CITATION"] == title and got["URL"] == URL
+
+
+# ----------------------------------------------------------------------------- a puller for a stub
+
+
+def new_p(root, *args):
+    return new_puller.main([*args, "--library", str(root / "library"), "--pullers-root", str(root)])
+
+
+def test_new_puller_gives_a_stub_its_skeleton(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS, "--source-url", "https://law.example.gov/code/toc", "--no-puller") == 0
+    record = lib / "xx/corpora/code/corpus.yaml"
+    edit_yaml(record, coverage_notes="Not pulled yet: the code is published one title to a page.")
+    before = read_yaml(record)
+    capsys.readouterr()
+
+    assert new_p(tmp_path, "xx/corpora/code") == 0
+    after = read_yaml(record)
+    assert after == {**before, "puller": "pullers/xx/code.py"}
+    assert list(after)[list(after).index("puller") + 1] == "status"  # where the scaffolder for a new corpus puts it
+    puller = tmp_path / "pullers/xx/code.py"
+    assert os.access(puller, os.X_OK)
+    assert constants(puller) == {
+        "URL": URL, "DOC_STEM": "code", "TITLE": "Example Code", "CITATION": "Example Code", "DOC_TYPE": "code", "LANGUAGE": "en",
+    }
+    assert 'CORPUS_DIR = _ROOT / "library" / "xx" / "corpora" / "code"' in puller.read_text(encoding="utf-8")
+    assert check(tmp_path) == []
+    assert "Next: replace the puller's TODOs" in capsys.readouterr().out
+
+
+def test_new_puller_for_a_court_reads_the_address_it_is_told_to(tmp_path):
+    lib = build_tree(tmp_path)
+    rules = [a if a != "code" else "court-rule" for a in CORPUS_ARGS]
+    toc = "https://law.example.gov/rules/toc"
+    assert new_k(tmp_path, APPEALS, "local-rules", *rules, "--source-url", toc, "--no-puller") == 0
+    corpus_id = f"{APPEALS}/corpora/local-rules"
+    assert new_p(tmp_path, corpus_id, "--source-url", toc, "--doc-stem", "rules", "--citation", "N. App. R.", "--language", "en-XX") == 0
+    meta = read_yaml(lib / corpus_id / "corpus.yaml")
+    assert meta["puller"] == "pullers/xx/north/courts/appeals/local_rules.py"
+    got = constants(tmp_path / meta["puller"])
+    assert (got["URL"], got["DOC_STEM"], got["CITATION"], got["LANGUAGE"], got["DOC_TYPE"]) == (toc, "rules", "N. App. R.", "en-XX", "court-rule")
+
+
+@pytest.mark.parametrize(
+    ("corpus_id", "args", "message"),
+    [
+        ("xx/corpora/nothing", [], "'xx/corpora/nothing' is not a corpus in the library"),
+        ("xx/north", [], "'xx/north' is not a corpus in the library"),
+        ("xx/corpora/constitution", [], "xx/corpora/constitution already holds text (status: complete)"),
+        ("xx/corpora/annotated-code", [], "is restricted-pointer-only"),
+        ("xx/corpora/started", [], "xx/corpora/started already names a puller: pullers/xx/started.py"),
+        ("xx/corpora/session-laws", ["--source-url", "https://other.example.gov/laws"], "is not one of the record's source_urls"),
+        ("xx/corpora/session-laws", [], None),  # control: the stub itself is accepted
+    ],
+)
+def test_new_puller_refuses(tmp_path, capsys, corpus_id, args, message):
+    lib = build_tree(tmp_path)
+    assert new_k(tmp_path, "xx", "session-laws", *CORPUS_ARGS, "--no-puller") == 0
+    assert new_k(tmp_path, "xx", "started", *CORPUS_ARGS) == 0
+    assert new_k(tmp_path, "xx", "annotated-code", "--title", "Annotated Code", "--type", "code", "--authority", "Example Legislature",
+                 "--source-url", "https://publisher.example.com/code", "--license-status", "restricted-pointer-only",
+                 "--license-basis", "none") == 0
+    records = {path: path.read_text(encoding="utf-8") for path in lib.rglob("corpus.yaml")}
+    pullers = sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "pullers").rglob("*.py"))
+    capsys.readouterr()
+
+    code = new_p(tmp_path, corpus_id, *args)
+    assert code == (1 if message else 0)
+    if message:
+        assert message in capsys.readouterr().out
+        assert {path: path.read_text(encoding="utf-8") for path in lib.rglob("corpus.yaml")} == records
+        assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "pullers").rglob("*.py")) == pullers
+
+
+def test_new_puller_will_not_overwrite_a_puller(tmp_path, capsys):
+    lib = build_tree(tmp_path)
+    assert new_k(tmp_path, "xx", "code", *CORPUS_ARGS, "--no-puller") == 0
+    (tmp_path / "pullers/xx").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "pullers/xx/code.py").write_text("# someone's work\n", encoding="utf-8")
+    assert new_p(tmp_path, "xx/corpora/code") == 1
+    assert "pullers/xx/code.py already exists" in capsys.readouterr().out
+    assert (tmp_path / "pullers/xx/code.py").read_text(encoding="utf-8") == "# someone's work\n"
+    assert "puller" not in read_yaml(lib / "xx/corpora/code/corpus.yaml")
 
 
 # ----------------------------------------------------------------------------- lookup
