@@ -226,6 +226,7 @@
       "source_updated": null,
       "retrieved": "2026-12-21",
       "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1601.xml",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1640.xml",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1641.xml"
@@ -233,6 +234,20 @@
       "path": "library/us/corpora/cfr-title-29",
       "record": "library/us/corpora/cfr-title-29/corpus.yaml",
       "documents": [
+        {
+          "id": "us/corpora/cfr-title-29/part-1601",
+          "title": "Code of Federal Regulations, Title 29: Labor, Part 1601. PROCEDURAL REGULATIONS",
+          "citation": "29 CFR",
+          "path": "library/us/corpora/cfr-title-29/part-1601.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1601.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-21",
+          "divisions": 13,
+          "units": 46,
+          "bytes": 94794
+        },
         {
           "id": "us/corpora/cfr-title-29/part-1630",
           "title": "Code of Federal Regulations, Title 29: Labor, Part 1630. REGULATIONS TO IMPLEMENT THE EQUAL EMPLOYMENT PROVISIONS OF THE AMERICANS WITH DISABILITIES ACT",
