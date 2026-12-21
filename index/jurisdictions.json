@@ -144,7 +144,8 @@
         "us/wa/pierce-county",
         "us/wa/seattle",
         "us/wa/snohomish-county",
-        "us/wa/spokane-county"
+        "us/wa/spokane-county",
+        "us/wa/yakima-county"
       ],
       "children_planned": [
         "us/wa/bellevue"
@@ -654,6 +655,70 @@
       "courts_within": [],
       "path": "library/us/wa/spokane-county",
       "record": "library/us/wa/spokane-county/jurisdiction.yaml",
+      "catalog": null
+    },
+    {
+      "id": "us/wa/yakima-county",
+      "name": "Yakima County",
+      "official_name": null,
+      "level": "county",
+      "kind": null,
+      "parent": "us/wa",
+      "within": [],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us/wa/yakima-county",
+          "relation": "self"
+        },
+        {
+          "id": "us/wa",
+          "relation": "ancestor"
+        },
+        {
+          "id": "us",
+          "relation": "ancestor"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
+      ],
+      "children": [],
+      "children_planned": [],
+      "iso_code": null,
+      "ocd_id": "ocd-division/country:us/state:wa/county:yakima",
+      "fips_code": "53077",
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "corpora": [],
+      "courts": [],
+      "courts_serving": [
+        {
+          "court": "us/wa/courts/court-of-appeals",
+          "via": "us/wa/yakima-county",
+          "divisions": [
+            "Division Three"
+          ]
+        },
+        {
+          "court": "us/wa/courts/supreme-court",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/ca9",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [],
+      "path": "library/us/wa/yakima-county",
+      "record": "library/us/wa/yakima-county/jurisdiction.yaml",
       "catalog": null
     }
   ]
