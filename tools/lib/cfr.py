@@ -42,7 +42,7 @@ def dedent(text: str) -> str:
 # the text that follows it, is kept).
 _HTML: dict[str, str | None] = {
     "P": "p", "FP": "p", "HD": "p", "TTITLE": "p", "CITA": "p", "APPRO": "p", "RESERVED": "p",
-    "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
+    "PARAUTH": "p", "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
     "NOTE": "div", "EDNOTE": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
     "GPOTABLE": "table", "BOXHD": "tr", "ROW": "tr", "CHED": "td", "ENT": "td", "LI": "li",
     "E": "", "SU": "", "FTREF": "", "FR": "",
@@ -75,6 +75,8 @@ HANDLED: dict[str, str] = {
     "NOTE": "A note printed in the text of a section or an appendix is kept in place, as the text "
             "around it is.",
     "EDNOTE": "An editorial note printed with an appendix. It is kept under a notes heading.",
+    "PARAUTH": "A citation the file sets as a paragraph of its own after the paragraph it supports "
+               "(\"(S. Rept. 101-116 at 54).\"). It is kept as a paragraph in place.",
 }
 
 # Structural elements: read by the functions here, never recorded as markup.
@@ -93,6 +95,9 @@ APPENDIX_RESERVED = re.compile(r"^Appendix ([A-Z]) to Part (\d+) \[Reserved\]$")
 # section heading ("302 Floor or Ground Surfaces", "F101 Purpose", "T101 Purpose") a unit.
 APPENDIX_CHAPTER = re.compile(r"^((?:ADA |ABA )?Chapter \d+): (.+)$")
 APPENDIX_UNIT = re.compile(r"^([A-Z]?\d{3,4}) (.+)$")
+# A provision that modifies one of another appendix: "206.3 Location—Modification to 206.3 of
+# Appendix B to 36 CFR Part 1191", "406.8—Modification to 406 of Appendix D to 36 CFR Part 1191".
+APPENDIX_MODIFICATION = re.compile(r"^([A-Z]?\d{3,4}(?:\.\d+)+)[ \u2014]((?:[^\u2014]+\u2014)?Modification to .+)$")
 
 
 def _text(e: ET.Element) -> str:
@@ -118,15 +123,20 @@ def paragraphs(e: ET.Element) -> list[str]:
     return html_to_paragraphs(element_html(e))
 
 
+_INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\ufeff"))
+
+
 def check_text(fragment: str) -> str:
     """The text of a piece of the dedented file, for the verbatim check, by regular expression
     and independent of ``paragraphs``: graphics are taken out whole, a block element ends a word,
-    and any other tag joins what is on either side of it."""
+    and any other tag joins what is on either side of it. A soft hyphen, a zero width space and
+    a byte order mark are layout, not text: the extractor removes them (tools/lib/pull.py), and
+    so does this."""
     fragment = re.sub(r"(?s)<GPH\b.*?</GPH>", " ", fragment)
     blocks = "|".join(t for t, h in _HTML.items() if h not in ("", None))
     fragment = re.sub(rf"</?(?:{blocks})\b[^>]*>", " ", fragment)
     fragment = re.sub(r"<[^>]+>", "", fragment)
-    return re.sub(r"\s+", " ", html.unescape(fragment)).strip()
+    return re.sub(r"\s+", " ", html.unescape(fragment).translate(_INVISIBLE)).strip()
 
 
 def census(e: ET.Element) -> Counter:
@@ -229,8 +239,16 @@ def part_lines(part: ET.Element, title: int, subparts: set[str] | None = None) -
             elif c.tag == "SUBPART":
                 hd = c.find("HD")
                 if hd is None:
-                    # A subpart with no heading holds only appendices, and at most an empty
-                    # [Reserved] element.
+                    # A reserved subpart prints its heading as its one [Reserved] element:
+                    # "Subpart E—Accessibility of Vessels [Reserved]".
+                    kids = [cc for cc in c if cc.tag != "PRTPAGE"]
+                    rm = SUBPART_HEAD.match(_text(kids[0])) if len(kids) == 1 and kids[0].tag == "RESERVED" else None
+                    if rm and rm.group(2).endswith("[Reserved]"):
+                        if subparts is None or rm.group(1) in subparts:
+                            lines.append(f"## Part {number}, Subpart {rm.group(1)}. {rm.group(2)}")
+                        continue
+                    # Any other subpart with no heading holds only appendices, and at most an
+                    # empty [Reserved] element.
                     for cc in c:
                         if cc.tag == "RESERVED" and not _text(cc):
                             continue
@@ -316,7 +334,8 @@ def appendix_lines(app: ET.Element, part: str, *, operative: bool = False) -> tu
     An appendix stands whole under a notes heading, unless ``operative``: an appendix in which a
     section of the part sets its requirements. Then its text is text, its chapter headings
     divisions and its numbered section headings units (``### Appendix D to Part 1191, 302.
-    Floor or Ground Surfaces``), and its source note and editorial note stand under a notes
+    Floor or Ground Surfaces``), as are the headings of provisions that modify another
+    appendix (``### Appendix A to Part 37, 406.8. Modification to 406 of ...``), and its source note and editorial note stand under a notes
     heading. A table of contents at its head (a heading "Table of Contents", then chapter
     headings) is kept as text, up to the heading of a chapter it has already listed."""
     stem, ident, catch = appendix_name(app, part)
@@ -355,7 +374,7 @@ def appendix_lines(app: ET.Element, part: str, *, operative: bool = False) -> tu
                     lines.append(f"## {ident}, {cm.group(1)}: {cm.group(2)}")
                     in_notes = False
                     continue
-                um = APPENDIX_UNIT.match(text) if toc is None else None
+                um = (APPENDIX_UNIT.match(text) or APPENDIX_MODIFICATION.match(text)) if toc is None else None
                 if um:
                     lines.append(f"### {ident}, {um.group(1)}. {um.group(2)}")
                     units += 1

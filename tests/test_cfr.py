@@ -12,6 +12,7 @@ from lib.cfr import (
     check_text,
     dedent,
     markup,
+    paragraphs,
     part_lines,
 )
 from lib.pull import LayoutError, notes_heading, text_heading
@@ -35,6 +36,11 @@ def test_dedent_parts_a_fraction_and_a_superscript_from_the_word_before():
 def test_check_text_ends_a_word_at_a_block_and_drops_graphics():
     piece = '<P>coun<PRTPAGE P="7"/>ties</P><P>next</P><GPH><GID>ER15SE10.000</GID></GPH>'
     assert check_text(piece) == "counties next"
+
+
+def test_check_text_drops_a_soft_hyphen_as_the_extractor_does():
+    assert check_text("<P>(See \u00adFig. 1.)</P>") == "(See Fig. 1.)"
+    assert paragraphs(ET.fromstring("<P>(See \u00adFig. 1.)</P>")) == ["(See Fig. 1.)"]
 
 
 PART = dedent("""<PART>
@@ -197,3 +203,38 @@ def test_an_appendix_is_notes_unless_operative():
     lines, _, _, units = appendix_lines(ET.fromstring(OPERATIVE), "99")
     assert lines[:2] == ["## Appendix B to Part 99. Guidelines", notes_heading()]
     assert units == 0 and not any(line.startswith("### ") for line in lines)
+
+
+def test_a_reserved_subpart_without_a_heading():
+    xml = PART.replace(
+        "</PART>",
+        "<SUBPART><RESERVED>Subpart B\u2014Vessels [Reserved]</RESERVED></SUBPART></PART>",
+    )
+    lines, units = part_lines(ET.fromstring(xml), 99)
+    assert lines[-1] == "## Part 99, Subpart B. Vessels [Reserved]"
+    assert units == 2
+    bad = xml.replace("Vessels [Reserved]", "Vessels")
+    with pytest.raises(LayoutError, match="without a heading"):
+        part_lines(ET.fromstring(bad), 99)
+
+
+def test_an_operative_appendix_that_modifies_another():
+    xml = (
+        "<APPENDIX><EAR>Pt. 99, App. A</EAR><HD>Appendix A to Part 99\u2014Modifications</HD>"
+        "<P>Intro.</P>"
+        "<HD>206.3 Location\u2014Modification to 206.3 of Appendix B to 36 CFR Part 1191</HD><P>One.</P>"
+        "<HD>406.8\u2014Modification to 406 of Appendix D to 36 CFR Part 1191</HD><P>Two.</P>"
+        "<HD>408.1 General, Limited-use elevators shall comply with 408.</HD>"
+        "</APPENDIX>"
+    )
+    lines, _, _, units = appendix_lines(ET.fromstring(xml), "99", operative=True)
+    assert lines == [
+        "## Appendix A to Part 99. Modifications",
+        "Intro.",
+        "### Appendix A to Part 99, 206.3. Location\u2014Modification to 206.3 of Appendix B to 36 CFR Part 1191",
+        "One.",
+        "### Appendix A to Part 99, 406.8. Modification to 406 of Appendix D to 36 CFR Part 1191",
+        "Two.",
+        "408.1 General, Limited-use elevators shall comply with 408.",
+    ]
+    assert units == 2
