@@ -78,6 +78,33 @@
       "catalog": "index/catalog/us.json"
     },
     {
+      "id": "us/corpora/cfr-title-36",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Code of Federal Regulations, Title 36: Parks, Forests, and Public Property",
+      "type": "regulation",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-21",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title36-vol3/xml/CFR-2025-title36-vol3-part1190.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title36-vol3/xml/CFR-2025-title36-vol3-part1191.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title36-vol3/xml/CFR-2025-title36-vol3-part1192.xml"
+      ],
+      "documents": 10,
+      "units": 309,
+      "bytes": 747299,
+      "path": "library/us/corpora/cfr-title-36",
+      "record": "library/us/corpora/cfr-title-36/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
       "id": "us/corpora/cfr-title-49",
       "jurisdiction": "us",
       "court": null,

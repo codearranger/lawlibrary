@@ -1,0 +1,46 @@
+id: us/corpora/cfr-title-36
+title: 'Code of Federal Regulations, Title 36: Parks, Forests, and Public Property'
+jurisdiction: us
+type: regulation
+authority: U.S. Government Publishing Office (govinfo.gov)
+description: Title 36 of the Code of Federal Regulations, Parks, Forests, and Public Property, as published in the 2025 annual edition on govinfo.gov.
+source_urls:
+- https://www.govinfo.gov/content/pkg/CFR-2025-title36-vol3/xml/CFR-2025-title36-vol3-part1190.xml
+- https://www.govinfo.gov/content/pkg/CFR-2025-title36-vol3/xml/CFR-2025-title36-vol3-part1191.xml
+- https://www.govinfo.gov/content/pkg/CFR-2025-title36-vol3/xml/CFR-2025-title36-vol3-part1192.xml
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.govinfo.gov/about/policies
+  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+text_status: consolidated
+source_updated: null
+currency_note: Each file's metadata gives the date "2025-07-01" for its volume, Title 36, Volume 3, of the 2025 edition of the Code of Federal Regulations. The files state no other date. The server's Last-Modified header gives the same day, 2026-11-10, for every file read.
+retrieved: '2026-12-21'
+puller: pullers/us/cfr_title_36.py
+status: partial
+coverage_notes: 'Holds Parts 1190, 1191 and 1192 of Title 36, the accessibility guidelines of the Architectural and Transportation Barriers Compliance Board, and no other part of it. Section 1190.1 says "The accessibility guidelines for pedestrian facilities in the public right-of-way are set forth in the appendix to this part." Section 1191.1(a) says "The accessibility guidelines for buildings and facilities covered by the Americans with Disabilities Act are set forth in Appendices B and D to this part.", and 1191.1(b) says the same of the Architectural Barriers Act and "Appendices C and D to this part". Section 1192.21 says "The accessibility guidelines for buses, over-the-road buses, and vans are set forth in Appendix A to this part." These are guidelines: section 1191.1(a) says they "serve as the basis for accessibility standards adopted by the Department of Justice and the Department of Transportation", and section 1190.1 says compliance is mandatory "When the guidelines are adopted" by other Federal agencies. Note 2 to section 1191.1(a) says that Appendices B and D as published in the 2009 edition of the Code of Federal Regulations were adopted by the Department of Justice as part of the 2010 Standards, that later revisions "have no legal effect for facilities subject to its ADA regulations until adopted by the Department of Justice", and that "the public is cautioned not to use Appendices B and D to this part published in any edition of the Code of Federal Regulations after 2013" until then. This corpus holds the 2025 edition, not the 2009 edition. The source is the 2025 edition of the Code of Federal Regulations, which the U.S. Government Publishing Office publishes on govinfo.gov as one XML file per part; each file''s metadata gives the date "2025-07-01". On 2026-12-20 a request for an eCFR page, https://www.ecfr.gov/current/title-28/chapter-I/part-36, was redirected to https://unblock.federalregister.gov/, so no text is taken from eCFR. Each part''s sections are held as printed, under its subpart headings; Subpart G of Part 1192 is reserved and holds no sections. Under the notes headings are the authority and source notes of each part and subpart, and the source note of each section. The appendices are held one document each. Those in which a section sets out the guidelines are held as text, with their chapters as divisions and their numbered sections as units: the Appendix to Part 1190, Appendices B, C and D to Part 1191, and Appendix A to Part 1192. Appendix F to Part 1191, which reprints the sections the Department of Transportation modified, is held as text too, because a note to section 1191.1(a) says entities "must comply with the modified sections adopted by the Department of Transportation that are reprinted in Appendix F to this part". Appendix A to Part 1191, a table of contents, stands under a notes heading. Appendix E to Part 1191 is reserved and holds no text, so it is not held. The Figures to Part 1192 are not held: the file holds them only as 4 graphics. The graphics in the Appendix to Part 1190 (1), Appendix D to Part 1191 (4) and Appendix A to Part 1192 (1) are left out, because the library holds no images. Each part''s table of contents is left out.'
+unit_heading: ^(36 CFR \d+\.\d+[a-z]?([-–]\d+\.\d+[a-z]?)?(\. .+)?|Appendix( [A-Z])? to Part \d+, [A-Z]?\d{3,4}(\.\d+)*\. .+)$
+markup:
+  CITA: The source note of a section or an appendix (the Federal Register citations that made and amended it). It is kept under a notes heading.
+  E: Emphasis (a change of type face) sets, for example, paragraph headings and defined terms. The words are kept as plain text.
+  EAR: The running head of a part or an appendix ("Pt. 36, App. A"). It is left out; the heading says the same.
+  EDNOTE: An editorial note printed with an appendix. It is kept under a notes heading.
+  FR: A fraction after a whole number. It is kept as the file writes it (1/2), parted from the whole number by a space.
+  GPH: 'A graphic (a figure or a drawing). The library holds no images: the graphic and the name of its image file are left out.'
+  GPOTABLE: 'A table is kept as paragraphs: its title, then one paragraph per row with the cells separated by a vertical bar. Column headings are the first row.'
+  NOTE: A note printed in the text of a section or an appendix is kept in place, as the text around it is.
+  PRTPAGE: A page break of the printed volume, with its page number. It is left out.
+  SU: A superscript is a footnote mark in the text or at the head of a footnote. Its digits stay in the text; where the file sets the mark on a line of its own, a space parts it from the word before.
+  TNOTE: A note under a table, which a footnote mark in its cells refers to. It is kept as a paragraph after the rows of the table.
+documents:
+- part-1190.md
+- part-1190-appendix.md
+- part-1191.md
+- part-1191-appendix-a.md
+- part-1191-appendix-b.md
+- part-1191-appendix-c.md
+- part-1191-appendix-d.md
+- part-1191-appendix-f.md
+- part-1192.md
+- part-1192-appendix-a.md
