@@ -255,3 +255,18 @@ def test_an_effective_date_note_stands_under_notes():
     lines, _ = part_lines(ET.fromstring(xml), 99)
     at = lines.index("(b) After the note.")
     assert lines[at + 1 : at + 4] == [notes_heading(), "Effective Date Note:", "At 2 FR 3, delayed."]
+
+
+def test_a_subject_group_is_a_division_of_its_subpart():
+    xml = PART.replace(
+        "</SUBPART>",
+        "<SUBJGRP><HD>Charges</HD><SECTION><SECTNO>§ 99.10</SECTNO><SUBJECT>Filing.</SUBJECT>"
+        "<P>Text.</P><SECAUTH>(42 U.S.C. 1)</SECAUTH></SECTION></SUBJGRP></SUBPART>",
+    )
+    lines, units = part_lines(ET.fromstring(xml), 99)
+    at = lines.index("## Part 99, Subpart A, Charges")
+    assert lines[at + 1 :] == ["### 99 CFR 99.10. Filing.", "Text.", notes_heading(), "(42 U.S.C. 1)"]
+    assert units == 3
+    bad = xml.replace("</SUBJGRP></SUBPART>", "</SUBJGRP><SECTION><SECTNO>§ 99.11</SECTNO><P>X.</P></SECTION></SUBPART>")
+    with pytest.raises(LayoutError, match="after the subject groups"):
+        part_lines(ET.fromstring(bad), 99)

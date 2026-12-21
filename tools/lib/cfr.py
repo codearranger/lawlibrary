@@ -42,7 +42,7 @@ def dedent(text: str) -> str:
 # the text that follows it, is kept).
 _HTML: dict[str, str | None] = {
     "P": "p", "FP": "p", "HD": "p", "TTITLE": "p", "CITA": "p", "APPRO": "p", "RESERVED": "p",
-    "PARAUTH": "p", "TNOTE": "p", "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
+    "PARAUTH": "p", "TNOTE": "p", "SECAUTH": "p", "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
     "NOTE": "div", "EDNOTE": "div", "EFFDNOTP": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
     "GPOTABLE": "table", "BOXHD": "tr", "ROW": "tr", "CHED": "td", "ENT": "td", "LI": "li",
     "E": "", "SU": "", "FTREF": "", "FR": "",
@@ -79,14 +79,16 @@ HANDLED: dict[str, str] = {
                 "§ 64.604 was amended, delayed indefinitely.\"). It is kept under a notes heading.",
     "PARAUTH": "A citation the file sets as a paragraph of its own after the paragraph it supports "
                "(\"(S. Rept. 101-116 at 54).\"). It is kept as a paragraph in place.",
+    "SECAUTH": "The authority note of a section (the statute it was made under). It is kept under "
+               "a notes heading.",
     "TNOTE": "A note under a table, which a footnote mark in its cells refers to. It is kept as a "
              "paragraph after the rows of the table.",
 }
 
 # Structural elements: read by the functions here, never recorded as markup.
-STRUCTURE = {"PART", "SUBPART", "SECTION", "APPENDIX", "CONTENTS"}
+STRUCTURE = {"PART", "SUBPART", "SUBJGRP", "SECTION", "APPENDIX", "CONTENTS"}
 
-_NOTE_IN_SECTION = {"CITA", "APPRO", "EDNOTE", "EFFDNOTP"}
+_NOTE_IN_SECTION = {"CITA", "APPRO", "EDNOTE", "EFFDNOTP", "SECAUTH"}
 _TEXT_IN_SECTION = {"P", "FP", "HD", "NOTE", "EXTRACT", "EXAMPLE", "GPOTABLE", "RESERVED", "FTNT"}
 
 SECTNO = re.compile(r"^§§?\s?(\d+\.\d+[a-z]?(?:[-–]\d+\.\d+[a-z]?)?)$")
@@ -230,16 +232,34 @@ def part_lines(part: ET.Element, title: int, subparts: set[str] | None = None) -
             else:
                 raise LayoutError(f"<{c.tag}> in section {ident}, which the CFR reader does not expect")
 
-    def container(e: ET.Element) -> None:
+    def container(e: ET.Element, label: str = "") -> None:
         in_notes = [False]
         sections = 0
+        grouped = False
         for c in e:
             if c.tag in ("PRTPAGE", "APPENDIX"):
                 continue
             if c.tag == "SECTION":
                 if subparts is not None and e.tag == "PART":
                     raise LayoutError("a section outside the subparts of a part read by subpart")
+                if grouped:
+                    raise LayoutError(f"a section after the subject groups of {label}")
                 section(c)
+                sections += 1
+            elif c.tag == "SUBJGRP" and e.tag == "SUBPART":
+                # An undesignated heading over a group of sections in a subpart ("Investigation
+                # of a Charge"). It is a division qualified by its subpart; every later section
+                # of the subpart must stand in a group too, so that none sits under the wrong one.
+                hd = c.find("HD")
+                if hd is None or not _text(hd):
+                    raise LayoutError(f"a subject group without a heading in {label}")
+                lines.append(f"## {label}, {_text(hd)}")
+                grouped = True
+                for cc in c:
+                    if cc.tag == "SECTION":
+                        section(cc)
+                    elif cc.tag not in ("HD", "PRTPAGE"):
+                        raise LayoutError(f"<{cc.tag}> in a subject group, which the CFR reader does not expect")
                 sections += 1
             elif c.tag == "SUBPART":
                 hd = c.find("HD")
@@ -268,7 +288,7 @@ def part_lines(part: ET.Element, title: int, subparts: set[str] | None = None) -
                 if subparts is not None and m.group(1) not in subparts:
                     continue
                 lines.append(f"## Part {number}, Subpart {m.group(1)}. {m.group(2)}")
-                container(c)
+                container(c, f"Part {number}, Subpart {m.group(1)}")
                 sections += 1
             elif c.tag in ("AUTH", "SOURCE"):
                 # The authority and source notes of a part or subpart stand under its heading.
