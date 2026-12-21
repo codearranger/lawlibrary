@@ -1,0 +1,29 @@
+id: us/corpora/cfr-title-47
+title: 'Code of Federal Regulations, Title 47: Telecommunication'
+jurisdiction: us
+type: regulation
+authority: U.S. Government Publishing Office (govinfo.gov)
+description: Title 47 of the Code of Federal Regulations, Telecommunication, as published in the 2025 annual edition on govinfo.gov.
+source_urls:
+- https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol3/xml/CFR-2025-title47-vol3-part64.xml
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.govinfo.gov/about/policies
+  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+text_status: consolidated
+source_updated: null
+currency_note: The file's metadata gives the date "2025-10-01" for its volume, Title 47, Volume 3, of the 2025 edition of the Code of Federal Regulations. The file states no other date. The server's Last-Modified header gives 2026-11-08.
+retrieved: '2026-12-21'
+puller: pullers/us/cfr_title_47.py
+status: partial
+coverage_notes: 'Holds Subpart F of Part 64 of Title 47, "Telecommunications Relay Services and Related Customer Premises Equipment for Persons With Disabilities", and nothing else of Title 47. The subpart''s authority note cites "47 U.S.C. 151-154, 225, 255, 303(r), 616, and 620"; section 225 of Title 47 is held in the usc-title-47 corpus. Section 64.603 says "Each common carrier providing telephone voice transmission services shall provide, in compliance with the regulations prescribed herein" and the emergency calling requirements, telecommunications relay services throughout the area in which it offers services. The source is the 2025 edition of the Code of Federal Regulations, which the U.S. Government Publishing Office publishes on govinfo.gov as one XML file per part; the file''s metadata gives the date "2025-10-01". On 2026-12-20 a request for an eCFR page, https://www.ecfr.gov/current/title-28/chapter-I/part-36, was redirected to https://unblock.federalregister.gov/, so no text is taken from eCFR. The sections are held as printed. Under the notes headings are the authority and source notes of the subpart, and the source note, editorial note and effective date note of each section. Three effective date notes say that amendments were "delayed indefinitely": of § 64.604 at 89 FR 20132, of § 64.606 at 89 FR 100897 and of § 64.611 at 89 FR 77361. The text held is the text the edition prints, and the notes do not say which words those amendments change. Part 64''s own authority and source notes and its table of contents are left out, as are its other subparts, among them Subpart EE, "TRS Customer Proprietary Network Information."'
+unit_heading: ^47 CFR \d+\.\d+[a-z]?([-–]\d+\.\d+[a-z]?)?(\. .+)?$
+markup:
+  CITA: The source note of a section or an appendix (the Federal Register citations that made and amended it). It is kept under a notes heading.
+  E: Emphasis (a change of type face) sets, for example, paragraph headings and defined terms. The words are kept as plain text.
+  EDNOTE: An editorial note printed with a section or an appendix. It is kept under a notes heading.
+  EFFDNOTP: An effective date note printed with a section ("At 89 FR 20132, Mar. 21, 2024, § 64.604 was amended, delayed indefinitely."). It is kept under a notes heading.
+  PRTPAGE: A page break of the printed volume, with its page number. It is left out.
+documents:
+- part-64-subpart-f.md

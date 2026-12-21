@@ -412,6 +412,43 @@
       ]
     },
     {
+      "id": "us/corpora/cfr-title-47",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Code of Federal Regulations, Title 47: Telecommunication",
+      "type": "regulation",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-21",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol3/xml/CFR-2025-title47-vol3-part64.xml"
+      ],
+      "path": "library/us/corpora/cfr-title-47",
+      "record": "library/us/corpora/cfr-title-47/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/corpora/cfr-title-47/part-64-subpart-f",
+          "title": "Code of Federal Regulations, Title 47: Telecommunication, Part 64, Subpart F. Telecommunications Relay Services and Related Customer Premises Equipment for Persons With Disabilities",
+          "citation": "47 CFR",
+          "path": "library/us/corpora/cfr-title-47/part-64-subpart-f.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol3/xml/CFR-2025-title47-vol3-part64.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-21",
+          "divisions": 2,
+          "units": 26,
+          "bytes": 223809
+        }
+      ]
+    },
+    {
       "id": "us/corpora/cfr-title-49",
       "jurisdiction": "us",
       "court": null,

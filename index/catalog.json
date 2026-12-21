@@ -105,6 +105,31 @@
       "catalog": "index/catalog/us.json"
     },
     {
+      "id": "us/corpora/cfr-title-47",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "Code of Federal Regulations, Title 47: Telecommunication",
+      "type": "regulation",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-21",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol3/xml/CFR-2025-title47-vol3-part64.xml"
+      ],
+      "documents": 1,
+      "units": 26,
+      "bytes": 223809,
+      "path": "library/us/corpora/cfr-title-47",
+      "record": "library/us/corpora/cfr-title-47/corpus.yaml",
+      "catalog": "index/catalog/us.json"
+    },
+    {
       "id": "us/corpora/cfr-title-49",
       "jurisdiction": "us",
       "court": null,
