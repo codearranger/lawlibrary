@@ -185,6 +185,11 @@ def test_lists_keep_their_numbering():
     assert html_to_paragraphs(html) == ["1. first", "2. second", "a. x", "b. y", "- dot"]
 
 
+def test_a_list_item_that_opens_with_a_block_keeps_its_marker():
+    html = "<ol><li>one</li><li><p>two, first</p><blockquote><p>two, second</p></blockquote></li><li>three</li></ol>"
+    assert html_to_paragraphs(html) == ["1. one", "2. two, first", "two, second", "3. three"]
+
+
 def test_lists_numbered_another_way_are_refused():
     # The extractor writes the numbers itself, so no check against the source can catch a
     # wrong one. A list it cannot number as a browser would is refused.

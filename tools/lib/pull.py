@@ -671,12 +671,17 @@ class _TextExtractor(HTMLParser):
         self.spans: list[tuple[str, int, str | None]] = []  # (tag, index into parts, href)
         self.cells = 0
         self.rows = 0  # depth of open <tr>
+        self.marker_at = -1  # index into parts just after the last list marker written
         self.skip = 0
         self.link = link
         self.strike = strike
         self.mark = mark or {}
 
-    def _break(self, tag: str) -> None:
+    def _break(self, tag: str, opening: bool = False) -> None:
+        # A list item whose content opens with a block (<li><p>...) keeps that block in the
+        # paragraph of its marker: "3. In residential dwelling units...", not "3." alone.
+        if opening and self.marker_at >= 0 and not "".join(self.parts[self.marker_at :]).strip():
+            return
         # A table row is one paragraph: blocks inside a cell do not split it.
         self.parts.append(" " if self.rows and tag not in ("tr", "table") else "\n\n")
 
@@ -689,7 +694,7 @@ class _TextExtractor(HTMLParser):
             self.rows += 1
             self.cells = 0
         elif tag in _BLOCK_TAGS:
-            self._break(tag)
+            self._break(tag, opening=True)
         if tag in self.mark:
             self.parts.append(self.mark[tag][0])
         if tag in ("td", "th"):
@@ -713,6 +718,7 @@ class _TextExtractor(HTMLParser):
                 self.parts.append(f"{chr(ord('a') + lst[1] - 1)}. ")
             else:
                 self.parts.append("- ")
+            self.marker_at = len(self.parts)
         elif tag == "a" and self.link is not None:
             href = dict(attrs).get("href")
             if href:
