@@ -4,19 +4,21 @@
 Source: the annual edition of the Code of Federal Regulations, as the U.S. Government Publishing
 Office (govinfo.gov) publishes it in XML, one file per part:
   https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml
+  https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1640.xml
+  https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1641.xml
 The file is read with tools/lib/cfr.py, whose docstring says how its indentation and elements
 are treated.
 
 Output (library/us/corpora/cfr-title-29/): one document per part for its regulatory text,
 ``part-1630.md``, and one document per appendix, ``part-1630-appendix.md``. A part is a
 ``## Part 1630. REGULATIONS TO ...`` division and a section a ``### 29 CFR 1630.1. Purpose,
-applicability, and construction.`` unit; Part 1630 has no subparts. The authority and source notes of a part or subpart, and the
+applicability, and construction.`` unit; the parts have no subparts. The authority and source notes of a part or subpart, and the
 source note (Federal Register citations) and approval note of a section, sit under the notes
 headings. An appendix is a ``## Appendix to Part 1630. Interpretive Guidance ...`` division whose whole text
 sits under a notes heading: by their headings, the appendices hold guidance and analysis, not
 regulatory text.
 
-Coverage: Part 1630 and no other part of Title 29. The part's table of contents is left out;
+Coverage: Parts 1630, 1640 and 1641 and no other part of Title 29. Each part's table of contents is left out;
 the headings stand in for it.
 """
 
@@ -66,6 +68,20 @@ PARTS = {
         "first": "Authority:",
         "last": "[56 FR 35734, July 26, 1991, 76 FR 17003, Mar. 25, 2011]",
         "appendices": [""],
+    },
+    "1640": {
+        "url": BASE + "CFR-2025-title29-vol4-part1640.xml",
+        "min_units": 13,
+        "first": "Authority:",
+        "last": "dual filed under both section 504 and title I of the ADA by the section 504 agency.",
+        "appendices": [],
+    },
+    "1641": {
+        "url": BASE + "CFR-2025-title29-vol4-part1641.xml",
+        "min_units": 8,
+        "first": "Authority:",
+        "last": "and has been deemed to be simultaneously dual filed with EEOC under the ADA.",
+        "appendices": [],
     },
 }
 IMAGES_ONLY: set[str] = set()

@@ -8,7 +8,7 @@ type: regulation
 text_status: consolidated
 language: en
 source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml
-retrieved: '2026-12-20'
+retrieved: '2026-12-21'
 source_updated: null
 currency_note: Each file's metadata gives the date "2025-07-01" for its volume, Title 29, Volume 4, of the 2025 edition of the Code of Federal Regulations. The files state no other date. The server's Last-Modified header gives the same day, 2026-11-10, for every file read.
 source_sha256: a2e8e9810d6c8e675545ae5395eb68670cab88dc6200d71d49c041d9e5cb630b
@@ -22,7 +22,7 @@ units: 0
 - Citation: 29 CFR
 - Source: https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml
 - Units: 0
-- Retrieved: 2026-12-20
+- Retrieved: 2026-12-21
 
 > Verbatim text from the U.S. Government Publishing Office (govinfo.gov), Code of Federal Regulations, annual edition. Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:

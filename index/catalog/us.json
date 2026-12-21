@@ -224,9 +224,11 @@
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "source_urls": [
-        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml"
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1640.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1641.xml"
       ],
       "path": "library/us/corpora/cfr-title-29",
       "record": "library/us/corpora/cfr-title-29/corpus.yaml",
@@ -240,7 +242,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 16,
           "bytes": 58955
@@ -254,10 +256,38 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1630.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 234504
+        },
+        {
+          "id": "us/corpora/cfr-title-29/part-1640",
+          "title": "Code of Federal Regulations, Title 29: Labor, Part 1640. PROCEDURES FOR COORDINATING THE INVESTIGATION OF COMPLAINTS OR CHARGES OF EMPLOYMENT DISCRIMINATION BASED ON DISABILITY SUBJECT TO THE AMERICANS WITH DISABILITIES ACT AND SECTION 504 OF THE REHABILITATION ACT OF 1973",
+          "citation": "29 CFR",
+          "path": "library/us/corpora/cfr-title-29/part-1640.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1640.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-21",
+          "divisions": 1,
+          "units": 13,
+          "bytes": 28741
+        },
+        {
+          "id": "us/corpora/cfr-title-29/part-1641",
+          "title": "Code of Federal Regulations, Title 29: Labor, Part 1641. PROCEDURES FOR COMPLAINTS/CHARGES OF EMPLOYMENT DISCRIMINATION BASED ON DISABILITY FILED AGAINST EMPLOYERS HOLDING GOVERNMENT CONTRACTS OR SUBCONTRACTS",
+          "citation": "29 CFR",
+          "path": "library/us/corpora/cfr-title-29/part-1641.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title29-vol4/xml/CFR-2025-title29-vol4-part1641.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-21",
+          "divisions": 1,
+          "units": 8,
+          "bytes": 16621
         }
       ]
     },
