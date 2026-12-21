@@ -462,6 +462,43 @@
       ]
     },
     {
+      "id": "us/corpora/usc-title-47",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "United States Code, Title 47: Telecommunications",
+      "type": "code",
+      "authority": "U.S. Government Publishing Office (govinfo.gov)",
+      "status": "partial",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": null,
+      "retrieved": "2026-12-21",
+      "source_urls": [
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title47/html/USCODE-2024-title47-chap5.htm"
+      ],
+      "path": "library/us/corpora/usc-title-47",
+      "record": "library/us/corpora/usc-title-47/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/corpora/usc-title-47/chapter-5",
+          "title": "United States Code, Title 47: Telecommunications, Chapter 5. WIRE OR RADIO COMMUNICATION",
+          "citation": "47 U.S.C.",
+          "path": "library/us/corpora/usc-title-47/chapter-5.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title47/html/USCODE-2024-title47-chap5.htm",
+          "source_updated": null,
+          "retrieved": "2026-12-21",
+          "divisions": 3,
+          "units": 2,
+          "bytes": 13380
+        }
+      ]
+    },
+    {
       "id": "us/courts/ca9/corpora/circuit-rules",
       "jurisdiction": "us",
       "court": "us/courts/ca9",

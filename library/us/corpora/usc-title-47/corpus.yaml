@@ -1,0 +1,24 @@
+id: us/corpora/usc-title-47
+title: 'United States Code, Title 47: Telecommunications'
+jurisdiction: us
+type: code
+authority: U.S. Government Publishing Office (govinfo.gov)
+description: Title 47 of the United States Code, Telecommunications, as printed in the 2024 Edition on govinfo.gov.
+source_urls:
+- https://www.govinfo.gov/content/pkg/USCODE-2024-title47/html/USCODE-2024-title47-chap5.htm
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.govinfo.gov/about/policies
+  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+text_status: consolidated
+source_updated: null
+currency_note: Each page's comments say "currentthrough:20250106" and its heading says "United States Code, 2024 Edition". The page states no other date. The server's Last-Modified header only records when the page was generated.
+retrieved: '2026-12-21'
+puller: pullers/us/usc_title_47.py
+status: partial
+coverage_notes: 'Holds two sections of Chapter 5 (Wire or Radio Communication) of Title 47 and no other part of it: section 225, whose source credit says it was "added Pub. L. 101–336, title IV, §401(a), July 26, 1990", and section 611, whose source credit says it was "amended Pub. L. 101–336, title IV, §402, July 26, 1990". Pub. L. 101–336 is the Americans with Disabilities Act of 1990 (see the Short Title note under 42 U.S.C. 12101 in us/corpora/usc-title-42). The source is the United States Code, 2024 Edition, which the U.S. Government Publishing Office publishes on govinfo.gov as one HTML page per chapter; the page of Chapter 5 is https://www.govinfo.gov/content/pkg/USCODE-2024-title47/html/USCODE-2024-title47-chap5.htm. The text of each section is as printed, under a heading for the subchapter and part the page places it in. Under the notes headings are the notes printed under each section, the section source credit and the footnotes. The page carries the comment "currentthrough:20250106".'
+unit_heading: ^Section \d+[a-z]*(\. .+)?$
+markup: {}
+documents:
+- chapter-5.md
