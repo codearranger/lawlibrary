@@ -59,12 +59,20 @@ The seed is one complete chain, from international law down to a county and its 
 | Corpus | Title | Status | Units |
 |---|---|---|---|
 | `int/corpora/un-charter` | Charter of the United Nations | complete | 111 |
+| `us/corpora/ada-standards-2010` | 2010 ADA Standards for Accessible Design | complete | 126 |
+| `us/corpora/cfr-title-28` | Code of Federal Regulations, Title 28: Judicial Administration | partial | 124 |
+| `us/corpora/cfr-title-29` | Code of Federal Regulations, Title 29: Labor | partial | 83 |
+| `us/corpora/cfr-title-36` | Code of Federal Regulations, Title 36: Parks, Forests, and Public Property | partial | 309 |
+| `us/corpora/cfr-title-47` | Code of Federal Regulations, Title 47: Telecommunication | partial | 26 |
+| `us/corpora/cfr-title-49` | Code of Federal Regulations, Title 49: Transportation | partial | 202 |
 | `us/corpora/constitution` | Constitution of the United States | complete | 54 |
 | `us/corpora/frap` | Federal Rules of Appellate Procedure | stub | 0 |
 | `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |
 | `us/corpora/frcrp` | Federal Rules of Criminal Procedure | stub | 0 |
 | `us/corpora/fre` | Federal Rules of Evidence | stub | 0 |
 | `us/corpora/usc-title-28` | United States Code, Title 28: Judiciary and Judicial Procedure | partial | 65 |
+| `us/corpora/usc-title-42` | United States Code, Title 42: The Public Health and Welfare | partial | 52 |
+| `us/corpora/usc-title-47` | United States Code, Title 47: Telecommunications | partial | 2 |
 | `us/courts/ca9/corpora/circuit-rules` | Ninth Circuit Rules | stub | 0 |
 | `us/courts/scotus/corpora/rules` | Rules of the Supreme Court of the United States | stub | 0 |
 | `us/courts/wawd/corpora/local-rules` | Local Rules of the United States District Court for the Western District of Washington | partial | 26 |

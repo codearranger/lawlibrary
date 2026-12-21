@@ -1,6 +1,6 @@
 {
   "name": "lawlibrary",
-  "version": "2026.1220.9",
+  "version": "2026.1221.1",
   "description": "A law library for agents. Verbatim primary law (treaties, constitutions, charters, court rules, and in later releases statutes and regulations) filed by jurisdiction under library/, with a record for every jurisdiction and court, YAML frontmatter on every document, and a generated index (index/jurisdictions.json, index/courts.json, index/catalog.json). Seeded with the UN Charter, the U.S. Constitution, the Washington State Constitution, the King County Charter, the King County Superior Court local rules, and records for the seven courts that serve King County, Washington. The law-library skill resolves a place to its jurisdiction, lists the layers of law and the courts that apply there, and quotes a section with its citation, source and retrieval date. Reference text, not legal advice.",
   "author": {
     "name": "codearranger",

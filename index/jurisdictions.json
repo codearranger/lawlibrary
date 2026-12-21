@@ -81,12 +81,20 @@
         "en"
       ],
       "corpora": [
+        "us/corpora/ada-standards-2010",
+        "us/corpora/cfr-title-28",
+        "us/corpora/cfr-title-29",
+        "us/corpora/cfr-title-36",
+        "us/corpora/cfr-title-47",
+        "us/corpora/cfr-title-49",
         "us/corpora/constitution",
         "us/corpora/frap",
         "us/corpora/frcp",
         "us/corpora/frcrp",
         "us/corpora/fre",
-        "us/corpora/usc-title-28"
+        "us/corpora/usc-title-28",
+        "us/corpora/usc-title-42",
+        "us/corpora/usc-title-47"
       ],
       "courts": [
         "us/courts/ca9",
