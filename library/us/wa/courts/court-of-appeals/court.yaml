@@ -25,10 +25,11 @@ divisions:
 - name: Division Three
   territory:
   - us/wa/spokane-county
+  - us/wa/yakima-county
   territory_note: >-
     Also Adams, Asotin, Benton, Chelan, Columbia, Douglas, Ferry, Franklin, Garfield, Grant,
-    Kittitas, Klickitat, Lincoln, Okanogan, Pend Oreille, Stevens, Walla Walla, Whitman, and
-    Yakima counties (RAP 4.1(b)(3)).
+    Kittitas, Klickitat, Lincoln, Okanogan, Pend Oreille, Stevens, Walla Walla, and Whitman
+    counties (RAP 4.1(b)(3)).
 appeals_to:
 - court: us/wa/courts/supreme-court
   route: >-
