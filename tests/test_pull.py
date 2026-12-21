@@ -635,12 +635,27 @@ SIGNALS = (
 )
 
 
-def test_a_use_the_publisher_reserves_stops_the_fetch(web):
+def test_pages_reserved_from_training_are_open_and_the_signal_is_still_reported(web):
     web[ROBOTS] = SIGNALS
     web[URL] = PAGE
-    assert pull.reader_rules(URL)["signals"] == {"search": "yes", "ai-train": "no", "use": "reference"}
+    assert pull.reader_rules(URL)["signals"]["ai-train"] == "no"
+    assert robots_allowed(URL) and fetch_source(URL).text == PAGE  # the library trains no model
+
+
+def test_a_signal_against_training_opens_no_other_door(web):
+    web[URL] = PAGE
+    web[ROBOTS] = SIGNALS + "\nUser-agent: ClaudeBot\nDisallow: /\n"
+    with pytest.raises(LayoutError, match="to AI readers"):
+        fetch_source(URL)
+    assert web.fetched == [ROBOTS]
+
+
+def test_a_use_the_publisher_reserves_stops_the_fetch(web):
+    web[ROBOTS] = SIGNALS.replace("ai-train=no", "ai-train=no,ai-input=no")
+    web[URL] = PAGE
+    assert pull.reader_rules(URL)["signals"] == {"search": "yes", "ai-train": "no", "ai-input": "no", "use": "reference"}
     assert pull.reader_rules(URL)["allowed"]  # robots.txt alone would let the page through
-    with pytest.raises(LayoutError, match=r"reserves a use of its pages \(Content-Signal: ai-train=no\).*let a person decide"):
+    with pytest.raises(LayoutError, match=r"reserves a use of its pages \(Content-Signal: ai-input=no\).*let a person decide"):
         fetch_source(URL)
     assert web.fetched == [ROBOTS] and not robots_allowed(URL)
 
@@ -651,8 +666,8 @@ def test_a_use_the_publisher_reserves_stops_the_fetch(web):
         ("User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\n", {"search": "yes", "ai-input": "yes"}),
         ("User-agent: *\nAllow: /\n", {}),
         # A group that names this client is the one that applies to it.
-        ("User-agent: *\nContent-Signal: ai-train=no\n\nUser-agent: lawlibrary-puller\nContent-Signal: ai-train=yes\nAllow: /\n", {"ai-train": "yes"}),
-        ("User-agent: SomeBot\nContent-Signal: ai-train=no\nDisallow: /\n\nUser-agent: *\nAllow: /\n", {}),
+        ("User-agent: *\nContent-Signal: ai-input=no\n\nUser-agent: lawlibrary-puller\nContent-Signal: ai-input=yes\nAllow: /\n", {"ai-input": "yes"}),
+        ("User-agent: SomeBot\nContent-Signal: ai-input=no\nDisallow: /\n\nUser-agent: *\nAllow: /\n", {}),
         # Two names over one set of rules are one group.
         ("User-agent: SomeBot\nUser-agent: *\nContent-Signal: search=yes\n", {"search": "yes"}),
     ],
@@ -669,7 +684,7 @@ def test_content_signals_that_do_not_stop_a_fetch(web, robots, signals):
     [
         "Content-Signal: ai-input=no\n\nUser-agent: *\nAllow: /\n",  # written before any group: for everyone
         "User-agent: *\nAllow: /\ncontent-signal : SEARCH=No  # in any letter case\n",
-        "User-agent: lawlibrary-puller\nContent-Signal: ai-train=no\n\nUser-agent: *\nContent-Signal: ai-train=yes\n",
+        "User-agent: lawlibrary-puller\nContent-Signal: ai-input=no\n\nUser-agent: *\nContent-Signal: ai-input=yes\n",
     ],
 )
 def test_content_signals_that_stop_a_fetch(web, robots):

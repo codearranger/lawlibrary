@@ -3,8 +3,9 @@
 The rails exist because a puller can pass a structural count and still produce unsafe text:
 
   fetch_source()     asks the site's robots.txt first and keeps to its crawl delay. It stops
-                     when the site reserves a use (a Content-Signal that says no) or turns
-                     an AI reader away from the page. Every process on the machine takes
+                     when the site reserves a use the library makes of a page (a
+                     Content-Signal that says no, ai-train aside) or turns an AI reader
+                     away from the page. Every process on the machine takes
                      turns at one site. A redirect to a different page stops the puller, so
                      an error page served with status 200 is never read as the source.
   between()          both boundary markers must be present, so a missing end marker cannot
@@ -74,6 +75,12 @@ AI_READERS = (
     "Google-Extended", "Applebot-Extended", "Amazonbot", "Bytespider", "CCBot",
     "PerplexityBot", "Perplexity-User", "meta-externalagent", "cohere-ai",
 )
+
+
+# Content-Signal uses the library does not make. It trains no model, so a publisher that
+# reserves its pages from training (ai-train=no) has not reserved them from a puller. The
+# signal is still reported by the probe and recorded with the corpus.
+USES_NOT_MADE = frozenset({"ai-train"})
 
 
 class LayoutError(RuntimeError):
@@ -206,7 +213,7 @@ def fetch_source(
     they all fail. A 4xx answer is final and is not retried (408, 425 and 429 are).
 
     The site's robots.txt is asked first, and a page is not fetched (LayoutError) when it
-    disallows the page for this client, reserves a use with a Content-Signal that says no, or
+    disallows the page for this client, reserves a use the library makes with a Content-Signal that says no, or
     closes the page to an AI reader: see ``refusal``. ``robots=False`` is for robots.txt itself.
 
     ``delay`` is the least number of seconds to leave between two requests to the same site,
@@ -415,15 +422,16 @@ def refusal(url: str) -> str | None:
     and let a person decide.
 
     1. robots.txt disallows the page for this client.
-    2. robots.txt carries a Content-Signal that says no to a use. The library copies the
-       text into a public repository, where no later reader sees the publisher's condition.
+    2. robots.txt carries a Content-Signal that says no to a use, other than the uses in
+       USES_NOT_MADE. The library copies the text into a public repository, where no later
+       reader sees the publisher's condition.
     3. robots.txt closes the page to an AI reader by name. The library is read by AI agents.
     """
     host = urllib.parse.urlsplit(url).netloc.lower()
     said = reader_rules(url)
     if not said["allowed"]:
         return f"robots.txt on {host} does not allow this client to fetch {url}"
-    reserved = sorted(f"{use}={answer}" for use, answer in said["signals"].items() if answer == "no")
+    reserved = sorted(f"{use}={answer}" for use, answer in said["signals"].items() if answer == "no" and use not in USES_NOT_MADE)
     if reserved:
         return (
             f"robots.txt on {host} reserves a use of its pages (Content-Signal: {', '.join(reserved)}). "

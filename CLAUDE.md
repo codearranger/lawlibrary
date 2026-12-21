@@ -37,7 +37,8 @@ adapter that ships the `law-library` skill with links to `library/` and `index/`
 6. **Fetch as a guest.** A publisher's page is read only by a puller or by `tools/probe.py`.
    Both go through `tools/lib/pull.py`, which asks robots.txt, paces requests, refuses
    redirects, and stops when a publisher disallows a page, reserves a use of it with a
-   `Content-Signal`, or closes it to AI readers. When a site refuses automated readers, do not
+   `Content-Signal` (other than `ai-train=no`: the library trains no model), or closes it to
+   AI readers. When a site refuses automated readers, do not
    work around it, and never set `LAWLIBRARY_USER_AGENT`: only a person does.
 7. **The index is generated and committed.** CI fails when `index/` is stale, and when
    `library/` or `index/` changed without a plugin version bump.

@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.14.0
+version: 0.14.1
 ---
 
 # Add a Corpus
@@ -88,7 +88,7 @@ Read the `verdict` and `page` lines before anything else:
 | The probe says | Meaning | Do |
 |---|---|---|
 | `verdict   OPEN` and `page      html` | A puller can read the page | Go on |
-| `verdict   REFUSED: robots.txt ...` | The site disallows the page, reserves a use of its pages (`Content-Signal`), or closes it to AI readers | "When the source cannot be read", below. Fetch nothing from that site. |
+| `verdict   REFUSED: robots.txt ...` | The site disallows the page, reserves a use other than training (`Content-Signal`), or closes it to AI readers | "When the source cannot be read", below. Fetch nothing from that site. |
 | `verdict   REFUSED: ... redirects to ...` | The page moved, or the site answers this client with an error page | Find the page's present address on the publisher's site. If it leads to an error page, the site is refusing: "When the source cannot be read". |
 | `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
 | `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on with `references/pdf-sources.md`. For a PDF it takes the place of what steps 2, 5 and 6 here say about markers, tags and reading the output. |
@@ -316,8 +316,8 @@ does not commit; someone working alone commits the unit.
 
 ## When the source cannot be read
 
-A refusal by robots.txt (a disallowed path, a `Content-Signal` that says no, a page closed to
-AI readers), a 403, a challenge page, a login, a redirect to an error page, text built by
+A refusal by robots.txt (a disallowed path, a `Content-Signal` that says no to a use
+other than training, a page closed to AI readers), a 403, a challenge page, a login, a redirect to an error page, text built by
 script, or a PDF the probe refuses (a scan, an encrypted file):
 
 1. Do not work around it: no other tool, no other client name, no mirror, no copy from a
