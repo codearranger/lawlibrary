@@ -81,6 +81,7 @@
         "en"
       ],
       "corpora": [
+        "us/corpora/ada-standards-2010",
         "us/corpora/cfr-title-28",
         "us/corpora/cfr-title-29",
         "us/corpora/cfr-title-36",

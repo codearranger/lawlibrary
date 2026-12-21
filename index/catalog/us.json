@@ -4,6 +4,43 @@
   "name": "United States",
   "corpora": [
     {
+      "id": "us/corpora/ada-standards-2010",
+      "jurisdiction": "us",
+      "court": null,
+      "title": "2010 ADA Standards for Accessible Design",
+      "type": "regulation",
+      "authority": "U.S. Department of Justice, Civil Rights Division",
+      "status": "complete",
+      "text_status": "consolidated",
+      "license": {
+        "status": "public-domain",
+        "needs_review": false
+      },
+      "source_updated": "2012-12-07",
+      "retrieved": "2026-12-21",
+      "source_urls": [
+        "https://www.ada.gov/law-and-regs/design-standards/2010-stds/"
+      ],
+      "path": "library/us/corpora/ada-standards-2010",
+      "record": "library/us/corpora/ada-standards-2010/corpus.yaml",
+      "documents": [
+        {
+          "id": "us/corpora/ada-standards-2010/ada-standards-2010",
+          "title": "2010 ADA Standards for Accessible Design",
+          "citation": "2010 ADA Standards",
+          "path": "library/us/corpora/ada-standards-2010/ada-standards-2010.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.ada.gov/law-and-regs/design-standards/2010-stds/",
+          "source_updated": "2012-12-07",
+          "retrieved": "2026-12-21",
+          "divisions": 15,
+          "units": 126,
+          "bytes": 490574
+        }
+      ]
+    },
+    {
       "id": "us/corpora/cfr-title-28",
       "jurisdiction": "us",
       "court": null,

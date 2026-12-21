@@ -1,0 +1,29 @@
+id: us/corpora/ada-standards-2010
+title: 2010 ADA Standards for Accessible Design
+jurisdiction: us
+type: regulation
+authority: U.S. Department of Justice, Civil Rights Division
+description: The 2010 ADA Standards for Accessible Design, the enforceable accessibility standards for new construction and alterations under Titles II and III of the Americans with Disabilities Act, as the Department of Justice publishes them on ADA.gov.
+source_urls:
+- https://www.ada.gov/law-and-regs/design-standards/2010-stds/
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.justice.gov/legalpolicies
+  notes: 'The Department of Justices Legal Policies and Disclaimers page says: "Unless otherwise indicated, information on Department of Justice websites is in the public domain and may be copied and distributed without permission. Citation of the Department of Justice as source of the information is appreciated, as appropriate." It also says that "some photos, graphics and other materials used on this website are copyrighted."'
+text_status: consolidated
+source_updated: '2012-12-07'
+currency_note: The page ends "last updated December 7, 2012", and under it gives the date "September 15, 2010", the day the Department of Justice published the regulations that adopted the 2010 Standards. The server's Last-Modified header gives 2026-07-29.
+retrieved: '2026-12-21'
+puller: pullers/us/ada_standards_2010.py
+status: complete
+coverage_notes: 'Holds the 2010 ADA Standards for Accessible Design as the Department of Justice publishes them on one page of ADA.gov, https://www.ada.gov/law-and-regs/design-standards/2010-stds/, which ends "last updated December 7, 2012". The page''s introduction says the 2010 Standards "set minimum requirements – both scoping and technical – for newly designed and constructed or altered State and local government facilities, public accommodations, and commercial facilities", and that the Department "has assembled this online version of the official 2010 Standards to increase its ease of use". It holds three parts: 28 CFR 35.151 for Title II; 28 CFR part 36, subpart D (sections 36.401 to 36.406) for Title III; and the 2004 ADAAG, Chapters 1 to 10, which the page says apply to both and are "36 CFR part 1191, appendices B and D". The regulation text is the Department''s copy on this page. The current text of 28 CFR 35.151 and of 28 CFR part 36, subpart D, from the 2025 edition of the Code of Federal Regulations, is in the cfr-title-28 corpus, and Appendices B and D to 36 CFR part 1191 as the 2025 edition prints them are in the cfr-title-36 corpus. Section 35.151 on this page prints paragraphs (d) and (e) twice, the second time with the numbered paragraphs of (e); both are held as printed. Paragraph (d) of section 35.151 says "the advisory notes, appendix notes, and figures contained in the 1991 Standards and the 2010 Standards explain or illustrate the requirements of the rule; they do not establish enforceable requirements", and section 104.3 of the 2004 ADAAG says "figures are provided for informational purposes only". So the Advisory notes, and the number and caption of each figure, stand under notes headings, as do the Department''s introduction, its explanations at the head of each part, the compliance dates it summarizes, and its pointers from the regulations to the 2004 ADAAG. The library holds no images: the drawings of the figures, the two diagrams at the head of the Title II and Title III parts, and the tactile symbols and braille cells in Table 407.4.7.1.3, which the page gives only as pictures, are left out, so those cells of the table are empty. The page sets the heading of section 1004, "Exercise Machines and Equipment", as a bold paragraph; it is held as a section heading like the others. The page writes three pieces of markup so that a browser shows them as text: "tr>" and "</tr>" around the last row of Table 240.2.1.2, and the picture of Figure 705.1 with its description. They are read as the markup they are: the row is held as a row of the table, and the picture is left out like the others. The page labels the figure in section 1005.3 "Figure 1003.3.2", and that label is held as printed.'
+unit_heading: ^(28 CFR \d+\.\d+(–\d+\.\d+)?|2004 ADAAG, \d{3,4})\. .+$
+markup:
+  a: 'A link: to a section of the page, to another page of ADA.gov, or to a standards body named in section 105.2. Its text is kept and the link is not.'
+  em: Italic type, once, for the signal "See" in a citation. The words are kept as plain text.
+  img: 'A picture: the drawing of a figure, a diagram, or a tactile symbol or braille cell in a table. The library holds no images, so the picture is left out; a table cell that held only a picture is empty.'
+  table: 'A table is kept as paragraphs: its caption, then one paragraph per row with the cells separated by a vertical bar. Column headings are the first row.'
+  u: Underlining, once, for "et seq" in a citation. The words are kept as plain text.
+documents:
+- ada-standards-2010.md

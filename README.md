@@ -59,6 +59,7 @@ The seed is one complete chain, from international law down to a county and its 
 | Corpus | Title | Status | Units |
 |---|---|---|---|
 | `int/corpora/un-charter` | Charter of the United Nations | complete | 111 |
+| `us/corpora/ada-standards-2010` | 2010 ADA Standards for Accessible Design | complete | 126 |
 | `us/corpora/cfr-title-28` | Code of Federal Regulations, Title 28: Judicial Administration | partial | 124 |
 | `us/corpora/cfr-title-29` | Code of Federal Regulations, Title 29: Labor | partial | 83 |
 | `us/corpora/cfr-title-36` | Code of Federal Regulations, Title 36: Parks, Forests, and Public Property | partial | 309 |
