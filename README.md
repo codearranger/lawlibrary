@@ -45,6 +45,8 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/wa/seattle` | Seattle | municipality |
 | `us/wa/snohomish-county` | Snohomish County | county |
 | `us/wa/spokane-county` | Spokane County | county |
+| `us/wa/whitman-county` | Whitman County | county |
+| `us/wa/yakima-county` | Yakima County | county |
 
 | Court | Name | Kind |
 |---|---|---|
