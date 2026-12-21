@@ -43,7 +43,7 @@ def dedent(text: str) -> str:
 _HTML: dict[str, str | None] = {
     "P": "p", "FP": "p", "HD": "p", "TTITLE": "p", "CITA": "p", "APPRO": "p", "RESERVED": "p",
     "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
-    "NOTE": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
+    "NOTE": "div", "EDNOTE": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
     "GPOTABLE": "table", "BOXHD": "tr", "ROW": "tr", "CHED": "td", "ENT": "td", "LI": "li",
     "E": "", "SU": "", "FTREF": "", "FR": "",
     "PRTPAGE": None, "GPH": None, "GID": None,
@@ -72,21 +72,27 @@ HANDLED: dict[str, str] = {
             "and amended it). It is kept under a notes heading.",
     "APPRO": "The note of the Office of Management and Budget's approval of a collection of "
              "information. It is kept under a notes heading.",
-    "NOTE": "A note printed in the text of a section is kept in place as text. A note at the head of "
-            "an appendix is kept with the appendix, under its notes heading.",
+    "NOTE": "A note printed in the text of a section or an appendix is kept in place, as the text "
+            "around it is.",
+    "EDNOTE": "An editorial note printed with an appendix. It is kept under a notes heading.",
 }
 
 # Structural elements: read by the functions here, never recorded as markup.
 STRUCTURE = {"PART", "SUBPART", "SECTION", "APPENDIX", "CONTENTS"}
 
-_NOTE_IN_SECTION = {"CITA", "APPRO"}
+_NOTE_IN_SECTION = {"CITA", "APPRO", "EDNOTE"}
 _TEXT_IN_SECTION = {"P", "FP", "HD", "NOTE", "EXTRACT", "EXAMPLE", "GPOTABLE", "RESERVED", "FTNT"}
 
 SECTNO = re.compile(r"^§§?\s?(\d+\.\d+[a-z]?(?:[-–]\d+\.\d+[a-z]?)?)$")
 SUBPART_HEAD = re.compile(r"^Subpart ([A-Z]+)\u2014(.+)$")
 PART_HEAD = re.compile(r"^PART (\d+)\u2014(.+)$")
-APPENDIX_HEAD = re.compile(r"^Appendix (?:([A-Z]) )?to Part (\d+)\u2014 ?(.+)$")
-APPENDIX_EAR = re.compile(r"^Pt\. (\d+), App\.(?: ([A-Z]))?$")
+APPENDIX_HEAD = re.compile(r"^Appendix (?:([A-Z]) )?to (?:Subpart ([A-Z]+) of )?Part (\d+)\u2014 ?(.+)$")
+APPENDIX_EAR = re.compile(r"^Pt\. (\d+), (?:Subpt\. ([A-Z]+), )?(?:App\.(?: ([A-Z]))?|(Figures|Figs\.))$")
+APPENDIX_RESERVED = re.compile(r"^Appendix ([A-Z]) to Part (\d+) \[Reserved\]$")
+# In an appendix that holds requirements: a chapter heading becomes a division, a numbered
+# section heading ("302 Floor or Ground Surfaces", "F101 Purpose", "T101 Purpose") a unit.
+APPENDIX_CHAPTER = re.compile(r"^((?:ADA |ABA )?Chapter \d+): (.+)$")
+APPENDIX_UNIT = re.compile(r"^([A-Z]?\d{3,4}) (.+)$")
 
 
 def _text(e: ET.Element) -> str:
@@ -155,9 +161,11 @@ def part_heading(part: ET.Element) -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
-def part_lines(part: ET.Element, title: int) -> tuple[list[str], int]:
+def part_lines(part: ET.Element, title: int, subparts: set[str] | None = None) -> tuple[list[str], int]:
     """The body of the part's regulatory text, from the end of its table of contents to its
-    first appendix: (lines, units). The appendices are left to ``appendix_lines``."""
+    first appendix: (lines, units). The appendices are left to ``appendix_lines``. With
+    ``subparts``, only those subparts are read, under the part's heading; the part's own
+    authority and source notes, which stand outside them, are then left out too."""
     number, catch = part_heading(part)
     lines = [f"## Part {number}. {catch}"]
     units = 0
@@ -214,6 +222,8 @@ def part_lines(part: ET.Element, title: int) -> tuple[list[str], int]:
             if c.tag in ("PRTPAGE", "APPENDIX"):
                 continue
             if c.tag == "SECTION":
+                if subparts is not None and e.tag == "PART":
+                    raise LayoutError("a section outside the subparts of a part read by subpart")
                 section(c)
                 sections += 1
             elif c.tag == "SUBPART":
@@ -230,11 +240,15 @@ def part_lines(part: ET.Element, title: int) -> tuple[list[str], int]:
                 m = SUBPART_HEAD.match(_text(hd))
                 if not m:
                     raise LayoutError(f"a subpart heading of an unknown shape: {_text(hd)[:80]!r}")
+                if subparts is not None and m.group(1) not in subparts:
+                    continue
                 lines.append(f"## Part {number}, Subpart {m.group(1)}. {m.group(2)}")
                 container(c)
                 sections += 1
             elif c.tag in ("AUTH", "SOURCE"):
                 # The authority and source notes of a part or subpart stand under its heading.
+                if subparts is not None and e.tag == "PART":
+                    continue
                 if sections:
                     raise LayoutError(f"<{c.tag}> after the sections of a part or subpart")
                 notes(c, in_notes)
@@ -249,6 +263,10 @@ def part_lines(part: ET.Element, title: int) -> tuple[list[str], int]:
     if not seen_contents:
         raise LayoutError("the part has no table of contents, so its text has no start marker")
     container(_without(part, {"EAR", "CONTENTS"}))
+    if subparts is not None:
+        found = {m.group(1) for l in lines if (m := re.match(rf"^## Part {number}, Subpart ([A-Z]+)\. ", l))}
+        if found != subparts:
+            raise LayoutError(f"part {number}: subparts {sorted(found)} read, {sorted(subparts)} asked for")
     return lines, units
 
 
@@ -262,29 +280,52 @@ def _without(e: ET.Element, tags: set[str]) -> ET.Element:
 def appendix_name(app: ET.Element, part: str) -> tuple[str, str, str]:
     """(stem, identifier, catchline) of an appendix: ``part-35-appendix-a``, ``Appendix A to
     Part 35`` and the rest of its heading. The letter comes from the running head, which the
-    heading must agree with; a heading of another shape is kept whole as the catchline."""
+    heading must agree with; a heading of another shape is kept whole as the catchline. An
+    appendix to a subpart is ``part-37-subpart-h-appendix-a``, ``Appendix A to Subpart H of
+    Part 37``; the figures of a part are ``part-38-figures``, ``Figures to Part 38``. An appendix
+    that the file prints only as reserved ("Appendix E to Part 1191 [Reserved]") has the
+    catchline ``[Reserved]``."""
     ear = app.find("EAR")
-    em = APPENDIX_EAR.match(_text(ear)) if ear is not None else None
+    if ear is None:
+        children = [c for c in app if c.tag != "PRTPAGE"]
+        rm = APPENDIX_RESERVED.match(_text(children[0])) if len(children) == 1 and children[0].tag == "RESERVED" else None
+        if not rm or rm.group(2) != part:
+            raise LayoutError("an appendix with no running head that is not a reserved appendix")
+        return f"part-{part}-appendix-{rm.group(1).lower()}", f"Appendix {rm.group(1)} to Part {part}", "[Reserved]"
+    em = APPENDIX_EAR.match(_text(ear))
     if not em or em.group(1) != part:
-        raise LayoutError(f"an appendix running head of an unknown shape: {_text(ear) if ear is not None else None!r}")
-    letter = em.group(2)
-    ident = f"Appendix {letter} to Part {part}" if letter else f"Appendix to Part {part}"
-    stem = f"part-{part}-appendix" + (f"-{letter.lower()}" if letter else "")
+        raise LayoutError(f"an appendix running head of an unknown shape: {_text(ear)!r}")
+    subpart, letter, figures = em.group(2), em.group(3), em.group(4)
+    if figures:
+        return f"part-{part}-figures", f"Figures to Part {part}", _text(app.find("HD"))
+    ident = "Appendix" + (f" {letter}" if letter else "") + " to" + (f" Subpart {subpart} of" if subpart else "") + f" Part {part}"
+    stem = f"part-{part}" + (f"-subpart-{subpart.lower()}" if subpart else "") + "-appendix" + (f"-{letter.lower()}" if letter else "")
     head = _text(app.find("HD"))
     hm = APPENDIX_HEAD.match(head)
-    if hm and hm.group(1) == letter and hm.group(2) == part:
-        return stem, ident, hm.group(3)
+    if hm and hm.group(1) == letter and hm.group(2) == subpart and hm.group(3) == part:
+        return stem, ident, hm.group(4)
     return stem, ident, head
 
 
-def appendix_lines(app: ET.Element, part: str) -> tuple[list[str], str, int]:
-    """The body of one appendix, all of it under a notes heading: (lines, running head, gap).
-    The appendix's first heading becomes the division heading; the running head is left out.
-    ``gap`` is the number of words in the two together, which the verbatim check sees as one
-    run of source words that no paragraph holds: an appendix heading can be longer than the
-    check's usual limit."""
+def appendix_lines(app: ET.Element, part: str, *, operative: bool = False) -> tuple[list[str], str, int, int]:
+    """The body of one appendix: (lines, running head, gap, units). The appendix's first heading
+    becomes the division heading; the running head is left out. ``gap`` is the number of words
+    in the two together, which the verbatim check sees as one run of source words that no
+    paragraph holds: an appendix heading can be longer than the check's usual limit.
+
+    An appendix stands whole under a notes heading, unless ``operative``: an appendix in which a
+    section of the part sets its requirements. Then its text is text, its chapter headings
+    divisions and its numbered section headings units (``### Appendix D to Part 1191, 302.
+    Floor or Ground Surfaces``), and its source note and editorial note stand under a notes
+    heading. A table of contents at its head (a heading "Table of Contents", then chapter
+    headings) is kept as text, up to the heading of a chapter it has already listed."""
     stem, ident, catch = appendix_name(app, part)
-    lines = [f"## {ident}. {catch}", notes_heading()]
+    lines = [f"## {ident}. {catch}"]
+    if not operative:
+        lines.append(notes_heading())
+    units = 0
+    in_notes = not operative
+    toc: set[str] | None = None
     first = True
     for c in app:
         if c.tag in ("EAR", "PRTPAGE", "GPH"):
@@ -294,7 +335,41 @@ def appendix_lines(app: ET.Element, part: str) -> tuple[list[str], str, int]:
             continue
         if c.tag not in _HTML or _HTML[c.tag] in ("", None):
             raise LayoutError(f"<{c.tag}> in {ident}, which the CFR reader does not expect")
-        lines.extend(paragraphs(c))
+        if operative:
+            if c.tag in ("CITA", "EDNOTE"):
+                if not in_notes:
+                    lines.append(notes_heading())
+                    in_notes = True
+                lines.extend(paragraphs(c))
+                continue
+            if c.tag == "HD":
+                text = _text(c)
+                cm = APPENDIX_CHAPTER.match(text)
+                if text == "Table of Contents" and toc is None and not units:
+                    toc = set()
+                elif toc is not None and cm and text in toc:
+                    toc = None
+                elif toc is not None and cm:
+                    toc.add(text)
+                if toc is None and cm:
+                    lines.append(f"## {ident}, {cm.group(1)}: {cm.group(2)}")
+                    in_notes = False
+                    continue
+                um = APPENDIX_UNIT.match(text) if toc is None else None
+                if um:
+                    lines.append(f"### {ident}, {um.group(1)}. {um.group(2)}")
+                    units += 1
+                    in_notes = False
+                    continue
+            paras = paragraphs(c)
+            if paras and in_notes:
+                lines.append(text_heading())
+                in_notes = False
+            lines.extend(paras)
+        else:
+            lines.extend(paragraphs(c))
+    if toc is not None:
+        raise LayoutError(f"{ident}: its table of contents never ends")
     ear = _text(app.find("EAR"))
     gap = len(re.findall(r"[^\W_]+", ear + " " + _text(app.find("HD"))))
-    return lines, ear, gap
+    return lines, ear, gap, units

@@ -120,7 +120,7 @@ def test_census_leaves_out_the_table_of_contents():
 def test_appendix():
     app = ET.fromstring(PART).find(".//APPENDIX")
     assert appendix_name(app, "99") == ("part-99-appendix-a", "Appendix A to Part 99", "Guidance")
-    lines, ear, gap = appendix_lines(app, "99")
+    lines, ear, gap, units = appendix_lines(app, "99")
     assert lines == ["## Appendix A to Part 99. Guidance", notes_heading(), "Some guidance."]
     assert ear == "Pt. 99, App. A"
     assert gap == 10
@@ -134,3 +134,66 @@ def test_an_appendix_without_a_letter_and_a_heading_of_another_shape():
     assert appendix_name(app, "99") == ("part-99-appendix", "Appendix to Part 99", "Appendix to Partt 99—Guidance")
     with pytest.raises(LayoutError, match="running head"):
         appendix_name(app, "98")
+
+
+def test_part_lines_reads_only_the_subparts_asked_for():
+    assert "</SUBPART></PART>" in PART
+    xml = PART.replace("</SUBPART></PART>", "</SUBPART>\n<SUBPART>\n<HD SOURCE=\"HED\">Subpart B—Other</HD>\n<SECTION>\n<SECTNO>§ 99.20</SECTNO>\n<SUBJECT>Other.</SUBJECT>\n<P>Text.</P>\n</SECTION>\n</SUBPART>\n</PART>")
+    lines, units = part_lines(ET.fromstring(dedent(xml)), 99, {"B"})
+    assert lines == ["## Part 99. EXAMPLE RULES", "## Part 99, Subpart B. Other", "### 99 CFR 99.20. Other.", "Text."]
+    assert units == 1
+    with pytest.raises(LayoutError, match="asked for"):
+        part_lines(ET.fromstring(dedent(xml)), 99, {"C"})
+
+
+def test_the_names_of_other_appendices():
+    def app(ear, hd):
+        return ET.fromstring(f"<APPENDIX><EAR>{ear}</EAR><HD SOURCE=\"HED\">{hd}</HD></APPENDIX>")
+
+    assert appendix_name(app("Pt. 37, Subpt. H, App. A", "Appendix A to Subpart H of Part 37—Service Request Form"), "37") == (
+        "part-37-subpart-h-appendix-a", "Appendix A to Subpart H of Part 37", "Service Request Form")
+    assert appendix_name(app("Pt. 38, Figures", "Figures to Part 38"), "38") == ("part-38-figures", "Figures to Part 38", "Figures to Part 38")
+    assert appendix_name(app("Pt. 1192, Figs.", "Figures to Part 1192"), "1192")[0] == "part-1192-figures"
+    reserved = ET.fromstring("<APPENDIX><RESERVED>Appendix E to Part 1191 [Reserved]</RESERVED></APPENDIX>")
+    assert appendix_name(reserved, "1191") == ("part-1191-appendix-e", "Appendix E to Part 1191", "[Reserved]")
+
+
+OPERATIVE = dedent("""<APPENDIX>
+    <EAR>Pt. 99, App. B</EAR>
+    <HD SOURCE="HED">Appendix B to Part 99—Guidelines</HD>
+    <HD SOURCE="HD1">Table of Contents</HD>
+    <HD SOURCE="HD1">Chapter 1: Application</HD>
+    <FP>T101 Purpose</FP>
+    <HD SOURCE="HD1">Chapter 1: Application</HD>
+    <HD SOURCE="HD1">T101 Purpose</HD>
+    <P>T101.1 General. Text.</P>
+    <HD SOURCE="HD1">Figure T101 A drawing</HD>
+    <GPH><GID>X.000</GID></GPH>
+    <EDNOTE><HD SOURCE="HED">Editorial Note:</HD><P>A note.</P></EDNOTE>
+    <CITA>[1 FR 2, Jan. 3, 2000]</CITA>
+</APPENDIX>""")
+
+
+def test_an_operative_appendix_has_divisions_and_units():
+    lines, ear, gap, units = appendix_lines(ET.fromstring(OPERATIVE), "99", operative=True)
+    assert lines == [
+        "## Appendix B to Part 99. Guidelines",
+        "Table of Contents",
+        "Chapter 1: Application",
+        "T101 Purpose",
+        "## Appendix B to Part 99, Chapter 1: Application",
+        "### Appendix B to Part 99, T101. Purpose",
+        "T101.1 General. Text.",
+        "Figure T101 A drawing",
+        notes_heading(),
+        "Editorial Note:",
+        "A note.",
+        "[1 FR 2, Jan. 3, 2000]",
+    ]
+    assert units == 1 and ear == "Pt. 99, App. B"
+
+
+def test_an_appendix_is_notes_unless_operative():
+    lines, _, _, units = appendix_lines(ET.fromstring(OPERATIVE), "99")
+    assert lines[:2] == ["## Appendix B to Part 99. Guidelines", notes_heading()]
+    assert units == 0 and not any(line.startswith("### ") for line in lines)

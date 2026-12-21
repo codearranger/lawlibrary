@@ -179,7 +179,7 @@ def main() -> int:
                 continue
             if app.find(".//GPH") is not None:
                 raise LayoutError(f"{ident} holds graphics that the coverage notes do not name")
-            alines, ear, gap = appendix_lines(app, number)
+            alines, ear, gap, _ = appendix_lines(app, number)
             if len(alines) < 3:
                 raise LayoutError(f"{ident} holds no text")
             pending.append(dict(
