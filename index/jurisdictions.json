@@ -699,8 +699,10 @@
       "courts_serving": [
         {
           "court": "us/wa/courts/court-of-appeals",
-          "via": "us/wa",
-          "divisions": []
+          "via": "us/wa/whitman-county",
+          "divisions": [
+            "Division Three"
+          ]
         },
         {
           "court": "us/wa/courts/supreme-court",
