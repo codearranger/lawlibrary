@@ -17,10 +17,11 @@
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "source_urls": [
         "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
-        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml"
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part37.xml"
       ],
       "path": "library/us/corpora/cfr-title-28",
       "record": "library/us/corpora/cfr-title-28/corpus.yaml",
@@ -34,7 +35,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 10,
           "units": 56,
           "bytes": 134902
@@ -48,7 +49,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 492874
@@ -62,7 +63,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 155950
@@ -76,7 +77,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 141768
@@ -90,7 +91,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 546019
@@ -104,7 +105,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 112815
@@ -118,7 +119,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 7,
           "units": 55,
           "bytes": 151169
@@ -132,7 +133,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 2545
@@ -146,7 +147,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 550107
@@ -160,7 +161,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 212361
@@ -174,7 +175,7 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 347857
@@ -188,10 +189,24 @@
           "language": "en",
           "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-21",
           "divisions": 1,
           "units": 0,
           "bytes": 74760
+        },
+        {
+          "id": "us/corpora/cfr-title-28/part-37",
+          "title": "Code of Federal Regulations, Title 28: Judicial Administration, Part 37. PROCEDURES FOR COORDINATING THE INVESTIGATION OF COMPLAINTS OR CHARGES OF EMPLOYMENT DISCRIMINATION BASED ON DISABILITY SUBJECT TO THE AMERICANS WITH DISABILITIES ACT AND SECTION 504 OF THE REHABILITATION ACT OF 1973",
+          "citation": "28 CFR",
+          "path": "library/us/corpora/cfr-title-28/part-37.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part37.xml",
+          "source_updated": null,
+          "retrieved": "2026-12-21",
+          "divisions": 1,
+          "units": 13,
+          "bytes": 28772
         }
       ]
     },

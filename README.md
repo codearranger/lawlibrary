@@ -59,7 +59,7 @@ The seed is one complete chain, from international law down to a county and its 
 | Corpus | Title | Status | Units |
 |---|---|---|---|
 | `int/corpora/un-charter` | Charter of the United Nations | complete | 111 |
-| `us/corpora/cfr-title-28` | Code of Federal Regulations, Title 28: Judicial Administration | partial | 111 |
+| `us/corpora/cfr-title-28` | Code of Federal Regulations, Title 28: Judicial Administration | partial | 124 |
 | `us/corpora/cfr-title-29` | Code of Federal Regulations, Title 29: Labor | partial | 16 |
 | `us/corpora/cfr-title-36` | Code of Federal Regulations, Title 36: Parks, Forests, and Public Property | partial | 309 |
 | `us/corpora/cfr-title-47` | Code of Federal Regulations, Title 47: Telecommunication | partial | 26 |

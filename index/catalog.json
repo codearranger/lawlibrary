@@ -40,14 +40,15 @@
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-21",
       "source_urls": [
         "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml",
-        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml"
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part37.xml"
       ],
-      "documents": 12,
-      "units": 111,
-      "bytes": 2923127,
+      "documents": 13,
+      "units": 124,
+      "bytes": 2951899,
       "path": "library/us/corpora/cfr-title-28",
       "record": "library/us/corpora/cfr-title-28/corpus.yaml",
       "catalog": "index/catalog/us.json"

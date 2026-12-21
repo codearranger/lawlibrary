@@ -5,6 +5,7 @@ Source: the annual edition of the Code of Federal Regulations, as the U.S. Gover
 Office (govinfo.gov) publishes it in XML, one file per part:
   https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml
   https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part36.xml
+  https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part37.xml
 The file is read with tools/lib/cfr.py, whose docstring says how its indentation and elements
 are treated.
 
@@ -17,10 +18,11 @@ headings. An appendix is a ``## Appendix A to Part 35. Guidance ...`` division w
 sits under a notes heading: by their headings, the appendices hold guidance and analysis, not
 regulatory text.
 
-Coverage: Parts 35 and 36 and no other part of Title 28. Each part's table of contents is left
-out; the headings stand in for it. Graphics (figures and drawings) are left out, because the
-library holds no images. Appendix D to Part 36, which the file holds only as graphics (the
-pages of the 1991 Standards for Accessible Design), is not held.
+Coverage: Parts 35, 36 and 37 and no other part of Title 28. Each part's table of contents is
+left out; the headings stand in for it. Graphics (figures and drawings) are left out, because
+the library holds no images. Appendix D to Part 36, which the file holds only as graphics (the
+pages of the 1991 Standards for Accessible Design), is not held. The file of Part 37 also holds
+Part 38, which is left out.
 """
 
 from __future__ import annotations
@@ -76,6 +78,15 @@ PARTS = {
         "first": "Authority:",
         "last": "[Order No. 1513-91, 56 FR 35592, July 26, 1991, redesignated by AG Order No. 3181-2010, 75 FR 56258, Sept. 15, 2010]",
         "appendices": ["e", "a", "b", "c", "d", "f"],
+    },
+    "37": {
+        "url": BASE + "CFR-2025-title28-vol1-part37.xml",
+        "min_units": 13,
+        "first": "Authority:",
+        "last": "dual filed under both section 504 and title I of the ADA by the section 504 agency.",
+        "appendices": [],
+        # The file of Part 37 holds Part 38 after it, which is left out.
+        "also": ["38"],
     },
 }
 IMAGES_ONLY = {"part-36-appendix-d"}
@@ -142,6 +153,12 @@ def main() -> int:
         found, catch = part_heading(part)
         if found != number:
             raise LayoutError(f"the file is part {found}, not part {number}")
+        # A file may hold other parts after the one it is named for. They are left out: what is
+        # read from here on is the text of the first part only.
+        also = [part_heading(p)[0] for p in root.findall("PART")[1:]]
+        if also != spec.get("also", []):
+            raise LayoutError(f"the file of part {number} also holds parts {also}, expected {spec.get('also', [])}")
+        text = text[: text.index(PART_END) + len(PART_END)]
         markup.update(cfr_markup(census(part)))
         # The file is XML: no HTML tag may occur in it.
         markup.update(require_handled(text, {}))

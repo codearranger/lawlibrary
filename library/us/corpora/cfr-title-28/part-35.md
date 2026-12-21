@@ -8,7 +8,7 @@ type: regulation
 text_status: consolidated
 language: en
 source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml
-retrieved: '2026-12-20'
+retrieved: '2026-12-21'
 source_updated: null
 currency_note: Each file's metadata gives the date "2025-07-01" for its volume, Title 28, Volume 1, of the 2025 edition of the Code of Federal Regulations. The files state no other date. The server's Last-Modified header gives the same day, 2026-11-10, for every file read.
 source_sha256: 4447ddb430667d20232f8150c8d7dfa65b4dd6e79098ba2df87c98b03a552869
@@ -22,7 +22,7 @@ units: 56
 - Citation: 28 CFR
 - Source: https://www.govinfo.gov/content/pkg/CFR-2025-title28-vol1/xml/CFR-2025-title28-vol1-part35.xml
 - Units: 56
-- Retrieved: 2026-12-20
+- Retrieved: 2026-12-21
 
 > Verbatim text from the U.S. Government Publishing Office (govinfo.gov), Code of Federal Regulations, annual edition. Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:
