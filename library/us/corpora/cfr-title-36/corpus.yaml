@@ -25,7 +25,7 @@ markup:
   CITA: The source note of a section or an appendix (the Federal Register citations that made and amended it). It is kept under a notes heading.
   E: Emphasis (a change of type face) sets, for example, paragraph headings and defined terms. The words are kept as plain text.
   EAR: The running head of a part or an appendix ("Pt. 36, App. A"). It is left out; the heading says the same.
-  EDNOTE: An editorial note printed with an appendix. It is kept under a notes heading.
+  EDNOTE: An editorial note printed with a section or an appendix. It is kept under a notes heading.
   FR: A fraction after a whole number. It is kept as the file writes it (1/2), parted from the whole number by a space.
   GPH: 'A graphic (a figure or a drawing). The library holds no images: the graphic and the name of its image file are left out.'
   GPOTABLE: 'A table is kept as paragraphs: its title, then one paragraph per row with the cells separated by a vertical bar. Column headings are the first row.'
