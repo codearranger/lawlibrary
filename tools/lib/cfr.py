@@ -42,7 +42,7 @@ def dedent(text: str) -> str:
 # the text that follows it, is kept).
 _HTML: dict[str, str | None] = {
     "P": "p", "FP": "p", "HD": "p", "TTITLE": "p", "CITA": "p", "APPRO": "p", "RESERVED": "p",
-    "PARAUTH": "p", "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
+    "PARAUTH": "p", "TNOTE": "p", "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
     "NOTE": "div", "EDNOTE": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
     "GPOTABLE": "table", "BOXHD": "tr", "ROW": "tr", "CHED": "td", "ENT": "td", "LI": "li",
     "E": "", "SU": "", "FTREF": "", "FR": "",
@@ -77,6 +77,8 @@ HANDLED: dict[str, str] = {
     "EDNOTE": "An editorial note printed with an appendix. It is kept under a notes heading.",
     "PARAUTH": "A citation the file sets as a paragraph of its own after the paragraph it supports "
                "(\"(S. Rept. 101-116 at 54).\"). It is kept as a paragraph in place.",
+    "TNOTE": "A note under a table, which a footnote mark in its cells refers to. It is kept as a "
+             "paragraph after the rows of the table.",
 }
 
 # Structural elements: read by the functions here, never recorded as markup.
@@ -87,6 +89,7 @@ _TEXT_IN_SECTION = {"P", "FP", "HD", "NOTE", "EXTRACT", "EXAMPLE", "GPOTABLE", "
 
 SECTNO = re.compile(r"^§§?\s?(\d+\.\d+[a-z]?(?:[-–]\d+\.\d+[a-z]?)?)$")
 SUBPART_HEAD = re.compile(r"^Subpart ([A-Z]+)\u2014(.+)$")
+SUBPART_RESERVED = re.compile(r"^Subpart ([A-Z]+)(?:\u2014(.+?))? \[Reserved\]$")
 PART_HEAD = re.compile(r"^PART (\d+)\u2014(.+)$")
 APPENDIX_HEAD = re.compile(r"^Appendix (?:([A-Z]) )?to (?:Subpart ([A-Z]+) of )?Part (\d+)\u2014 ?(.+)$")
 APPENDIX_EAR = re.compile(r"^Pt\. (\d+), (?:Subpt\. ([A-Z]+), )?(?:App\.(?: ([A-Z]))?|(Figures|Figs\.))$")
@@ -241,11 +244,13 @@ def part_lines(part: ET.Element, title: int, subparts: set[str] | None = None) -
                 if hd is None:
                     # A reserved subpart prints its heading as its one [Reserved] element:
                     # "Subpart E—Accessibility of Vessels [Reserved]".
+                    # "Subpart G [Reserved]" names no subject.
                     kids = [cc for cc in c if cc.tag != "PRTPAGE"]
-                    rm = SUBPART_HEAD.match(_text(kids[0])) if len(kids) == 1 and kids[0].tag == "RESERVED" else None
-                    if rm and rm.group(2).endswith("[Reserved]"):
+                    rm = SUBPART_RESERVED.match(_text(kids[0])) if len(kids) == 1 and kids[0].tag == "RESERVED" else None
+                    if rm:
                         if subparts is None or rm.group(1) in subparts:
-                            lines.append(f"## Part {number}, Subpart {rm.group(1)}. {rm.group(2)}")
+                            catch = f"{rm.group(2)} [Reserved]" if rm.group(2) else "[Reserved]"
+                            lines.append(f"## Part {number}, Subpart {rm.group(1)}. {catch}")
                         continue
                     # Any other subpart with no heading holds only appendices, and at most an
                     # empty [Reserved] element.

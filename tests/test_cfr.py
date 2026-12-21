@@ -213,6 +213,8 @@ def test_a_reserved_subpart_without_a_heading():
     lines, units = part_lines(ET.fromstring(xml), 99)
     assert lines[-1] == "## Part 99, Subpart B. Vessels [Reserved]"
     assert units == 2
+    bare = xml.replace("Subpart B\u2014Vessels [Reserved]", "Subpart B [Reserved]")
+    assert part_lines(ET.fromstring(bare), 99)[0][-1] == "## Part 99, Subpart B. [Reserved]"
     bad = xml.replace("Vessels [Reserved]", "Vessels")
     with pytest.raises(LayoutError, match="without a heading"):
         part_lines(ET.fromstring(bad), 99)
@@ -238,3 +240,8 @@ def test_an_operative_appendix_that_modifies_another():
         "408.1 General, Limited-use elevators shall comply with 408.",
     ]
     assert units == 2
+
+
+def test_a_table_note_follows_the_rows():
+    xml = "<GPOTABLE><ROW><ENT>4 receivers.<SU>1</SU></ENT></ROW><TNOTE><SU>1</SU> Or fraction thereof.</TNOTE></GPOTABLE>"
+    assert paragraphs(ET.fromstring(dedent(xml))) == ["4 receivers.1", "1 Or fraction thereof."]
