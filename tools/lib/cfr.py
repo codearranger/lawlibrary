@@ -43,7 +43,7 @@ def dedent(text: str) -> str:
 _HTML: dict[str, str | None] = {
     "P": "p", "FP": "p", "HD": "p", "TTITLE": "p", "CITA": "p", "APPRO": "p", "RESERVED": "p",
     "PARAUTH": "p", "TNOTE": "p", "SECTNO": "p", "SUBJECT": "p", "EAR": "p",
-    "NOTE": "div", "EDNOTE": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
+    "NOTE": "div", "EDNOTE": "div", "EFFDNOTP": "div", "EXTRACT": "div", "EXAMPLE": "div", "FTNT": "div", "AUTH": "div", "SOURCE": "div",
     "GPOTABLE": "table", "BOXHD": "tr", "ROW": "tr", "CHED": "td", "ENT": "td", "LI": "li",
     "E": "", "SU": "", "FTREF": "", "FR": "",
     "PRTPAGE": None, "GPH": None, "GID": None,
@@ -74,7 +74,9 @@ HANDLED: dict[str, str] = {
              "information. It is kept under a notes heading.",
     "NOTE": "A note printed in the text of a section or an appendix is kept in place, as the text "
             "around it is.",
-    "EDNOTE": "An editorial note printed with an appendix. It is kept under a notes heading.",
+    "EDNOTE": "An editorial note printed with a section or an appendix. It is kept under a notes heading.",
+    "EFFDNOTP": "An effective date note printed with a section (\"At 89 FR 20132, Mar. 21, 2024, "
+                "§ 64.604 was amended, delayed indefinitely.\"). It is kept under a notes heading.",
     "PARAUTH": "A citation the file sets as a paragraph of its own after the paragraph it supports "
                "(\"(S. Rept. 101-116 at 54).\"). It is kept as a paragraph in place.",
     "TNOTE": "A note under a table, which a footnote mark in its cells refers to. It is kept as a "
@@ -84,7 +86,7 @@ HANDLED: dict[str, str] = {
 # Structural elements: read by the functions here, never recorded as markup.
 STRUCTURE = {"PART", "SUBPART", "SECTION", "APPENDIX", "CONTENTS"}
 
-_NOTE_IN_SECTION = {"CITA", "APPRO", "EDNOTE"}
+_NOTE_IN_SECTION = {"CITA", "APPRO", "EDNOTE", "EFFDNOTP"}
 _TEXT_IN_SECTION = {"P", "FP", "HD", "NOTE", "EXTRACT", "EXAMPLE", "GPOTABLE", "RESERVED", "FTNT"}
 
 SECTNO = re.compile(r"^§§?\s?(\d+\.\d+[a-z]?(?:[-–]\d+\.\d+[a-z]?)?)$")

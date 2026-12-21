@@ -245,3 +245,13 @@ def test_an_operative_appendix_that_modifies_another():
 def test_a_table_note_follows_the_rows():
     xml = "<GPOTABLE><ROW><ENT>4 receivers.<SU>1</SU></ENT></ROW><TNOTE><SU>1</SU> Or fraction thereof.</TNOTE></GPOTABLE>"
     assert paragraphs(ET.fromstring(dedent(xml))) == ["4 receivers.1", "1 Or fraction thereof."]
+
+
+def test_an_effective_date_note_stands_under_notes():
+    xml = PART.replace(
+        "<P>(b) After the note.</P>",
+        "<P>(b) After the note.</P><EFFDNOTP><HD>Effective Date Note:</HD><P>At 2 FR 3, delayed.</P></EFFDNOTP>",
+    )
+    lines, _ = part_lines(ET.fromstring(xml), 99)
+    at = lines.index("(b) After the note.")
+    assert lines[at + 1 : at + 4] == [notes_heading(), "Effective Date Note:", "At 2 FR 3, delayed."]
