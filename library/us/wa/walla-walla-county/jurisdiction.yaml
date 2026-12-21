@@ -1,0 +1,49 @@
+id: us/wa/walla-walla-county
+name: Walla Walla County
+description: >-
+  Law of Walla Walla County, Washington. A city or town that lies in the county is a separate
+  jurisdiction under us/wa and names this county in within. The county's courts, when filed,
+  sit under courts/.
+level: county
+parent: us/wa
+ocd_id: ocd-division/country:us/state:wa/county:walla_walla
+fips_code: "53071"
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: overview
+    text: >-
+      RCW 36.04.360 says that "Walla Walla county shall consist of the territory bounded as
+      follows, to wit:", and then gives the boundary.
+    sources:
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=36.04.360
+    verified: 2026-12-21
+  - topic: hierarchy
+    text: >-
+      The state constitution says that any county may frame a "Home Rule" charter "subject to
+      the Constitution and laws of this state". It also says that any county may make and
+      enforce within its limits "all such local police, sanitary and other regulations as are
+      not in conflict with general laws".
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+    verified: 2026-12-21
+official_sources:
+  - name: Walla Walla County official website
+    url: https://www.wwcowa.gov/
+    kind: portal
+    notes: >-
+      The county's home page. It links the online county code (see the next entry). Read by the
+      probe on 2026-12-21.
+  - name: Walla Walla County Code (online)
+    url: https://library.municode.com/wa/walla_walla_county/codes/code_of_ordinances
+    kind: code
+    notes: >-
+      Refused by the probe on 2026-12-21: robots.txt on library.municode.com carries
+      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county's
+      home page. Recorded so that a person can follow it. No statement cites it.
+  - name: Archived Ordinances (Walla Walla County Commissioners)
+    url: https://www.wwcowa.gov/government/commissioners/ordinances.php
+    kind: legislation
+    notes: >-
+      The county's own document center of archived ordinances. Read by the probe on 2026-12-21.
