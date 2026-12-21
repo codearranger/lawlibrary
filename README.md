@@ -39,6 +39,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `int` | International | international |
 | `us` | United States | country |
 | `us/wa` | Washington | state |
+| `us/wa/auburn` | Auburn | municipality |
 | `us/wa/king-county` | King County | county |
 | `us/wa/pierce-county` | Pierce County | county |
 | `us/wa/seattle` | Seattle | municipality |
