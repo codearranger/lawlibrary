@@ -1,0 +1,46 @@
+id: us/corpora/cfr-title-49
+title: 'Code of Federal Regulations, Title 49: Transportation'
+jurisdiction: us
+type: regulation
+authority: U.S. Government Publishing Office (govinfo.gov)
+description: Title 49 of the Code of Federal Regulations, Transportation, as published in the 2025 annual edition on govinfo.gov.
+source_urls:
+- https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xml/CFR-2025-title49-vol1-part37.xml
+- https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xml/CFR-2025-title49-vol1-part38.xml
+- https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xml/CFR-2025-title49-vol1-part39.xml
+license:
+  status: public-domain
+  basis: us-federal-work
+  terms_url: https://www.govinfo.gov/about/policies
+  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+text_status: consolidated
+source_updated: null
+currency_note: Each file's metadata gives the date "2025-10-01" for its volume, Title 49, Volume 1, of the 2025 edition of the Code of Federal Regulations. The files state no other date. The server's Last-Modified header gives the same day, 2026-11-08, for every file read.
+retrieved: '2026-12-21'
+puller: pullers/us/cfr_title_49.py
+status: partial
+coverage_notes: 'Holds Parts 37, 38 and 39 of Title 49 and no other part of it. Section 37.1 says "The purpose of this part is to implement the transportation and related provisions of titles II and III of the Americans with Disabilities Act of 1990." Section 38.1 says "This part provides minimum guidelines and requirements for accessibility standards in part 37 of this title for transportation vehicles required to be accessible by the Americans With Disabilities Act (ADA) of 1990". Section 39.1 says "The purpose of this Part is to carry out the Americans with Disabilities Act and Section 504 of the Rehabilitation Act of 1973 with respect to passenger vessels." The source is the 2025 edition of the Code of Federal Regulations, which the U.S. Government Publishing Office publishes on govinfo.gov as one XML file per part; each file''s metadata gives the date "2025-10-01". On 2026-12-20 a request for an eCFR page, https://www.ecfr.gov/current/title-28/chapter-I/part-36, was redirected to https://unblock.federalregister.gov/, so no text is taken from eCFR. Each part''s sections are held as printed, under its subpart headings; Subpart E of Part 39, "Accessibility of Vessels", is reserved and holds no sections. Under the notes headings are the authority and source notes of each part and subpart, and the source note and approval note of each section. The appendices are held one document each. Two are held as text, because a section of Part 37 sets requirements in them: Appendix A to Subpart H of Part 37, the Service Request Form that section 37.213 says the operator "shall complete", and Appendix A to Part 37, the modifications that section 37.9(a)(1) applies to "appendices B and D to 36 CFR part 1191". The others stand whole under a notes heading: Appendices B to E to Part 37, and the Appendix to Part 38, "Guidance Material". The Figures to Part 38 are not held: the file holds them only as 4 graphics. The 2 graphics in Appendix D to Part 37 are left out, because the library holds no images. Each part''s table of contents is left out. Appendices B and D to 36 CFR part 1191, which section 37.9 applies, are not in this corpus.'
+unit_heading: ^(49 CFR \d+\.\d+[a-z]?([-–]\d+\.\d+[a-z]?)?(\. .+)?|Appendix [A-Z] to Part \d+, [A-Z]?\d{3,4}(\.\d+)*\. .+)$
+markup:
+  CITA: The source note of a section or an appendix (the Federal Register citations that made and amended it). It is kept under a notes heading.
+  E: Emphasis (a change of type face) sets, for example, paragraph headings and defined terms. The words are kept as plain text.
+  EAR: The running head of a part or an appendix ("Pt. 36, App. A"). It is left out; the heading says the same.
+  FR: A fraction after a whole number. It is kept as the file writes it (1/2), parted from the whole number by a space.
+  FTNT: A footnote. It is kept as paragraphs at the place the file gives it.
+  FTREF: Marks a superscript as a reference to a footnote. Nothing is added for it.
+  GPH: 'A graphic (a figure or a drawing). The library holds no images: the graphic and the name of its image file are left out.'
+  GPOTABLE: 'A table is kept as paragraphs: its title, then one paragraph per row with the cells separated by a vertical bar. Column headings are the first row.'
+  PARAUTH: A citation the file sets as a paragraph of its own after the paragraph it supports ("(S. Rept. 101-116 at 54)."). It is kept as a paragraph in place.
+  PRTPAGE: A page break of the printed volume, with its page number. It is left out.
+  SU: A superscript is a footnote mark in the text or at the head of a footnote. Its digits stay in the text; where the file sets the mark on a line of its own, a space parts it from the word before.
+documents:
+- part-37.md
+- part-37-subpart-h-appendix-a.md
+- part-37-appendix-a.md
+- part-37-appendix-b.md
+- part-37-appendix-c.md
+- part-37-appendix-d.md
+- part-37-appendix-e.md
+- part-38.md
+- part-38-appendix.md
+- part-39.md
