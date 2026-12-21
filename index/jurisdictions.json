@@ -139,6 +139,7 @@
         }
       ],
       "children": [
+        "us/wa/auburn",
         "us/wa/king-county",
         "us/wa/pierce-county",
         "us/wa/seattle",
@@ -192,6 +193,94 @@
       "path": "library/us/wa",
       "record": "library/us/wa/jurisdiction.yaml",
       "catalog": "index/catalog/us/wa.json"
+    },
+    {
+      "id": "us/wa/auburn",
+      "name": "Auburn",
+      "official_name": null,
+      "level": "municipality",
+      "kind": null,
+      "parent": "us/wa",
+      "within": [
+        "us/wa/king-county",
+        "us/wa/pierce-county"
+      ],
+      "member_of": [],
+      "applicable": [
+        {
+          "id": "us/wa/auburn",
+          "relation": "self"
+        },
+        {
+          "id": "us/wa/king-county",
+          "relation": "within"
+        },
+        {
+          "id": "us/wa/pierce-county",
+          "relation": "within"
+        },
+        {
+          "id": "us/wa",
+          "relation": "ancestor"
+        },
+        {
+          "id": "us",
+          "relation": "ancestor"
+        },
+        {
+          "id": "int",
+          "relation": "ancestor"
+        }
+      ],
+      "children": [],
+      "children_planned": [],
+      "iso_code": null,
+      "ocd_id": "ocd-division/country:us/state:wa/place:auburn",
+      "fips_code": "5303180",
+      "legal_system": "common-law",
+      "languages": [
+        "en"
+      ],
+      "corpora": [],
+      "courts": [],
+      "courts_serving": [
+        {
+          "court": "us/wa/king-county/courts/district-court",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/wa/king-county/courts/superior-court",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/wa/courts/court-of-appeals",
+          "via": "us/wa/king-county",
+          "divisions": [
+            "Division One",
+            "Division Two"
+          ]
+        },
+        {
+          "court": "us/wa/courts/supreme-court",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/wawd",
+          "via": "us/wa/king-county"
+        },
+        {
+          "court": "us/courts/ca9",
+          "via": "us/wa"
+        },
+        {
+          "court": "us/courts/scotus",
+          "via": "us"
+        }
+      ],
+      "courts_within": [],
+      "path": "library/us/wa/auburn",
+      "record": "library/us/wa/auburn/jurisdiction.yaml",
+      "catalog": null
     },
     {
       "id": "us/wa/king-county",

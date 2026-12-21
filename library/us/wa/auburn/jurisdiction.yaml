@@ -1,0 +1,59 @@
+id: us/wa/auburn
+name: Auburn
+description: >-
+  Law of the City of Auburn, Washington. Auburn sits under the state, not under a county: the
+  two counties it lies in, King and Pierce, are named in within.
+level: municipality
+parent: us/wa
+within:
+- us/wa/king-county
+- us/wa/pierce-county
+ocd_id: ocd-division/country:us/state:wa/place:auburn
+fips_code: '5303180'
+legal_system: common-law
+languages:
+- en
+notes:
+  - topic: placement
+    text: >-
+      Auburn lies in two counties. King County lists Auburn on its page "King County cities,
+      towns and unincorporated areas". Pierce County's directory of cities and towns lists the
+      "City of Auburn" with a population figure "(+63,050 in King County)". These two lists are what the within relation rests on.
+    sources:
+      - https://kingcounty.gov/en/dept/dph/about-king-county/about-public-health/jurisdictions/king-county-cities-towns
+      - https://www.piercecountywa.gov/BusinessDirectoryII.aspx?lngBusinessCategoryID=23
+    verified: 2026-12-21
+  - topic: hierarchy
+    text: >-
+      The state constitution says that "Any county, city, town or township may make and enforce
+      within its limits all such local police, sanitary and other regulations as are not in
+      conflict with general laws."
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+    verified: 2026-12-21
+  - topic: lawmaking
+    text: >-
+      The city's own page says that "Ordinances are formal written actions of the City Council
+      and are the laws of the City", and that they "are codified as the Auburn City Code". The
+      code itself is published on a site that this library's client is not given (see
+      official_sources), so it was not read.
+    sources:
+      - https://www.auburnwa.gov/city_hall/city_code_ordinances_resolutions
+    verified: 2026-12-21
+official_sources:
+  - name: City Code, Ordinances, & Resolutions (City of Auburn)
+    url: https://www.auburnwa.gov/city_hall/city_code_ordinances_resolutions
+    kind: portal
+    notes: >-
+      The city's own page for its code, ordinances and resolutions. It links the Auburn City
+      Code. Read by the probe on 2026-12-21: OPEN. The lawmaking note quotes it and names it as
+      the city's words.
+  - name: Auburn City Code (online)
+    url: https://auburn.municipal.codes/
+    kind: code
+    notes: >-
+      Linked from the city's page above. The probe refused this address on 2026-12-21: robots.txt
+      on auburn.municipal.codes reserves a use of its pages (Content-Signal: ai-train=no) and
+      turns away named AI readers. Nothing on that site was read. Recorded so that a person can
+      follow it. No statement cites it.
+case_law_sources: []
