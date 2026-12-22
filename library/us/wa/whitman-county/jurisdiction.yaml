@@ -1,0 +1,60 @@
+id: us/wa/whitman-county
+name: Whitman County
+description: >-
+  Law of Whitman County, Washington. A city or town that lies in the county is a separate
+  jurisdiction under us/wa and names this county in within. The county's courts, when filed,
+  sit under courts/.
+level: county
+parent: us/wa
+ocd_id: ocd-division/country:us/state:wa/county:whitman
+fips_code: "53075"
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: overview
+    text: >-
+      RCW 36.04.380 says that "Whitman county shall consist of the territory bounded as
+      follows, to wit:", and then gives the boundary.
+    sources:
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=36.04.380
+    verified: 2026-12-21
+  - topic: lawmaking
+    text: >-
+      The county's own page says that "The Whitman County Board of Commissioners serve as the
+      executive and legislative authority for Whitman County, Washington", and that "The Board
+      is responsible for adopting, amending and repealing all county ordinances". These are the
+      county's own words. The county code is published on a site that this library's client is
+      not given (see official_sources), so it was not read.
+    sources:
+      - https://www.whitmancounty.gov/367/Board-of-Whitman-County-Commissioners
+    verified: 2026-12-21
+  - topic: hierarchy
+    text: >-
+      The state constitution says that any county may frame a "Home Rule" charter "subject to
+      the Constitution and laws of this state". It also says that any county may make and
+      enforce within its limits "all such local police, sanitary and other regulations as are
+      not in conflict with general laws".
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+    verified: 2026-12-21
+official_sources:
+  - name: Whitman County official website
+    url: https://www.whitmancounty.gov/
+    kind: portal
+    notes: >-
+      The county's home page. It links the online county code (see the next entry). Read by the
+      probe on 2026-12-21.
+  - name: Whitman County Code (online)
+    url: https://library.municode.com/wa/whitman_county/codes/code_of_ordinances
+    kind: code
+    notes: >-
+      Refused by the probe on 2026-12-21: robots.txt on library.municode.com carries
+      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county's
+      home page. Recorded so that a person can follow it. No statement cites it.
+  - name: Board of Whitman County Commissioners
+    url: https://www.whitmancounty.gov/367/Board-of-Whitman-County-Commissioners
+    kind: other
+    notes: >-
+      The board's own page. Read by the probe on 2026-12-21. The lawmaking note quotes it and
+      names it as the county's words.
