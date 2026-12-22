@@ -47,10 +47,11 @@ The probe prints the publisher's rules for automated readers before anything els
 python3 tools/probe.py --rules https://www.un.org/en/about-us/un-charter/full-text
 ```
 
-When its verdict is `OPEN`, go on to step 5.
+When its verdict is `OPEN`, go on to step 5. If the probe printed `ai-train=no`, the page may
+still be read, because the library trains no model: quote the signal in the licence `notes`.
 
 When it is `REFUSED` by robots.txt (the path is disallowed, a `Content-Signal` line says no to
-a use, or the page is closed to named AI readers), the publisher has reserved something that
+a use other than training, or the page is closed to named AI readers), the publisher has reserved something that
 the terms page may not mention. Do not weigh that reservation against the status of the text,
 and do not look for a way around it. Record it and stop:
 

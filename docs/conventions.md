@@ -489,8 +489,12 @@ file anew on each request cannot be fingerprinted that way, and `--twice` says s
   | robots.txt says | Why it stops a puller |
   |---|---|
   | The page is disallowed for this client | The site asked not to be fetched |
-  | A `Content-Signal` says no to a use (`ai-train=no`, `ai-input=no`, `search=no`) | The library copies the text into a public repository, where no later reader sees the publisher's condition |
+  | A `Content-Signal` says no to a use, other than training (`ai-input=no`, `search=no`) | The library copies the text into a public repository, where no later reader sees the publisher's condition |
   | The page is closed to an AI reader by name (the list is `AI_READERS` in `tools/lib/pull.py`) | The library is read by AI agents, so a door closed to one of them is closed to its puller |
+
+  `ai-train=no` alone does not stop a fetch. It reserves the pages from training a model, and
+  the library trains none. The probe still prints the signal, and a corpus pulled from such a
+  site quotes it in its licence `notes`, so that a later reader of the text sees it.
 
   None of the three is worked around. The corpus stays a stub, its licence fields record what
   the site said, and a person decides. `python3 tools/probe.py <url>` shows what a site says

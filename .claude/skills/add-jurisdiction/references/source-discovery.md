@@ -78,7 +78,7 @@ python3 tools/probe.py --text 'Superior Court' --context 300 https://kingcounty.
 ## When a site refuses
 
 The probe says `REFUSED` when robots.txt disallows the page, when a `Content-Signal` line
-reserves a use of the site's pages, when the page is closed to AI readers, when the site
+reserves a use of the site's pages other than training, when the page is closed to AI readers, when the site
 answers 401, 403 or 429, or when it redirects this client to an error page.
 
 - Do not work around it: no other tool, no other client name, no proxy, no headless browser

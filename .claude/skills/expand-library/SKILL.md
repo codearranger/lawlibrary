@@ -15,7 +15,7 @@ description: >
   in its own voice stands on a quote from its source, and each unit ends
   with tools/check_unit.py. Project-scoped maintainer skill; not shipped
   in the plugin.
-version: 0.3.3
+version: 0.3.4
 ---
 
 # Expand the Library
@@ -119,7 +119,7 @@ Two tools serve every skill:
   rely on the text. An honest "partial" is worth more than an optimistic "complete".
 - **Fetch as a guest.** Pages are read only through `tools/probe.py` and the pullers. They ask
   robots.txt, keep to the site's crawl delay, send a generic client name, and stop when the
-  site disallows the page, reserves a use of its pages with a `Content-Signal`, or closes the
+  site disallows the page, reserves a use other than training with a `Content-Signal`, or closes the
   page to AI readers. Never work around a refusal with another tool, another client name or
   a copy found elsewhere. Leave a stub, say what was tried in `coverage_notes`, and let a
   person decide.

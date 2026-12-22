@@ -29,7 +29,8 @@ python3 tools/coverage_report.py
    `restricted-pointer-only`.
 5. **Fetch as a guest.** Read a publisher's page only with `tools/probe.py` or a puller: one
    request at a time, a generic User-Agent, robots.txt respected, including a `Content-Signal`
-   that reserves a use of the pages. Do not work around a site that refuses automated readers.
+   that reserves a use of the pages (`ai-train=no` does not stop a fetch: the library trains no
+   model). Do not work around a site that refuses automated readers.
 6. **Do not weaken a check.** If the validator, the verbatim check or a test fails, the content
    is wrong until shown otherwise.
 
