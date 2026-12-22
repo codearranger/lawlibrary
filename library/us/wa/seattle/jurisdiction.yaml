@@ -50,16 +50,15 @@ official_sources:
     url: https://library.municode.com/wa/seattle/codes/municipal_code?nodeId=THCHSE
     kind: charter
     notes: >-
-      Linked from the City Clerk's page. The probe refused this address on 2026-12-20: robots.txt
-      on library.municode.com reserves a use of its pages (Content-Signal: ai-train=no) and turns
-      away named AI readers. Nothing on that site was read. Recorded so that a person can follow
-      it. No statement cites it.
+      Linked from the City Clerk's page. The probe refused this address on 2026-12-22: could not
+      fetch it (HTTP Error 403: Forbidden). Nothing on that site was read. Recorded so that a
+      person can follow it. No statement cites it.
   - name: Seattle Municipal Code (Municode)
     url: https://library.municode.com/wa/seattle/codes/municipal_code
     kind: code
     notes: >-
-      Linked from the City Clerk's page. The probe refused this address on 2026-12-20 for the same
-      reason as the charter entry (Content-Signal: ai-train=no). Nothing on that site was read.
+      Linked from the City Clerk's page. The probe refused this address on 2026-12-22 for the same
+      reason as the charter entry (HTTP Error 403: Forbidden). Nothing on that site was read.
       Recorded so that a person can follow it. No statement cites it.
   - name: Seattle's Form of Government (City Clerk)
     url: https://www.seattle.gov/city-clerk/agendas-and-legislative-resources/seattles-form-of-government

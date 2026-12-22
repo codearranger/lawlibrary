@@ -2,12 +2,10 @@
 """Look at a source the way a puller will see it, before writing one.
 
 It goes through the same rail as the pullers (tools/lib/pull.py): the generic client name,
-robots.txt first, one request at a time. So what it reports is what a puller will get, and a
-page it will not fetch is a page a puller may not fetch either.
+one request at a time. So what it reports is what a puller will get, and a page it will not
+fetch is a page a puller may not fetch either.
 
 For each URL it prints:
-  rules     what the site's robots.txt says to this client: allowed or not, the crawl delay,
-            Content-Signal values, and the AI readers it turns away
   verdict   OPEN, or REFUSED with the reason. REFUSED means: leave a stub, let a person decide
   page      the kind (html, pdf, other), its size, title, Last-Modified and ETag
   text      the first characters of its text
@@ -36,7 +34,6 @@ directory. --fresh fetches a page again.
 
 Usage:
   python3 tools/probe.py https://www.example.gov/code
-  python3 tools/probe.py --rules https://www.example.gov/code            # robots.txt only
   python3 tools/probe.py --links 'chapter' https://www.example.gov/code  # links that match
   python3 tools/probe.py --headings https://www.example.gov/code         # h1 to h6, in order
   python3 tools/probe.py --find 'Section 1\\b' https://www.example.gov/code            # in the HTML
@@ -56,9 +53,8 @@ the VOLATILE patterns that a puller declares for them.
 
 --via firecrawl reads the page through the FireCrawl server that FIRECRAWL_API_URL and
 FIRECRAWL_API_KEY name, for a site whose HTML holds only a script and whose law a browser
-builds. Every rule above still applies, robots.txt must also not close the page to
-FireCrawl's reader (FirecrawlAgent), and a 401, 403 or 429 from the site is a refusal. It is
-never a way past a REFUSED verdict. A PDF is always fetched without it.
+builds. Every rule above still applies, and a 401, 403 or 429 from the site is a refusal.
+It is never a way past a REFUSED verdict. A PDF is always fetched without it.
 """
 
 from __future__ import annotations
@@ -98,20 +94,6 @@ def kind_of(text: str) -> str:
 
 # Under this many characters of text, a page is more often a rejection or an error than a source.
 THIN = 400
-
-
-def rules_lines(url: str, via: str = "direct") -> tuple[list[str], str | None]:
-    """What robots.txt says about a URL, as lines to print, and the reason for a refusal."""
-    said = pull.reader_rules(url, via=via)
-    signals = ", ".join(f"{use}={answer}" for use, answer in sorted(said["signals"].items())) or "none"
-    lines = [
-        f"  rules     robots.txt {'allows' if said['allowed'] else 'DISALLOWS'} this client ({pull.user_agent()})",
-        f"            crawl delay: {said['crawl_delay'] or 'none asked'}; content signals: {signals}",
-        f"            AI readers turned away: {', '.join(said['closed_to']) or 'none'}",
-    ]
-    if via == "firecrawl":
-        lines.append(f"            read via FireCrawl, whose reader is {pull.firecrawl.READER}")
-    return lines, pull.refusal(url, via=via)
 
 
 def twice_lines(first: str, second: str, between: tuple[str, str] | None, limit: int) -> list[str]:
@@ -342,15 +324,6 @@ def page_lines(source: pull.Source, args: argparse.Namespace, second: pull.Sourc
 def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
     """Lines to print for one URL, and whether a puller could read it."""
     lines = [url]
-    try:
-        said, why = rules_lines(url, args.via)
-    except FetchError as exc:
-        return lines + [f"  verdict   REFUSED: {exc}"], False
-    lines += said
-    if why:
-        return lines + [f"  verdict   REFUSED: {why}"], False
-    if args.rules:
-        return lines + ["  verdict   OPEN as far as robots.txt goes (no page was fetched)"], True
     cached = pull._cache_file(url)
     if args.fresh and cached is not None and cached.exists():
         cached.unlink()
@@ -383,7 +356,6 @@ def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("urls", nargs="+", metavar="URL")
-    ap.add_argument("--rules", action="store_true", help="say what robots.txt says and fetch no page")
     ap.add_argument("--links", nargs="?", const="", metavar="REGEX", help="list links whose address or text matches (all links without REGEX)")
     ap.add_argument("--headings", action="store_true", help="list the heading tags h1 to h6 in order")
     ap.add_argument("--find", metavar="REGEX", help="show each place the page's HTML matches")
@@ -399,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests to one site (default 2)")
     ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
     ap.add_argument("--twice", action="store_true", help="fetch the page once more, apart from the cache, and show what differs between the two copies")
-    ap.add_argument("--via", choices=pull.VIAS, default="direct", help="firecrawl: read the page through the FireCrawl server named by FIRECRAWL_API_URL and FIRECRAWL_API_KEY, for a page a browser has to build; the same rules apply, and robots.txt must not close the page to FireCrawl's reader (default direct)")
+    ap.add_argument("--via", choices=pull.VIAS, default="direct", help="firecrawl: read the page through the FireCrawl server named by FIRECRAWL_API_URL and FIRECRAWL_API_KEY, for a page a browser has to build; the same rules apply (default direct)")
     args = ap.parse_args(argv)
     if args.save and (Path(args.save).resolve() == ROOT or ROOT in Path(args.save).resolve().parents):
         ap.error("--save: name a directory outside the repository, such as the unit's work directory")

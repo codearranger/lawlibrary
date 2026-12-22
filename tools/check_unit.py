@@ -36,7 +36,7 @@ The evidence file is a YAML list kept outside the repository. An entry is one of
 
   - source: the source as the record cites it, an address or a library reference
     quote: one unbroken passage copied from it, 30 characters or more
-  - source: an address this client is not given (robots.txt, a 401, 403 or 429, a redirect)
+  - source: an address this client is not given (a 401, 403 or 429, a redirect)
     linked_from: an official page that can be read and that links to it
 
 Copy a quote from what tools/probe.py prints for a page with its --text option, or from what
@@ -312,15 +312,13 @@ def stands_in(text: str, quote: str) -> str:
 def read_address(address: str, seen: dict[str, tuple[str, str]]) -> tuple[str, str]:
     """How an address answers this client, through the rail:
 
-    ``("open", the page)``; ``("refused", why)`` when robots.txt keeps the rail from reading it;
-    ``("blocked", why)`` when the site turns this client away or sends it elsewhere (401, 403,
-    429, a redirect); ``("dead", why)`` for anything else.
+    ``("open", the page)``; ``("blocked", why)`` when the site turns this client away or sends
+    it elsewhere (401, 403, 429, a redirect); ``("dead", why)`` for anything else.
     """
     if address not in seen:
         try:
             with contextlib.redirect_stdout(io.StringIO()):
-                why = pull.refusal(address)
-                seen[address] = ("refused", why) if why else ("open", _page_text(pull.fetch_source(address, quiet=True)))
+                seen[address] = ("open", _page_text(pull.fetch_source(address, quiet=True)))
         except pull.LayoutError as exc:
             seen[address] = ("blocked", str(exc))
         except pull.FetchError as exc:
@@ -412,7 +410,7 @@ def sources_check(changed: dict[str, str], base: str, root: Path, evidence: Path
             if statement["sources"]:
                 detail += [where, f"  says | {_clip(statement['text'], 500)}"]
             for source in statement["sources"]:
-                if _ADDRESS.fullmatch(source) and read_address(source, seen)[0] in ("refused", "blocked"):
+                if _ADDRESS.fullmatch(source) and read_address(source, seen)[0] != "open":
                     problems.append(f"{where}: {source} is a page this client is not given, so a statement cannot rest on it")
                 elif source in stands:
                     detail += [f"  from {source}"] + [f"       | {_clip(quote, 500)}" for quote in stands[source]]
@@ -642,12 +640,11 @@ def cut_short(root: Path, corpus: str, puller: str, cache: str, timeout: int) ->
             pages = 0
             for entry in sorted(Path(cache).glob("*.json")):
                 page = pull.read_cached(entry)
-                if not page.url.endswith("/robots.txt"):
-                    if page.data is not None:
-                        page.data = page.data[: int(len(page.data) * fraction)]
-                    else:
-                        page.text = page.text[: int(len(page.text) * fraction)]
-                    pages += 1
+                if page.data is not None:
+                    page.data = page.data[: int(len(page.data) * fraction)]
+                else:
+                    page.text = page.text[: int(len(page.text) * fraction)]
+                pages += 1
                 pull.write_cached(Path(tmp) / entry.name, page)
             if not pages:
                 return f"{corpus}: the cache at {cache} holds no pages, so the puller's guards were not tried", ""

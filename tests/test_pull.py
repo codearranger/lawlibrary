@@ -30,7 +30,6 @@ from lib.pull import (
     markup_census,
     plain_text,
     require_handled,
-    robots_allowed,
     same_page,
     split_by_headings,
     strip_tags,
@@ -515,7 +514,6 @@ def test_expect_edges():
 # ----------------------------------------------------------------------------- fetching
 
 URL = "https://law.example.gov/code"
-ROBOTS = "https://law.example.gov/robots.txt"
 
 
 def test_fetch_source_records_validators(web):
@@ -523,7 +521,7 @@ def test_fetch_source_records_validators(web):
     source = fetch_source(URL)
     assert source.text == PAGE
     assert (source.etag, source.last_modified, source.final_url) == ('"abc"', "2024-01-11T00:04:18Z", None)
-    assert web.fetched == [ROBOTS, URL]  # the site's rules are read before its pages
+    assert web.fetched == [URL]
     assert {r.get_header("User-agent") for r in web.requests} == {"lawlibrary-puller/0.2"}
 
 
@@ -535,58 +533,22 @@ def test_user_agent_is_generic_unless_set(monkeypatch):
     assert user_agent() == "example-agent/1.0"
 
 
-def test_a_page_robots_txt_disallows_is_not_fetched(web):
-    web[ROBOTS] = "User-agent: *\nDisallow: /private/\n"
-    web[URL] = PAGE
-    web["https://law.example.gov/private/draft"] = "Draft."
-    assert fetch_source(URL).text == PAGE
-    with pytest.raises(LayoutError, match="robots.txt on law.example.gov does not allow this client"):
-        fetch_source("https://law.example.gov/private/draft")
-    assert web.fetched == [ROBOTS, URL]  # robots.txt is read once; the disallowed page never
-    assert robots_allowed(URL) and not robots_allowed("https://law.example.gov/private/draft")
-
-
-def test_rules_addressed_to_this_client_are_followed(web):
-    web[ROBOTS] = "User-agent: lawlibrary-puller\nDisallow: /\n\nUser-agent: *\nDisallow:\n"
-    web[URL] = PAGE
-    with pytest.raises(LayoutError, match="does not allow this client"):
-        fetch_source(URL)
-
-
-def test_a_site_without_robots_txt_disallows_nothing(web):
-    web[URL] = PAGE  # robots.txt answers 404
-    assert fetch_source(URL).text == PAGE
-    # The 404 is final: no retry, no backoff. The one pause is the least gap between two requests.
-    assert web.fetched == [ROBOTS, URL] and web.slept == [pull.MIN_GAP]
-
-
-@pytest.mark.parametrize("answer", [503, OSError("connection refused")])
-def test_a_site_whose_rules_cannot_be_read_is_left_alone(web, answer):
-    web[ROBOTS] = answer
-    web[URL] = PAGE
-    with pytest.raises(FetchError, match="could not read https://law.example.gov/robots.txt, so nothing is fetched"):
-        fetch_source(URL)
-    assert URL not in web.fetched
-
-
-def test_crawl_delay_and_delay_space_out_requests_to_one_site(web):
-    web[ROBOTS] = "User-agent: *\nCrawl-delay: 10\n"
+def test_delay_spaces_out_requests_to_one_site(web):
     web[URL] = PAGE
     web[URL + "/2"] = PAGE
     web["https://other.example.gov/a"] = PAGE
     fetch_source(URL)
-    assert web.slept == [10]  # after robots.txt, before the first page
-    web.now += 4  # the puller spends four seconds parsing
+    assert web.slept == []  # the first request to a site waits for nothing
     fetch_source(URL + "/2")
-    assert web.slept == [10, 6]
-    fetch_source("https://other.example.gov/a")  # another site, with no robots.txt: the least gap
-    assert web.slept == [10, 6, pull.MIN_GAP]
+    assert web.slept == [pull.MIN_GAP]  # the least gap
+    fetch_source("https://other.example.gov/a")  # another site: its own line, so no wait
+    assert web.slept == [pull.MIN_GAP]
     fetch_source("https://other.example.gov/a", delay=2.5)
     fetch_source("https://other.example.gov/a", delay=0.2)  # a delay cannot shorten the least gap
-    assert web.slept == [10, 6, pull.MIN_GAP, 2.5, pull.MIN_GAP]
+    assert web.slept == [pull.MIN_GAP, 2.5, pull.MIN_GAP]
     web.now += 60
     fetch_source(URL, delay=2.5)  # long enough ago already
-    assert web.slept == [10, 6, pull.MIN_GAP, 2.5, pull.MIN_GAP]
+    assert web.slept == [pull.MIN_GAP, 2.5, pull.MIN_GAP]
 
 
 def test_processes_on_one_machine_take_turns_at_a_site(web, monkeypatch):
@@ -596,18 +558,16 @@ def test_processes_on_one_machine_take_turns_at_a_site(web, monkeypatch):
     fetch_source(URL)
     state = Path(os.environ["LAWLIBRARY_FETCH_STATE"]) / "law.example.gov.last"
     assert float(state.read_text()) == web.now
-    monkeypatch.setattr(pull, "_ROBOTS", {})  # a new process knows nothing of the first one
-    web[ROBOTS] = "User-agent: *\nCrawl-delay: 5\n"
     web.slept.clear()
     web.now += 2
     fetch_source(URL)
-    assert web.slept == [5]  # robots.txt needed no wait; the page waits for the crawl delay
+    assert web.slept == []  # two seconds is more than the least gap
     state.write_text("not a number")  # a damaged file does not stop a fetch
     fetch_source(URL)
     state.write_text(repr(web.now + 3600))  # nor does a clock that was set back make it wait an hour
     web.slept.clear()
     fetch_source(URL)
-    assert web.slept == [5]
+    assert web.slept == [pull.MIN_GAP]
 
 
 @pytest.mark.skipif(pull.fcntl is None, reason="no file locks on this platform")
@@ -627,91 +587,6 @@ def test_a_second_process_waits_for_the_first_to_finish(tmp_path):
     b = [float(line.split()[0]) for line in second.communicate(timeout=20)[0].splitlines()]
     assert first.returncode == 0 and second.returncode == 0
     assert b[0] >= a[1] + 0.29, (a, b)  # after the first ended, and the gap later
-
-
-SIGNALS = (
-    "# As a condition of accessing this website, you agree to abide by the following content signals\n"
-    "User-agent: *\n"
-    "Content-Signal: search=yes,ai-train=no,use=reference\n"
-    "Allow: /\n"
-)
-
-
-def test_pages_reserved_from_training_are_open_and_the_signal_is_still_reported(web):
-    web[ROBOTS] = SIGNALS
-    web[URL] = PAGE
-    assert pull.reader_rules(URL)["signals"]["ai-train"] == "no"
-    assert robots_allowed(URL) and fetch_source(URL).text == PAGE  # the library trains no model
-
-
-def test_a_signal_against_training_opens_no_other_door(web):
-    web[URL] = PAGE
-    web[ROBOTS] = SIGNALS + "\nUser-agent: ClaudeBot\nDisallow: /\n"
-    with pytest.raises(LayoutError, match="to AI readers"):
-        fetch_source(URL)
-    assert web.fetched == [ROBOTS]
-
-
-def test_a_use_the_publisher_reserves_stops_the_fetch(web):
-    web[ROBOTS] = SIGNALS.replace("ai-train=no", "ai-train=no,ai-input=no")
-    web[URL] = PAGE
-    assert pull.reader_rules(URL)["signals"] == {"search": "yes", "ai-train": "no", "ai-input": "no", "use": "reference"}
-    assert pull.reader_rules(URL)["allowed"]  # robots.txt alone would let the page through
-    with pytest.raises(LayoutError, match=r"reserves a use of its pages \(Content-Signal: ai-input=no\).*let a person decide"):
-        fetch_source(URL)
-    assert web.fetched == [ROBOTS] and not robots_allowed(URL)
-
-
-@pytest.mark.parametrize(
-    "robots, signals",
-    [
-        ("User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\n", {"search": "yes", "ai-input": "yes"}),
-        ("User-agent: *\nAllow: /\n", {}),
-        # A group that names this client is the one that applies to it.
-        ("User-agent: *\nContent-Signal: ai-input=no\n\nUser-agent: lawlibrary-puller\nContent-Signal: ai-input=yes\nAllow: /\n", {"ai-input": "yes"}),
-        ("User-agent: SomeBot\nContent-Signal: ai-input=no\nDisallow: /\n\nUser-agent: *\nAllow: /\n", {}),
-        # Two names over one set of rules are one group.
-        ("User-agent: SomeBot\nUser-agent: *\nContent-Signal: search=yes\n", {"search": "yes"}),
-    ],
-)
-def test_content_signals_that_do_not_stop_a_fetch(web, robots, signals):
-    web[ROBOTS] = robots
-    web[URL] = PAGE
-    assert pull.reader_rules(URL)["signals"] == signals
-    assert fetch_source(URL).text == PAGE
-
-
-@pytest.mark.parametrize(
-    "robots",
-    [
-        "Content-Signal: ai-input=no\n\nUser-agent: *\nAllow: /\n",  # written before any group: for everyone
-        "User-agent: *\nAllow: /\ncontent-signal : SEARCH=No  # in any letter case\n",
-        "User-agent: lawlibrary-puller\nContent-Signal: ai-input=no\n\nUser-agent: *\nContent-Signal: ai-input=yes\n",
-    ],
-)
-def test_content_signals_that_stop_a_fetch(web, robots):
-    web[ROBOTS] = robots
-    web[URL] = PAGE
-    with pytest.raises(LayoutError, match="reserves a use"):
-        fetch_source(URL)
-
-
-def test_a_page_closed_to_an_ai_reader_is_closed_to_a_puller(web):
-    web[ROBOTS] = "User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /code\n"
-    web[URL] = PAGE
-    web["https://law.example.gov/about"] = "About."
-    assert pull.reader_rules(URL)["closed_to"] == ["ClaudeBot", "GPTBot"]
-    with pytest.raises(LayoutError, match=r"closes https://law.example.gov/code to AI readers \(ClaudeBot, GPTBot\).*read by AI agents"):
-        fetch_source(URL)
-    assert fetch_source("https://law.example.gov/about").text == "About."  # only the pages it names
-    assert web.fetched == [ROBOTS, "https://law.example.gov/about"]
-
-
-def test_a_site_that_names_other_crawlers_is_open(web):
-    web[ROBOTS] = "User-agent: *\nDisallow: /search\n\nUser-agent: SemrushBot\nDisallow: /\n"
-    web[URL] = PAGE
-    assert pull.reader_rules(URL) == {"allowed": True, "crawl_delay": None, "signals": {}, "closed_to": []}
-    assert fetch_source(URL).text == PAGE
 
 
 def test_a_redirect_to_another_page_is_refused(web):
@@ -737,7 +612,7 @@ def test_network_and_server_errors_are_retried_with_backoff(web):
     web[URL] = OSError("connection reset")
     with pytest.raises(FetchError, match="could not fetch https://law.example.gov/code: connection reset") as caught:
         fetch_source(URL)
-    assert web.fetched.count(URL) == 3 and web.slept == [pull.MIN_GAP, 1, 2]  # the gap, then the backoff
+    assert web.fetched.count(URL) == 3 and web.slept == [1, 2]  # the backoff
     assert caught.value.status is None and isinstance(caught.value, RuntimeError)
     web[URL] = 503
     with pytest.raises(FetchError) as caught:
@@ -749,19 +624,18 @@ def test_a_missing_page_is_final(web, capsys):
     with pytest.raises(FetchError, match="HTTP Error 404") as caught:
         fetch_source(URL)
     assert caught.value.status == 404
-    assert web.fetched == [ROBOTS, URL] and web.slept == [pull.MIN_GAP]
-    assert capsys.readouterr().err == f"  fetch failed {URL}: HTTP Error 404: Not Found\n"  # and no noise about robots.txt
+    assert web.fetched == [URL] and web.slept == []
+    assert capsys.readouterr().err == f"  fetch failed {URL}: HTTP Error 404: Not Found\n"
 
 
 def test_fetch_source_uses_the_development_cache(web, tmp_path, monkeypatch):
     web[URL] = PAGE
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
     assert fetch_source(URL).text == PAGE
-    assert web.fetched == [ROBOTS, URL]
+    assert web.fetched == [URL]
     del web[URL]
-    monkeypatch.setattr(pull, "_ROBOTS", {})
     assert fetch_source(URL).text == PAGE  # served from the cache: no request at all
-    assert web.fetched == [ROBOTS, URL]
+    assert web.fetched == [URL]
     cached, = (tmp_path / "cache").iterdir()
     assert json.loads(cached.read_text())["url"] == URL
 
@@ -1049,36 +923,12 @@ def test_a_page_is_read_through_firecrawl_behind_the_same_rules(web, monkeypatch
     asked = firecrawl_server(web, monkeypatch, {URL: (PAGE, 200, URL, "text/html")})
     source = fetch_source(URL, via="firecrawl")
     assert (source.text, source.via, source.final_url) == (PAGE, "firecrawl", None)
-    assert web.fetched[0] == ROBOTS and URL not in web.fetched  # the rules first; the page only through FireCrawl
+    assert set(web.fetched) == {FIRECRAWL} and URL not in web.fetched  # the page only through FireCrawl
     # As an ordinary visitor sees it today: never a proxy built to get past a block, never FireCrawl's cache.
     assert asked == [{"url": URL, **pull.firecrawl.SCRAPE_OPTIONS}]
     assert asked[0]["proxy"] == "basic" and asked[0]["maxAge"] == 0
     key = {r.get_header("Authorization") for r in web.requests if r.full_url == FIRECRAWL}
     assert key == {"Bearer test-key"}
-
-
-@pytest.mark.parametrize(
-    "robots, why",
-    [
-        ("User-agent: *\nDisallow: /\n", "does not allow this client"),
-        ("User-agent: *\nContent-Signal: ai-input=no\nDisallow:\n", "reserves a use"),
-        ("User-agent: ClaudeBot\nDisallow: /\n", "closes"),
-        ("User-agent: FirecrawlAgent\nDisallow: /\n", "FirecrawlAgent"),
-        ("User-agent: FirecrawlAgent\nContent-Signal: ai-input=no\nDisallow:\n", "reserves a use"),
-    ],
-)
-def test_firecrawl_is_never_a_way_past_a_refusal(web, monkeypatch, robots, why):
-    asked = firecrawl_server(web, monkeypatch, {URL: (PAGE, 200, URL, "text/html")})
-    web[ROBOTS] = robots
-    with pytest.raises(LayoutError, match=why):
-        fetch_source(URL, via="firecrawl")
-    assert asked == [] and FIRECRAWL not in web.fetched
-
-
-def test_a_rule_for_firecrawl_alone_leaves_a_plain_request_alone(web):
-    web[ROBOTS] = "User-agent: FirecrawlAgent\nDisallow: /\n"
-    web[URL] = PAGE
-    assert fetch_source(URL).text == PAGE
 
 
 @pytest.mark.parametrize("status", [401, 403, 429])

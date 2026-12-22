@@ -52,17 +52,16 @@ official_sources:
     url: https://pierce.county.codes/Charter
     kind: charter
     notes: >-
-      Refused by the probe on 2026-12-20: robots.txt on pierce.county.codes carries
-      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county
-      page above. Recorded so that a person can follow it. No statement cites it.
+      Refused by the probe on 2026-12-22: could not fetch it (HTTP Error 403: Forbidden). Not
+      read. Linked from the county page above. Recorded so that a person can follow it. No
+      statement cites it.
   - name: Pierce County Code (online)
     url: https://pierce.county.codes/
     kind: code
     notes: >-
-      Refused by the probe on 2026-12-20: robots.txt on pierce.county.codes carries
-      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county
-      page above. Recorded so that a person can follow it. No statement cites it. The county
-      says that this is not the official source for citation.
+      Refused by the probe on 2026-12-22: could not fetch it (HTTP Error 403: Forbidden). Not
+      read. Linked from the county page above. Recorded so that a person can follow it. No
+      statement cites it. The county says that this is not the official source for citation.
   - name: Pierce County Council
     url: https://www.piercecountywa.gov/99/Pierce-County-Council
     kind: other

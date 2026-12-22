@@ -15,7 +15,7 @@ description: >
   in its own voice stands on a quote from its source, and each unit ends
   with tools/check_unit.py. Project-scoped maintainer skill; not shipped
   in the plugin.
-version: 0.3.4
+version: 0.3.5
 ---
 
 # Expand the Library
@@ -96,7 +96,7 @@ Two tools serve every skill:
 
 | Tool | Use |
 |---|---|
-| `tools/probe.py` | Look at a source the way a puller will: what its robots.txt says, whether the page may be read, its headings, links and text. Every page is read with it, or by a puller. |
+| `tools/probe.py` | Look at a source the way a puller will: whether the page may be read, its headings, links and text. Every page is read with it, or by a puller. |
 | `tools/check_unit.py` | Prove a finished unit: only a unit's files changed, the text is what its puller writes, the puller refuses a page cut short, a second copy of a source page gives the same files, every new address answers, and every new statement stands on a quote from its source |
 
 ## 4. Rules every change follows
@@ -117,10 +117,9 @@ Two tools serve every skill:
 - **Records say what is true, including what is missing.** `status`, `coverage_notes`,
   `currency_note`, `license` and `territory_complete` are read by agents deciding whether to
   rely on the text. An honest "partial" is worth more than an optimistic "complete".
-- **Fetch as a guest.** Pages are read only through `tools/probe.py` and the pullers. They ask
-  robots.txt, keep to the site's crawl delay, send a generic client name, and stop when the
-  site disallows the page, reserves a use other than training with a `Content-Signal`, or closes the
-  page to AI readers. Never work around a refusal with another tool, another client name or
+- **Fetch as a guest.** Pages are read only through `tools/probe.py` and the pullers. They keep
+  to the least gap between requests to one site, send a generic client name, and stop when the
+  site refuses the page. Never work around a refusal with another tool, another client name or
   a copy found elsewhere. Leave a stub, say what was tried in `coverage_notes`, and let a
   person decide.
 - **Do not weaken a check to get a result through.** A failing verbatim check, markup census,

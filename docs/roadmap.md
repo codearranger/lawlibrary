@@ -46,8 +46,8 @@ place.
   copyright in additional material does not extend to it.
 - The other counties of Washington: Pierce, Snohomish and Spokane are held.
 - Seattle: the city, its municipal court and the court's local rules are held. On 2026-12-20
-  the charter and the municipal code were published through a codifier whose robots.txt
-  reserves its pages, so they are stubs until a person decides whether and how the text may
+  the charter and the municipal code were published through a codifier that refused the
+  library's reader, so they are stubs until a person decides whether and how the text may
   be held.
 - A court's other procedures: general and standing orders, fee schedules, form indexes.
 
@@ -134,7 +134,7 @@ whole publisher.
 | A statement's quote is checked when its unit lands, and is not kept | The evidence file lives outside the repository. Keeping each quote in the record would let a refresh check every statement again without an agent. That is a schema change. |
 | A charter that only a reserved site publishes is described from the place's own page | Where a charter or code cannot be read, a note may quote the place's own official page about its own institutions, names the speaker, and says the instrument was not read (`docs/conventions.md`, section 8). Pierce County's lawmaking note is the first. Reading the instrument itself closes the gap. |
 | Pierce County's record has no `kind`, OCD ID or FIPS code | No source this client could read gave them on 2026-12-20. A readable official listing, or a person, supplies them. |
-| Publishers that reserve their pages in robots.txt | A `Content-Signal` that says no to a use other than training, or a door closed to AI readers, stops the puller. On 2026-12-21 six sites that publish city or county codes closed their pages to AI readers by name. Each such corpus stays a stub with `needs_review` until a person decides, for example by asking the publisher or the city for a copy that may be held. |
+| Publishers that refuse their pages | A publisher that refuses the library's reader stops the puller. On 2026-12-21 six sites that publish city or county codes refused the library's reader. Each such corpus stays a stub with `needs_review` until a person decides, for example by asking the publisher or the city for a copy that may be held. |
 | The verbatim check does not compare white space or list numbers | Spacing next to punctuation, and the numbers the extractor gives to the items of a list, are not checked against the source (`docs/conventions.md`, section 7). A check of list numbers needs the page as a browser renders it. |
 
 ## Not planned

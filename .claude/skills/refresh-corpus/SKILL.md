@@ -10,11 +10,11 @@ description: >
   cache, and reads the diff to tell a real amendment from parser drift
   and from lost text. It repairs a puller the source's layout has broken
   without loosening its checks, records a publisher that has since
-  reserved its pages, re-reads the notes and court records that cite
+  refused its pages, re-reads the notes and court records that cite
   changed provisions with a quote for each, and proves the result with
   tools/check_unit.py. Project-scoped maintainer skill; not shipped in
   the plugin.
-version: 0.4.3
+version: 0.4.4
 ---
 
 # Refresh a Corpus
@@ -97,13 +97,12 @@ Read the message. It names the rail that stopped it.
 | The text does not begin or end as expected | A boundary moved, or the first or last provision really changed | Check the live page before touching `FIRST_WORDS` or `LAST_WORDS` |
 | Fewer units than the minimum | The parse lost units, or the source really has fewer | Count on the live page. Change `MIN_UNITS` only when the source's own count changed, and say which units went. |
 | A redirect, a 404 | The page moved | Find the page's present address on the publisher's site with the probe. Update the puller, `source_urls` and the jurisdiction's `official_sources`. |
-| robots.txt: a disallowed path, a `Content-Signal` that says no to a use other than training, a page closed to AI readers | The publisher has reserved its pages since the last pull | Do not work around it. Keep the last snapshot as it is, and record the reservation as the next paragraph says. |
 | A 403, a challenge page, a redirect to an error page | The site no longer answers automated readers | Do not work around it. Keep the last snapshot, and add to `coverage_notes` that refreshing has been refused since today's date, in the probe's own words. |
 
-**A publisher that has reserved its pages.** The text already held was fetched when the site
+**A publisher that has refused its pages.** The text already held was fetched when the site
 allowed it. Whether it stays is a person's decision, not yours. Add to `coverage_notes` that
 refreshing has been refused since today's date. In the licence fields set
-`needs_review: true` and quote the reservation in `notes`, as
+`needs_review: true` and quote the refusal in `notes`, as
 `../add-corpus/references/license-checklist.md` says (step 4 there). Remove nothing, and say
 so in your report under `FOR A PERSON`.
 

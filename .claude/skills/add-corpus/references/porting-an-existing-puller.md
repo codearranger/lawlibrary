@@ -18,7 +18,7 @@ cannot be dropped in, because a puller here has to pass rails the other project 
 
 | Its | With |
 |---|---|
-| HTTP code, client names, retries | `fetch_source()`, which asks robots.txt, keeps the crawl delay and stops on a redirect to another page |
+| HTTP code, client names, retries | `fetch_source()`, which paces requests and stops on a redirect to another page |
 | Parallel workers | One page after another, with `delay=` |
 | Browser impersonation, proxies, challenge solvers | Nothing. If the source only answers those, the corpus is a stub here. |
 | File writing and its own frontmatter | `build_document()` and `write_corpus()` |
