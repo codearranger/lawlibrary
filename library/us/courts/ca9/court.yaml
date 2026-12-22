@@ -34,22 +34,22 @@ authority:
 - supports: [system, kind]
   sources:
   - us/corpora/constitution/constitution#article-iii-section-1
-  - https://www.govinfo.gov/link/uscode/28/43?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/28/1291?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-3#section-43
+  - us/corpora/usc-title-28/chapter-83#section-1291
   note: >-
     28 U.S.C. 43 creates a court of appeals in each circuit. 28 U.S.C. 1291 gives the courts of
     appeals jurisdiction of appeals from final decisions of the district courts.
 - supports: [territory]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/41?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-3#section-41
   note: 28 U.S.C. 41 lists the states and territories that make up each circuit.
 - supports: [appeals_to]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/1254?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-81#section-1254
 - supports: [rules]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/2072?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/28/2071?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-131#section-2072
+  - us/corpora/usc-title-28/chapter-131#section-2071
   note: >-
     28 U.S.C. 2072: the Supreme Court prescribes general rules of practice and procedure for the
     district courts and courts of appeals. 28 U.S.C. 2071: each court may prescribe rules for the
