@@ -5,11 +5,31 @@ type: court-rule
 authority: Supreme Court of the United States, under 28 U.S.C. 2072
 description: Procedure in criminal proceedings in the United States district courts.
 source_urls:
+- https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc18a@119-162not155.zip
 - https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-criminal-procedure
 license:
   status: public-domain
   basis: us-federal-work
   notes: Federal court rules are works of the United States Government.
-status: stub
-coverage_notes: 'Holds no text yet. The Administrative Office of the U.S. Courts links the rules from its page as a PDF, "Federal Rules of Criminal Procedure Pamphlet, Dec. 1, 2025": https://www.uscourts.gov/sites/default/files/document/federal-rules-of-criminal-procedure.pdf. As read on 2026-12-20 the page says "The Criminal Rules were last amended in 2023." and "The Federal Rules of Criminal Procedure were not amended in 2026", and the file has 95 pages. Its cover is dated "DECEMBER 1, 2025" and says "Printed for the use of THE COMMITTEE ON THE JUDICIARY HOUSE OF REPRESENTATIVES". The library''s PDF reader cannot take this file as it stands. The reader reads a file with two libraries and takes it only when both give the same text: here they differ on 86 of the 95 pages. The file holds more than the rules: a cover, a title page, the members of the committee, a "FOREWORD", an "AUTHORITY FOR PROMULGATION OF RULES", a "HISTORICAL NOTE" and a "TABLE OF CONTENTS" come before the rules, which begin on page 20 and run to Rule 62 on the last page. 816 of its 4,764 lines end in a letter and a hyphen, more than one in fifty, so words are broken at the ends of lines. And the file calls three glyphs by wrong characters: on the title page it gives a quotation mark and an exclamation mark where the page shows two braces, and after the last rule it gives the letter Æ where the page shows a small ring. No puller has been written for it yet.'
-documents: []
+text_status: consolidated
+source_updated: '2026-12-01'
+currency_note: The file says it takes in the laws "Public Law 119-162not155, December 10th, 2026", and every item in it carries the mark "currentthrough:20261210_119-162not155". The rules print "(As amended to December 1, 2026)".
+retrieved: '2026-12-22'
+puller: pullers/us/frcrp.py
+status: complete
+coverage_notes: 'Holds every Federal Rule of Criminal Procedure, Rules 1 to 62, as amended to December 1, 2026. The source is the appendix of Title 18 of the United States Code, which the Office of the Law Revision Counsel of the House of Representatives offers for download as an archive of one HTML file at https://uscode.house.gov/download.html. Under the notes headings are the notes that the source prints with the rules: historical notes, the source credit of each rule, the notes of the advisory committees and of Congress, amendment notes, references and footnotes. The table of contents is left out. The publisher''s website, read on 2026-12-22, says "The United States Code Online is current through Public Law 119-162 (December 12, 2026), except for Public Law 119-155"; the file gives the day as December 10th. The rules that govern cases under 28 U.S.C. 2254 and 2255 are not part of this set.'
+unit_heading: ^Rule \d+(\.\d+)?[A-Z]?(\. .+)?$
+markup:
+  a: 'Links are the anchors of footnote marks (an address that begins with #). Only their text is kept.'
+  i: Italics set captions inside a provision, case names, titles and similar words. They are kept as plain text.
+  sup: Superscripts carry the footnote marks in the text and in the footnotes. The mark stays as a digit in the text, and the footnote itself is kept under a notes heading. A mark on a heading is left out of the heading.
+documents:
+- title-i.md
+- title-ii.md
+- title-iii.md
+- title-iv.md
+- title-v.md
+- title-vi.md
+- title-vii.md
+- title-viii.md
+- title-ix.md
