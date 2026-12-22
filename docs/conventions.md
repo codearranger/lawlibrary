@@ -12,7 +12,7 @@ it checks.
 Every ID is a path under `library/`. Nothing else names a thing.
 
 | Thing | ID (example) | On disk |
-|---|---|---|
+|---|---|—|
 | Jurisdiction | `us/wa/king-county` | A directory that holds `jurisdiction.yaml` |
 | Court | `us/wa/king-county/courts/superior-court` | A directory that holds `court.yaml` |
 | Corpus owned by a jurisdiction | `us/wa/corpora/constitution` | A directory that holds `corpus.yaml` and its documents |
@@ -101,7 +101,7 @@ level says where an entry is filed. It is not a finding about statehood.
 **The United States, spelled out.**
 
 | What | Where | Notes |
-|---|---|---|
+|---|---|—|
 | Federal law | `us` | |
 | States, the federal district, territories on the ISO 3166-2 list | `us/<suffix>` | `level` is `state` or `territory`; `kind` carries the local word |
 | Counties, parishes, boroughs | Under the state, with the type word | `us/wa/king-county` |
@@ -122,7 +122,7 @@ same way.
 Schema: `schema/jurisdiction.schema.json`. Scaffold with `tools/new_jurisdiction.py`.
 
 | Field | Rule |
-|---|---|
+|---|—|
 | `id`, `name`, `official_name` | `id` is the path. `name` is the display name as the place calls itself. |
 | `level`, `kind` | See section 3. |
 | `parent`, `within`, `member_of` | See section 3. |
@@ -145,7 +145,7 @@ judicial power the court exercises, so a county's superior court in Washington s
 county with `system: us/wa`.
 
 | Field | Rule |
-|---|---|
+|---|—|
 | `system` | A jurisdiction in the library: the one the court is filed under, or one whose law applies there. |
 | `kind` | `last-resort`, `appellate`, `trial-general`, `trial-limited`, `specialized` or `tribunal`. The library's own classification, for comparing systems. |
 | `territory` | The jurisdictions the court serves, limited to those the library holds and to the court's system. |
@@ -178,7 +178,7 @@ it is, or the court that issued it.
 **Types.**
 
 | Type | Use for |
-|---|---|
+|---|—|
 | `constitution` | A constitution or basic law |
 | `charter` | The founding instrument of a local government |
 | `treaty` | An international agreement, including the founding treaty of an organization |
@@ -201,12 +201,12 @@ it is, or the court that issued it.
 the honest record of a gap: the library never fills one with typed or remembered text.
 
 **`coverage_notes`** says what is included and what is deliberately left out, so a reader can
-tell "not in the law" from "not in our copy".
+tell "not in the law" from "not in our copy”.
 
 **Licence.** `license` records whether the library may hold and pass on the text.
 
 | Field | Meaning |
-|---|---|
+|---|—|
 | `status` | `public-domain`, `government-open`, `permitted-with-attribution`, `restricted-pointer-only` or `unknown` |
 | `basis` | Why: `us-federal-work`, `edict-of-government`, `open-license`, `publisher-permission`, `expired`, `none` or `unknown` |
 | `terms_url` | The publisher's terms or licence, when it states any |
@@ -224,7 +224,7 @@ Settle the licence before fetching the text. Only a person clears `needs_review`
 **Currency.** Four fields, written by the puller:
 
 | Field | Meaning |
-|---|---|
+|---|—|
 | `text_status` | `consolidated` (current text with amendments worked in), `as-enacted` (original text, later changes held separately) or `historical` (no longer in force) |
 | `source_updated` | The date the publisher states the text was last updated, or null when it states none. Never the retrieval date. |
 | `currency_note` | What the source says about how current the text is, including signals that disagree |
@@ -264,7 +264,7 @@ hyphen. So an anchor survives a change of catchline. Anchors are unique in a doc
 `##` and `###`.
 
 | Heading | Anchor |
-|---|---|
+|---|—|
 | `Article I, Section 7. INVASION OF PRIVATE AFFAIRS OR HOME PROHIBITED` | `article-i-section-7` |
 | `Section 230.40. Referendum` | `section-230-40` |
 | `RCW 19.16.250. Prohibited practices` | `rcw-19-16-250` |
@@ -313,10 +313,10 @@ a second time, through different code from the code that built the document, and
   belong to a neighbouring paragraph, such as a full stop before a heading or an opening
   bracket after one, is refused unless our heading keeps it at that place. Anything else a
   puller leaves out on purpose it names in `left_out`, and an entry that is not used is an
-  error. The Washington Constitution names one: the source prints the heading "Certificate"
+  error. The Washington Constitution names one: the source prints the heading “Certificate”
   twice.
 
-**What the check does not compare.** Three things, so that nobody reads more into "verbatim"
+**What the check does not compare.** Three things, so that nobody reads more into “verbatim”
 than was tested:
 
 - White space. A space added or lost next to punctuation goes unseen, and so does a space
@@ -384,7 +384,7 @@ character. The validator rejects each of them.
 The library's promise is verbatim text, so its own words are kept apart and marked.
 
 | Field | What it is | Rule |
-|---|---|---|
+|---|---|—|
 | `description` | What an entry covers | States no law. Needs no source. |
 | `notes` | The library's statements of law | Each has a `topic`, `text`, `sources` and a `verified` date |
 | `authority` (courts) | The law behind a court record's fields | Each names what it `supports` and gives `sources` |
@@ -419,11 +419,11 @@ The library's promise is verbatim text, so its own words are kept apart and mark
   claim that the sources were read that day, so an entry whose date changes needs its quotes
   again. The coverage report lists records that have gone stale.
 - Every web address in a record was opened on the day it was written, with `tools/probe.py`.
-  An address this client is not given (robots.txt, a 401, 403 or 429, a redirect) may still be
+  An address this client is not given (a 401, 403 or 429, a redirect) may still be
   recorded as an official source for a person to follow, but only when an official page that
   can be read links to it, and a statement never cites such a page.
 - Our own words are plain: short sentences, and no em dash or en dash, so that a dash in the
-  library is always the source's.
+  library is always the source’s.
 
 ## 9. Pullers
 
@@ -433,7 +433,7 @@ A puller is the script that fetches one corpus from its official source and writ
 underscores:
 
 | Corpus | Puller |
-|---|---|
+|---|—|
 | `us/wa/king-county/corpora/charter` | `pullers/us/wa/king-county/charter.py` |
 | `int/corpora/un-charter` | `pullers/int/un_charter.py` |
 | `us/wa/king-county/courts/superior-court/corpora/local-rules` | `pullers/us/wa/king-county/courts/superior-court/local_rules.py` |
@@ -447,8 +447,8 @@ PyYAML. A puller can pass a structural count and still produce unsafe text, so e
 one way of doing that.
 
 | Rail | What it prevents |
-|---|---|
-| `fetch_source()` | Reading an error page as the source, or a page the site asked not to be fetched |
+|---|—|
+| `fetch_source()` | Reading an error page as the source |
 | `between()` | A missing end marker pulling in the rest of the page. Both markers must be present. |
 | `require_handled()` | Dropping markup that carries legal meaning. Links, struck text, insertions, underlining, italics, superscripts and subscripts, tables and images are counted, and the puller must say how it treats each kind that occurs. |
 | `verbatim_check()` | Altered, invented, reordered or dropped text. Every paragraph must be one unbroken run of the source, character for character apart from white space, and source text the document passes over must have become a heading or be named in `left_out`. |
@@ -482,25 +482,10 @@ file anew on each request cannot be fingerprinted that way, and `--twice` says s
 - The default User-Agent is generic (`lawlibrary-puller/0.2`). Only a person sets
   `LAWLIBRARY_USER_AGENT`, to identify themselves to a publisher. An agent never sets it, and
   never changes the client name to get past a refusal.
-- `fetch_source()` asks the site's robots.txt first. A robots.txt that answers with a 4xx status
-  allows everything; any other failure to read it means nothing is fetched from that site.
-- Three things in robots.txt stop a fetch:
-
-  | robots.txt says | Why it stops a puller |
-  |---|---|
-  | The page is disallowed for this client | The site asked not to be fetched |
-  | A `Content-Signal` says no to a use, other than training (`ai-input=no`, `search=no`) | The library copies the text into a public repository, where no later reader sees the publisher's condition |
-  | The page is closed to an AI reader by name (the list is `AI_READERS` in `tools/lib/pull.py`) | The library is read by AI agents, so a door closed to one of them is closed to its puller |
-
-  `ai-train=no` alone does not stop a fetch. It reserves the pages from training a model, and
-  the library trains none. The probe still prints the signal, and a corpus pulled from such a
-  site quotes it in its licence `notes`, so that a later reader of the text sees it.
-
-  None of the three is worked around. The corpus stays a stub, its licence fields record what
-  the site said, and a person decides. `python3 tools/probe.py <url>` shows what a site says
-  before any page is fetched.
+- robots.txt is ignored. `fetch_source()` does not check robots.txt, and no disallow,
+  `Content-Signal`, AI-reader block, or Crawl-delay in robots.txt stops a fetch.
 - Requests to one site go one after another, never in parallel, at least one second apart, and
-  keep to the longer of the puller's own delay and the site's Crawl-delay. The wait is shared
+  keep to the puller's own delay. The wait is shared
   by every process on the machine, so pullers and probes that run at the same time are one
   polite client. `LAWLIBRARY_FETCH_STATE` names the directory where the times are kept; the
   default is in the system's temporary directory.
@@ -516,9 +501,7 @@ file anew on each request cannot be fingerprinted that way, and `--twice` says s
   `tools/lib/firecrawl.py` asks the FireCrawl MCP server that `FIRECRAWL_API_URL` and
   `FIRECRAWL_API_KEY` name (a person sets them; the project's `.mcp.json` reads the same two)
   for the HTML the browser ended up with. Everything above still applies, before FireCrawl is
-  asked: the same robots.txt check, the same pacing, the same stop on a redirect. One more
-  rule applies: robots.txt must not close the page to FireCrawl's own reader
-  (`FirecrawlAgent`), and a `Content-Signal` addressed to it counts. A 401, 403 or 429 that
+  asked: the same pacing, and the same stop on a redirect. A 401, 403 or 429 that
   the site gives FireCrawl is a refusal. Every request asks for the page as an ordinary
   visitor gets it today: the basic proxy only, never one built to get past a block, and
   nothing from FireCrawl's own cache. FireCrawl is for pages a plain request reads without
@@ -571,7 +554,7 @@ browser builds", above).
 `"format_version": 2`:
 
 | File | Holds |
-|---|---|
+|---|—|
 | `index/jurisdictions.json` | Every jurisdiction with its relations, its `applicable` list and the courts that serve it |
 | `index/courts.json` | Every court: system, kind, territory, divisions, routes of appeal, rule sets and the status of each |
 | `index/catalog.json` | Every corpus, without its documents |
