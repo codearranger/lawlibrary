@@ -51,9 +51,9 @@ authority:
 - supports: [system, kind]
   sources:
   - us/corpora/constitution/constitution#article-iii-section-1
-  - https://www.govinfo.gov/link/uscode/28/132?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/28/1331?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/18/3231?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-5#section-132
+  - us/corpora/usc-title-28/chapter-85#section-1331
+  - https://www.govinfo.gov/content/pkg/USCODE-2024-title18/html/USCODE-2024-title18-partII-chap211-sec3231.htm
   note: >-
     28 U.S.C. 132 creates a district court in each judicial district. The district courts have
     original jurisdiction of civil actions arising under federal law (28 U.S.C. 1331) and of
@@ -62,16 +62,16 @@ authority:
     limited to the cases the Constitution and Congress assign.
 - supports: [territory]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/128?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-5#section-128
   note: 28 U.S.C. 128(b) lists the counties of the Western District.
 - supports: [appeals_to]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/1291?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/28/1294?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-83#section-1291
+  - us/corpora/usc-title-28/chapter-83#section-1294
 - supports: [rules]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/2072?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/28/2071?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-131#section-2072
+  - us/corpora/usc-title-28/chapter-131#section-2071
   note: >-
     28 U.S.C. 2072: the Supreme Court prescribes general rules of practice and procedure and
     rules of evidence for the district courts. 28 U.S.C. 2071: a district court may prescribe
@@ -82,6 +82,6 @@ notes:
     28 U.S.C. 128(b) directs that court for the Western District be held at Bellingham, Seattle,
     Tacoma, Mount Vernon, and Vancouver.
   sources:
-  - https://www.govinfo.gov/link/uscode/28/128?type=usc&year=mostrecent&link-type=html
-  verified: '2026-12-19'
+  - us/corpora/usc-title-28/chapter-5#section-128
+  verified: '2026-12-22'
 verified: '2026-12-19'
