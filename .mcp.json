@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "FireCrawl": {
+      "type": "http",
+      "url": "${FIRECRAWL_API_URL}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FIRECRAWL_API_KEY}"
+      }
+    }
+  }
+}
