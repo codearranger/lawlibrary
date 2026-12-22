@@ -1,4 +1,4 @@
-"""Read one page through a FireCrawl MCP server, for pages a plain request cannot read.
+"""Read one page through a FireCrawl MCP server.
 
 Some official sites build their pages in the browser: the HTML a plain request gets holds
 no law, only a script that fetches it. FireCrawl loads such a page in a browser and gives

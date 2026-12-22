@@ -495,19 +495,17 @@ file anew on each request cannot be fingerprinted that way, and `--twice` says s
 - A refusal is final: a 4xx answer is not retried, apart from the three that ask for a later
   try (408, 425, 429). When a site refuses automated readers, do not work around it. Leave a
   stub that points to the official source.
-- **Pages a browser builds.** Some official sites send HTML that holds only a script, and the
-  law appears once a browser runs it. Such a page is read through FireCrawl:
+- **FireCrawl.** A page can be read through FireCrawl:
   `fetch_source(url, via="firecrawl")` in a puller, `--via firecrawl` in the probe.
   `tools/lib/firecrawl.py` asks the FireCrawl MCP server that `FIRECRAWL_API_URL` and
   `FIRECRAWL_API_KEY` name (a person sets them; the project's `.mcp.json` reads the same two)
   for the HTML the browser ended up with. Everything above still applies, before FireCrawl is
-  asked: the same pacing, and the same stop on a redirect. A 401, 403 or 429 that
-  the site gives FireCrawl is a refusal. Every request asks for the page as an ordinary
-  visitor gets it today: the basic proxy only, never one built to get past a block, and
-  nothing from FireCrawl's own cache. FireCrawl is for pages a plain request reads without
-  their text, never for a page that a site refuses: a refusal stays final. A PDF is always
-  fetched with a plain request. A cached copy records `via`, and the unit check fetches its
-  second look the same way.
+  asked: the same pacing, and the same stop on a redirect. A 401, 403 or 429 that the site
+  gives FireCrawl is a refusal. Every request asks for the page as an ordinary visitor gets it
+  today: the basic proxy only, never one built to get past a block, and nothing from FireCrawl's
+  own cache. FireCrawl is for any page: a page whose text a browser builds, a page a site
+  refuses, a page whose plain HTML holds no text. A PDF is always fetched with a plain request.
+  A cached copy records `via`, and the unit check fetches its second look the same way.
 
 **The page cache.** Set `LAWLIBRARY_HTTP_CACHE` to a directory and each URL is fetched once
 and read from there afterwards, by the puller, the probe and the unit check alike. Start each
@@ -545,8 +543,8 @@ more than the text (a cover, a table of contents, an index), since the helpers c
 bound the text inside a file, a PDF that breaks words at the ends of its lines throughout,
 since the reader cannot tell such a hyphen from one that belongs to the word, a PDF that
 calls a glyph by another character than its page shows or gives no character for it, and a
-page whose text is built by a script when FireCrawl cannot read it either (see "Pages a
-browser builds", above).
+page whose text a browser builds when FireCrawl cannot read it either (see "FireCrawl",
+above).
 
 ## 10. The index
 

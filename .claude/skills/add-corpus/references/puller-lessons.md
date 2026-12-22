@@ -169,7 +169,7 @@ No check sees either.
   the data source the page itself loads (an official JSON or XML endpoint the publisher
   documents): it is what the publisher intends machines to read. If there is none, probe the
   page with `--via firecrawl`, and when the text is there, fetch it with
-  `fetch_source(url, via="firecrawl")` (`SKILL.md`, "Pages a browser builds"). If neither
+  `fetch_source(url, via="firecrawl")` (`SKILL.md`, "FireCrawl"). If neither
   holds the text, leave a stub.
 - **Bulk formats.** Where a publisher offers XML or a documented API (many legislatures do),
   prefer it over the HTML pages: it is what the publisher intends machines to read.

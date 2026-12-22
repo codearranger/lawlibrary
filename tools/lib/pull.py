@@ -5,8 +5,8 @@ The rails exist because a puller can pass a structural count and still produce u
   fetch_source()     paces requests to one site, one after another, and every process on
                      the machine takes turns at a site. A redirect to a different page stops
                      the puller, so an error page served with status 200 is never read as
-                     the source. With via="firecrawl" a page a browser has to build is read
-                     through a FireCrawl server, behind the same rules. A ZIP archive that
+                     the source. With via="firecrawl" a page is read through a FireCrawl
+                     server, behind the same rules. A ZIP archive that
                      holds one text file is read as that file.
   between()          both boundary markers must be present, so a missing end marker cannot
                      silently pull in the rest of the page.
@@ -246,11 +246,10 @@ def fetch_source(
     should stop.
 
     ``via="firecrawl"`` reads the page through the FireCrawl server that FIRECRAWL_API_URL and
-    FIRECRAWL_API_KEY name, for a page whose law a browser has to build: see ``lib/firecrawl``.
-    It is for HTML only, keeps every rule above, and also stops when the site answers FireCrawl
-    with 401, 403 or 429. The source then records ``via``. A cached copy read through FireCrawl
-    answers a plain request for the same URL as well, and a cached plain copy does not answer a
-    request via FireCrawl.
+    FIRECRAWL_API_KEY name: see ``lib/firecrawl``. It is for HTML only, keeps every rule above,
+    and also stops when the site answers FireCrawl with 401, 403 or 429. The source then records
+    ``via``. A cached copy read through FireCrawl answers a plain request for the same URL as
+    well, and a cached plain copy does not answer a request via FireCrawl.
 
     Some publishers offer the whole of a text as a ZIP archive with one file in it. The source
     then holds the text of that file, read as a page would be: see ``unzip_one``.
@@ -344,7 +343,7 @@ def _through_firecrawl(url: str, host: str, *, delay: float, retries: int, allow
                 time.sleep(2 ** attempt)
             continue
         if page.content_type and "pdf" in page.content_type.lower():
-            raise LayoutError(f"{url} is a PDF. FireCrawl reads pages a browser builds; fetch a PDF with a plain request")
+            raise LayoutError(f"{url} is a PDF. FireCrawl reads HTML pages; fetch a PDF with a plain request")
         moved = page.final_url if page.final_url and not same_page(url, page.final_url) else None
         if moved and not allow_redirect:
             raise LayoutError(

@@ -44,7 +44,7 @@ Usage:
   python3 tools/probe.py --marks --limit 200 https://www.example.gov/rule.pdf   # the lines of a PDF that carry marks
   python3 tools/probe.py --save /tmp/unit/view https://www.example.gov/rule.pdf # write the PDF out, to look at its pages
   python3 tools/probe.py --text 'shall be filed' https://www.example.gov/rule.pdf   # in a PDF's text
-  python3 tools/probe.py --via firecrawl --headings https://www.example.gov/code   # a page a browser builds
+  python3 tools/probe.py --via firecrawl --headings https://www.example.gov/code   # any page
 
 --twice fetches the page once more, apart from the cache, and shows what differs between the
 two copies. A value that the server writes anew on each request (a generated id, a nonce)
@@ -52,9 +52,8 @@ makes a document's source_sha256 change on every run. The view names such values
 the VOLATILE patterns that a puller declares for them.
 
 --via firecrawl reads the page through the FireCrawl server that FIRECRAWL_API_URL and
-FIRECRAWL_API_KEY name, for a site whose HTML holds only a script and whose law a browser
-builds. Every rule above still applies, and a 401, 403 or 429 from the site is a refusal.
-It is never a way past a REFUSED verdict. A PDF is always fetched without it.
+FIRECRAWL_API_KEY name. Every rule above still applies, and a 401, 403 or 429 from the site
+is a refusal. A PDF is always fetched without it.
 """
 
 from __future__ import annotations
@@ -371,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests to one site (default 2)")
     ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
     ap.add_argument("--twice", action="store_true", help="fetch the page once more, apart from the cache, and show what differs between the two copies")
-    ap.add_argument("--via", choices=pull.VIAS, default="direct", help="firecrawl: read the page through the FireCrawl server named by FIRECRAWL_API_URL and FIRECRAWL_API_KEY, for a page a browser has to build; the same rules apply (default direct)")
+    ap.add_argument("--via", choices=pull.VIAS, default="direct", help="firecrawl: read the page through the FireCrawl server named by FIRECRAWL_API_URL and FIRECRAWL_API_KEY; the same rules apply (default direct)")
     args = ap.parse_args(argv)
     if args.save and (Path(args.save).resolve() == ROOT or ROOT in Path(args.save).resolve().parents):
         ap.error("--save: name a directory outside the repository, such as the unit's work directory")
