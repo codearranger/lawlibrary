@@ -23,7 +23,7 @@
         },
         {
           "ref": "us/corpora/frap",
-          "status": "stub"
+          "status": "partial"
         }
       ],
       "corpora": [

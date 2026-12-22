@@ -67,7 +67,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/corpora/cfr-title-47` | Code of Federal Regulations, Title 47: Telecommunication | partial | 26 |
 | `us/corpora/cfr-title-49` | Code of Federal Regulations, Title 49: Transportation | partial | 202 |
 | `us/corpora/constitution` | Constitution of the United States | complete | 54 |
-| `us/corpora/frap` | Federal Rules of Appellate Procedure | stub | 0 |
+| `us/corpora/frap` | Federal Rules of Appellate Procedure | partial | 64 |
 | `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |
 | `us/corpora/frcrp` | Federal Rules of Criminal Procedure | stub | 0 |
 | `us/corpora/fre` | Federal Rules of Evidence | complete | 69 |
