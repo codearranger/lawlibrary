@@ -49,9 +49,9 @@ official_sources:
     url: https://library.municode.com/wa/whitman_county/codes/code_of_ordinances
     kind: code
     notes: >-
-      Refused by the probe on 2026-12-21: robots.txt on library.municode.com carries
-      Content-Signal ai-train=no and turns away AI readers. Not read. Linked from the county's
-      home page. Recorded so that a person can follow it. No statement cites it.
+      Refused by the probe on 2026-12-22: could not fetch it (HTTP Error 403: Forbidden). Not
+      read. Linked from the county's home page. Recorded so that a person can follow it. No
+      statement cites it.
   - name: Board of Whitman County Commissioners
     url: https://www.whitmancounty.gov/367/Board-of-Whitman-County-Commissioners
     kind: other

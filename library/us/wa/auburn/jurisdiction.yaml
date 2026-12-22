@@ -52,8 +52,7 @@ official_sources:
     url: https://auburn.municipal.codes/
     kind: code
     notes: >-
-      Linked from the city's page above. The probe refused this address on 2026-12-21: robots.txt
-      on auburn.municipal.codes reserves a use of its pages (Content-Signal: ai-train=no) and
-      turns away named AI readers. Nothing on that site was read. Recorded so that a person can
-      follow it. No statement cites it.
+      Linked from the city's page above. The probe refused this address on 2026-12-22: could not
+      fetch it (HTTP Error 403: Forbidden). Nothing on that site was read. Recorded so that a
+      person can follow it. No statement cites it.
 case_law_sources: []
