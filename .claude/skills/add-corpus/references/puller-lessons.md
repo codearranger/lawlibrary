@@ -174,7 +174,10 @@ No check sees either.
   Leave a stub that says so, in the tool's own words.
 - **Text built by script.** If the HTML the server sends does not contain the text, look for
   the data source the page itself loads (an official JSON or XML endpoint the publisher
-  documents). If there is none, leave a stub.
+  documents): it is what the publisher intends machines to read. If there is none, probe the
+  page with `--via firecrawl`, and when the text is there, fetch it with
+  `fetch_source(url, via="firecrawl")` (`SKILL.md`, "Pages a browser builds"). If neither
+  holds the text, leave a stub.
 - **Bulk formats.** Where a publisher offers XML or a documented API (many legislatures do),
   prefer it over the HTML pages: it is what the publisher intends machines to read.
 

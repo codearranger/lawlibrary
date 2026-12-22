@@ -48,7 +48,9 @@ python3 tools/probe.py --links 'code|charter|rules' https://kingcounty.gov/en/co
 ## Checking a URL
 
 Open it with the probe, which reads a page the way a puller will and keeps the publisher's
-rules. No other tool reads a publisher's page.
+rules. No other tool reads a publisher's page. When a page's text is built by a script, the
+probe reads it as a browser builds it with `--via firecrawl`, behind the same rules: see
+`docs/conventions.md`, section 9, "Pages a browser builds".
 
 ```bash
 python3 tools/probe.py https://kingcounty.gov/en/court/superior-court
@@ -79,7 +81,8 @@ The probe says `REFUSED` when robots.txt disallows the page, when a `Content-Sig
 reserves a use of the site's pages, when the page is closed to AI readers, when the site
 answers 401, 403 or 429, or when it redirects this client to an error page.
 
-- Do not work around it: no other tool, no other client name, no proxy, no headless browser,
+- Do not work around it: no other tool, no other client name, no proxy, no headless browser
+  (FireCrawl included: `--via firecrawl` refuses what the probe refuses, and more),
   no copy from a search result or a mirror.
 - The address can still be recorded in `official_sources`, so that a person can follow it, but
   only when an official page that the probe does read links to it. Find that page (the

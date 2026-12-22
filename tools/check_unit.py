@@ -611,8 +611,9 @@ def steady(root: Path, corpus: str, puller: str, cache: str, timeout: int) -> tu
         for url in urls:
             if not (Path(cache) / pull.cache_name(url)).is_file():
                 return f"{corpus}: the cache at {cache} does not hold {url}, the source page its document names", ""
+            first = pull.read_cached(Path(cache) / pull.cache_name(url))
             try:
-                pull.second_copy(url, Path(cache) / SECOND_LOOK)
+                pull.second_copy(url, Path(cache) / SECOND_LOOK, via=first.via or "direct")
             except (pull.FetchError, pull.LayoutError) as exc:
                 return f"{corpus}: {url} could not be fetched a second time: {_clip(str(exc), 200)}", ""
             shutil.copy2(Path(cache) / SECOND_LOOK / pull.cache_name(url), Path(tmp) / pull.cache_name(url))

@@ -16,7 +16,7 @@ description: >
   ends with tools/check_unit.py. It adds no law text (that is add-corpus)
   and no courts (that is add-court). Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.4.1
+version: 0.4.2
 ---
 
 # Add a Jurisdiction
