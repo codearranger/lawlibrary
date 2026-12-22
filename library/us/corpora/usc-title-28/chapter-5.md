@@ -7,11 +7,11 @@ corpus: us/corpora/usc-title-28
 type: code
 text_status: consolidated
 language: en
-source_url: https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm
-retrieved: '2026-12-20'
-source_updated: null
-currency_note: Each page's comments say "currentthrough:20250106" and its heading says "United States Code, 2024 Edition". The page states no other date. The server's Last-Modified header only records when the page was generated.
-source_sha256: 2e6f1b2423f5b7af4e49b36dcef0771a39bfcf6e4ea49430a0f55bce803019ba
+source_url: https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28@119-162not155.zip
+retrieved: '2026-12-22'
+source_updated: '2026-12-10'
+currency_note: The file says it takes in the laws "Public Law 119-162not155, December 10th, 2026", and every item in it carries the mark "currentthrough:20261210_119-162not155".
+source_sha256: d4804f95465e5310640dfa3d698cd6a85499337cee86eddc652aed0280b91a14
 verbatim: true
 divisions: 1
 units: 65
@@ -20,11 +20,11 @@ units: 65
 # United States Code, Title 28: Judiciary and Judicial Procedure, Chapter 5. DISTRICT COURTS
 
 - Citation: 28 U.S.C.
-- Source: https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm
+- Source: https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28@119-162not155.zip
 - Units: 65
-- Retrieved: 2026-12-20
+- Retrieved: 2026-12-22
 
-> Verbatim text from the U.S. Government Publishing Office (govinfo.gov), United States Code, 2024 Edition. Headings are added for navigation;
+> Verbatim text from the Office of the Law Revision Counsel, United States House of Representatives (uscode.house.gov). Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:
 > verify against the official source before relying on it.
 > Under the notes headings are the notes the publisher prints with the chapter and with each
@@ -435,11 +435,11 @@ Southern District
 
 (d) The Southern District comprises the counties of Imperial and San Diego.
 
-Court for the Southern District shall be held at San Diego.
+Court for the Southern District shall be held at San Diego and El Centro.
 
 #### Notes (not operative text)
 
-(June 25, 1948, ch. 646, 62 Stat. 875; Pub. L. 89–372, §3(a), Mar. 18, 1966, 80 Stat. 75; Pub. L. 96–462, §2, Oct. 15, 1980, 94 Stat. 2053; Pub. L. 102–357, §2, Aug. 26, 1992, 106 Stat. 958; Pub. L. 113–235, div. E, title III, §307, Dec. 16, 2014, 128 Stat. 2352.)
+(June 25, 1948, ch. 646, 62 Stat. 875; Pub. L. 89–372, §3(a), Mar. 18, 1966, 80 Stat. 75; Pub. L. 96–462, §2, Oct. 15, 1980, 94 Stat. 2053; Pub. L. 102–357, §2, Aug. 26, 1992, 106 Stat. 958; Pub. L. 113–235, div. E, title III, §307, Dec. 16, 2014, 128 Stat. 2352; Pub. L. 119–109, §3, Sept. 16, 2026, 140 Stat. 1022.)
 
 Historical and Revision Notes
 
@@ -452,6 +452,8 @@ Changes in arrangement and phraseology were made.
 Editorial Notes
 
 Amendments
+
+2026—Subsec. (d). Pub. L. 119–109 inserted "and El Centro" after "at San Diego".
 
 2014—Subsec. (b). Pub. L. 113–235 inserted "Bakersfield," after "shall be held at".
 
@@ -2655,7 +2657,7 @@ Court for the Galveston Division shall be held at Galveston.
 
 (2) The Houston Division comprises the counties of Austin, Brazos, Colorado, Fayette, Fort Bend, Grimes, Harris, Madison, Montgomery, San Jacinto, Walker, Waller, and Wharton.
 
-Court for the Houston Division shall be held at Houston.
+Court for the Houston Division shall be held at Houston and College Station.
 
 (3) The Laredo Division comprises the counties of Jim Hogg, La Salle, McMullen, Webb, and Zapata.
 
@@ -2739,7 +2741,7 @@ Court for the Midland-Odessa Division shall be held at Midland. Court may be hel
 
 #### Notes (not operative text)
 
-(June 25, 1948, ch. 646, 62 Stat. 891; Feb. 10, 1954, ch. 6, §2(b)(9)(a), (b), 68 Stat. 11; Pub. L. 85–298, §§1, 2, Sept. 4, 1957, 71 Stat. 618; Pub. L. 87–352, Oct. 4, 1961, 75 Stat. 772; Pub. L. 88–282, Mar. 11, 1964, 78 Stat. 163; Pub. L. 88–512, Aug. 30, 1964, 78 Stat. 695; Pub. L. 90–216, Dec. 18, 1967, 81 Stat. 661; Pub. L. 96–462, §6, Oct. 15, 1980, 94 Stat. 2054; Pub. L. 98–620, title IV, §407(a), Nov. 8, 1984, 98 Stat. 3362; Pub. L. 108–157, §1(a), Dec. 3, 2003, 117 Stat. 1947; Pub. L. 108–455, §3, Dec. 10, 2004, 118 Stat. 3628; Pub. L. 118–73, §2(a), July 30, 2024, 138 Stat. 1504.)
+(June 25, 1948, ch. 646, 62 Stat. 891; Feb. 10, 1954, ch. 6, §2(b)(9)(a), (b), 68 Stat. 11; Pub. L. 85–298, §§1, 2, Sept. 4, 1957, 71 Stat. 618; Pub. L. 87–352, Oct. 4, 1961, 75 Stat. 772; Pub. L. 88–282, Mar. 11, 1964, 78 Stat. 163; Pub. L. 88–512, Aug. 30, 1964, 78 Stat. 695; Pub. L. 90–216, Dec. 18, 1967, 81 Stat. 661; Pub. L. 96–462, §6, Oct. 15, 1980, 94 Stat. 2054; Pub. L. 98–620, title IV, §407(a), Nov. 8, 1984, 98 Stat. 3362; Pub. L. 108–157, §1(a), Dec. 3, 2003, 117 Stat. 1947; Pub. L. 108–455, §3, Dec. 10, 2004, 118 Stat. 3628; Pub. L. 118–73, §2(a), July 30, 2024, 138 Stat. 1504; Pub. L. 119–109, §2, Sept. 16, 2026, 140 Stat. 1022.)
 
 Historical and Revision Notes
 
@@ -2762,6 +2764,8 @@ Changes in arrangement and phraseology were made.
 Editorial Notes
 
 Amendments
+
+2026—Subsec. (b)(2). Pub. L. 119–109 inserted "and College Station" after "held at Houston".
 
 2024—Subsec. (d)(6). Pub. L. 118–73, which directed the insertion of "and Alpine" after "Pecos" in the matter preceding par. (7), was executed by making the insertion after "Pecos" the second place appearing, to reflect the probable intent of Congress.
 
