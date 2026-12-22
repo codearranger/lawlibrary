@@ -959,3 +959,114 @@ def test_run_turns_a_refusal_into_exit_1(capsys):
     assert pull.run(main) == 1
     assert "REFUSING TO WRITE: end marker not found" in capsys.readouterr().err
     assert pull.run(lambda: 0) == 0
+
+
+# ----------------------------------------------------------------------------- via FireCrawl
+
+FIRECRAWL = "https://firecrawl.example.gov/mcp"
+
+
+def firecrawl_server(web, monkeypatch, pages):
+    """Stand in for a FireCrawl MCP server. ``pages`` maps a URL to what FireCrawl reports for it:
+    (html, status, final url, content type). Returns the scrape arguments it was sent."""
+    monkeypatch.setenv("FIRECRAWL_API_URL", "https://firecrawl.example.gov")
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
+    asked = []
+
+    def answer():
+        req = web.requests[-1]
+        body = json.loads(req.data)
+        if body["method"] == "initialize":
+            return FakeResponse(json.dumps({"jsonrpc": "2.0", "id": body["id"], "result": {}}), FIRECRAWL)
+        if body["method"] != "tools/call":
+            return FakeResponse("", FIRECRAWL)
+        args = body["params"]["arguments"]
+        asked.append(args)
+        html, status, final, kind = pages[args["url"]]
+        content = {"rawHtml": html, "metadata": {"statusCode": status, "url": final, "sourceURL": args["url"], "contentType": kind}}
+        result = {"content": [{"type": "text", "text": json.dumps(content)}]}
+        events = f"event: message\ndata: {json.dumps({'jsonrpc': '2.0', 'id': body['id'], 'result': result})}\n\n"
+        return FakeResponse(events, FIRECRAWL, Mcp_Session_Id="s1")
+
+    web[FIRECRAWL] = answer
+    return asked
+
+
+def test_a_page_is_read_through_firecrawl_behind_the_same_rules(web, monkeypatch):
+    asked = firecrawl_server(web, monkeypatch, {URL: (PAGE, 200, URL, "text/html")})
+    source = fetch_source(URL, via="firecrawl")
+    assert (source.text, source.via, source.final_url) == (PAGE, "firecrawl", None)
+    assert web.fetched[0] == ROBOTS and URL not in web.fetched  # the rules first; the page only through FireCrawl
+    # As an ordinary visitor sees it today: never a proxy built to get past a block, never FireCrawl's cache.
+    assert asked == [{"url": URL, **pull.firecrawl.SCRAPE_OPTIONS}]
+    assert asked[0]["proxy"] == "basic" and asked[0]["maxAge"] == 0
+    key = {r.get_header("Authorization") for r in web.requests if r.full_url == FIRECRAWL}
+    assert key == {"Bearer test-key"}
+
+
+@pytest.mark.parametrize(
+    "robots, why",
+    [
+        ("User-agent: *\nDisallow: /\n", "does not allow this client"),
+        ("User-agent: *\nContent-Signal: ai-train=no\nDisallow:\n", "reserves a use"),
+        ("User-agent: ClaudeBot\nDisallow: /\n", "closes"),
+        ("User-agent: FirecrawlAgent\nDisallow: /\n", "FirecrawlAgent"),
+        ("User-agent: FirecrawlAgent\nContent-Signal: ai-input=no\nDisallow:\n", "reserves a use"),
+    ],
+)
+def test_firecrawl_is_never_a_way_past_a_refusal(web, monkeypatch, robots, why):
+    asked = firecrawl_server(web, monkeypatch, {URL: (PAGE, 200, URL, "text/html")})
+    web[ROBOTS] = robots
+    with pytest.raises(LayoutError, match=why):
+        fetch_source(URL, via="firecrawl")
+    assert asked == [] and FIRECRAWL not in web.fetched
+
+
+def test_a_rule_for_firecrawl_alone_leaves_a_plain_request_alone(web):
+    web[ROBOTS] = "User-agent: FirecrawlAgent\nDisallow: /\n"
+    web[URL] = PAGE
+    assert fetch_source(URL).text == PAGE
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_a_site_that_turns_firecrawl_away_is_a_refusal(web, monkeypatch, status):
+    firecrawl_server(web, monkeypatch, {URL: ("Denied", status, URL, "text/html")})
+    with pytest.raises(LayoutError, match=f"answered FireCrawl with {status}"):
+        fetch_source(URL, via="firecrawl")
+
+
+def test_firecrawl_keeps_the_rules_on_redirects_missing_pages_and_pdfs(web, monkeypatch):
+    moved, gone, file = URL + "/old", URL + "/gone", URL + "/rule.pdf"
+    firecrawl_server(web, monkeypatch, {
+        moved: ("<p>Error</p>", 200, "https://law.example.gov/error", "text/html"),
+        gone: ("Not found", 404, gone, "text/html"),
+        file: ("", 200, file, "application/pdf"),
+    })
+    with pytest.raises(LayoutError, match="redirects to https://law.example.gov/error"):
+        fetch_source(moved, via="firecrawl")
+    with pytest.raises(FetchError, match="404") as caught:
+        fetch_source(gone, via="firecrawl")
+    assert caught.value.status == 404
+    with pytest.raises(LayoutError, match="is a PDF"):
+        fetch_source(file, via="firecrawl")
+
+
+def test_firecrawl_needs_a_server_a_person_named(web, monkeypatch):
+    monkeypatch.delenv("FIRECRAWL_API_URL", raising=False)
+    monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
+    with pytest.raises(FetchError, match="FireCrawl is not configured"):
+        fetch_source(URL, via="firecrawl", retries=1)
+    with pytest.raises(ValueError, match="via must be one of"):
+        fetch_source(URL, via="browser")
+
+
+def test_the_cache_keeps_which_way_a_page_was_read(web, monkeypatch, tmp_path):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path))
+    built = "<main><p>Section 1. Text a browser builds.</p></main>"
+    asked = firecrawl_server(web, monkeypatch, {URL: (built, 200, URL, "text/html")})
+    web[URL] = "<script>load()</script>"
+    assert fetch_source(URL).via is None  # a plain request, cached
+    assert fetch_source(URL, via="firecrawl").text == built  # the plain copy does not stand in for this
+    assert len(asked) == 1
+    assert fetch_source(URL).text == built and fetch_source(URL, via="firecrawl").via == "firecrawl"
+    assert len(asked) == 1  # both answered from the cache

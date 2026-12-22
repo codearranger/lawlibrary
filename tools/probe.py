@@ -47,11 +47,18 @@ Usage:
   python3 tools/probe.py --marks --limit 200 https://www.example.gov/rule.pdf   # the lines of a PDF that carry marks
   python3 tools/probe.py --save /tmp/unit/view https://www.example.gov/rule.pdf # write the PDF out, to look at its pages
   python3 tools/probe.py --text 'shall be filed' https://www.example.gov/rule.pdf   # in a PDF's text
+  python3 tools/probe.py --via firecrawl --headings https://www.example.gov/code   # a page a browser builds
 
 --twice fetches the page once more, apart from the cache, and shows what differs between the
 two copies. A value that the server writes anew on each request (a generated id, a nonce)
 makes a document's source_sha256 change on every run. The view names such values and proposes
 the VOLATILE patterns that a puller declares for them.
+
+--via firecrawl reads the page through the FireCrawl server that FIRECRAWL_API_URL and
+FIRECRAWL_API_KEY name, for a site whose HTML holds only a script and whose law a browser
+builds. Every rule above still applies, robots.txt must also not close the page to
+FireCrawl's reader (FirecrawlAgent), and a 401, 403 or 429 from the site is a refusal. It is
+never a way past a REFUSED verdict. A PDF is always fetched without it.
 """
 
 from __future__ import annotations
@@ -93,16 +100,18 @@ def kind_of(text: str) -> str:
 THIN = 400
 
 
-def rules_lines(url: str) -> tuple[list[str], str | None]:
+def rules_lines(url: str, via: str = "direct") -> tuple[list[str], str | None]:
     """What robots.txt says about a URL, as lines to print, and the reason for a refusal."""
-    said = pull.reader_rules(url)
+    said = pull.reader_rules(url, via=via)
     signals = ", ".join(f"{use}={answer}" for use, answer in sorted(said["signals"].items())) or "none"
     lines = [
         f"  rules     robots.txt {'allows' if said['allowed'] else 'DISALLOWS'} this client ({pull.user_agent()})",
         f"            crawl delay: {said['crawl_delay'] or 'none asked'}; content signals: {signals}",
         f"            AI readers turned away: {', '.join(said['closed_to']) or 'none'}",
     ]
-    return lines, pull.refusal(url)
+    if via == "firecrawl":
+        lines.append(f"            read via FireCrawl, whose reader is {pull.firecrawl.READER}")
+    return lines, pull.refusal(url, via=via)
 
 
 def twice_lines(first: str, second: str, between: tuple[str, str] | None, limit: int) -> list[str]:
@@ -334,7 +343,7 @@ def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
     """Lines to print for one URL, and whether a puller could read it."""
     lines = [url]
     try:
-        said, why = rules_lines(url)
+        said, why = rules_lines(url, args.via)
     except FetchError as exc:
         return lines + [f"  verdict   REFUSED: {exc}"], False
     lines += said
@@ -347,7 +356,7 @@ def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
         cached.unlink()
     was_cached = cached is not None and cached.exists()
     try:
-        source = pull.fetch_source(url, encoding=args.encoding, delay=args.delay)
+        source = pull.fetch_source(url, encoding=args.encoding, delay=args.delay, via=args.via)
     except (FetchError, LayoutError) as exc:
         return lines + [f"  verdict   REFUSED: {exc}"], False
     lines.append("  verdict   OPEN" + (" (read from the cache; --fresh fetches it again)" if was_cached else ""))
@@ -356,7 +365,7 @@ def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
         if args.twice:
             with tempfile.TemporaryDirectory(prefix="lawlibrary-twice-") as apart:
                 try:
-                    second = pull.second_copy(url, apart, delay=args.delay)
+                    second = pull.second_copy(url, apart, delay=args.delay, via=args.via)
                 except (FetchError, LayoutError) as exc:
                     said, _ = pdf_lines(source, args)
                     return lines + said + [f"  twice     REFUSED: the file could not be fetched a second time: {exc}"], False
@@ -365,7 +374,7 @@ def probe(url: str, args: argparse.Namespace) -> tuple[list[str], bool]:
     if args.twice and kind_of(source.text) == "html":
         with tempfile.TemporaryDirectory(prefix="lawlibrary-twice-") as apart:
             try:
-                second = pull.second_copy(url, apart, encoding=args.encoding, delay=args.delay)
+                second = pull.second_copy(url, apart, encoding=args.encoding, delay=args.delay, via=args.via)
             except (FetchError, LayoutError) as exc:
                 return lines + page_lines(source, args) + [f"  twice     REFUSED: the page could not be fetched a second time: {exc}"], False
     return lines + page_lines(source, args, second), True
@@ -390,6 +399,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between requests to one site (default 2)")
     ap.add_argument("--fresh", action="store_true", help="fetch the page again even when it is in the cache")
     ap.add_argument("--twice", action="store_true", help="fetch the page once more, apart from the cache, and show what differs between the two copies")
+    ap.add_argument("--via", choices=pull.VIAS, default="direct", help="firecrawl: read the page through the FireCrawl server named by FIRECRAWL_API_URL and FIRECRAWL_API_KEY, for a page a browser has to build; the same rules apply, and robots.txt must not close the page to FireCrawl's reader (default direct)")
     args = ap.parse_args(argv)
     if args.save and (Path(args.save).resolve() == ROOT or ROOT in Path(args.save).resolve().parents):
         ap.error("--save: name a directory outside the repository, such as the unit's work directory")
