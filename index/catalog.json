@@ -294,20 +294,21 @@
       "title": "Federal Rules of Evidence",
       "type": "court-rule",
       "authority": "Supreme Court of the United States, under 28 U.S.C. 2072, and Congress",
-      "status": "stub",
-      "text_status": null,
+      "status": "complete",
+      "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": null,
+      "source_updated": "2026-12-01",
+      "retrieved": "2026-12-22",
       "source_urls": [
+        "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28a@119-162not155.zip",
         "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-evidence"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 1,
+      "units": 69,
+      "bytes": 765220,
       "path": "library/us/corpora/fre",
       "record": "library/us/corpora/fre/corpus.yaml",
       "catalog": "index/catalog/us.json"

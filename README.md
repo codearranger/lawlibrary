@@ -70,7 +70,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/corpora/frap` | Federal Rules of Appellate Procedure | stub | 0 |
 | `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |
 | `us/corpora/frcrp` | Federal Rules of Criminal Procedure | stub | 0 |
-| `us/corpora/fre` | Federal Rules of Evidence | stub | 0 |
+| `us/corpora/fre` | Federal Rules of Evidence | complete | 69 |
 | `us/corpora/usc-title-28` | United States Code, Title 28: Judiciary and Judicial Procedure | partial | 65 |
 | `us/corpora/usc-title-42` | United States Code, Title 42: The Public Health and Welfare | partial | 52 |
 | `us/corpora/usc-title-47` | United States Code, Title 47: Telecommunications | partial | 2 |

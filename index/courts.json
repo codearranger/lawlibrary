@@ -91,7 +91,7 @@
         },
         {
           "ref": "us/corpora/fre",
-          "status": "stub"
+          "status": "complete"
         }
       ],
       "corpora": [
