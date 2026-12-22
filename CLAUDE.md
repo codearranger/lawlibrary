@@ -38,8 +38,11 @@ adapter that ships the `law-library` skill with links to `library/` and `index/`
    Both go through `tools/lib/pull.py`, which asks robots.txt, paces requests, refuses
    redirects, and stops when a publisher disallows a page, reserves a use of it with a
    `Content-Signal` (other than `ai-train=no`: the library trains no model), or closes it to
-   AI readers. When a site refuses automated readers, do not
-   work around it, and never set `LAWLIBRARY_USER_AGENT`: only a person does.
+   AI readers. When a site refuses automated readers, do not work around it, and never set
+   `LAWLIBRARY_USER_AGENT`: only a person does. A page whose law a browser has to build is
+   read through FireCrawl with `via="firecrawl"` (the probe's `--via firecrawl`), behind the
+   same rules and one more: robots.txt must not close the page to FireCrawl's reader.
+   FireCrawl is never a way past a refusal.
 7. **The index is generated and committed.** CI fails when `index/` is stale, and when
    `library/` or `index/` changed without a plugin version bump.
 8. **Do not weaken a check to get green.** A failing validator, verbatim check or test means

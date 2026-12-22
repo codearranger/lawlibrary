@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.14.1
+version: 0.15.1
 ---
 
 # Add a Corpus
@@ -94,7 +94,7 @@ Read the `verdict` and `page` lines before anything else:
 | `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on with `references/pdf-sources.md`. For a PDF it takes the place of what steps 2, 5 and 6 here say about markers, tags and reading the output. |
 | `page      pdf, ...` with `REFUSED: ...` under it | The file is a scan, is encrypted or was cut short, so its text cannot be read | "When the source cannot be read" |
 | `REFUSED: ... the file cannot be read as a PDF: ...` with the name of an error | The reader itself failed: a fault in the tools, which says nothing about the file | Change nothing in the record. Stop, and give the line under `INSTRUCTIONS` in your report. |
-| `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, "When the source cannot be read". |
+| `WARNING: ... The text may be built by script` | The HTML the server sends may not hold the text | Search for a sentence of the law with `--text`. If it is not there, probe again with `--via firecrawl`, which reads the page as a browser builds it ("Pages a browser builds", below). If that does not hold it either, "When the source cannot be read". |
 | `WARNING: the page holds only ... characters of text` | The site may have answered with a rejection or an error page and status 200 | Read the `text` line. A rejection is a refusal: "When the source cannot be read". A wrong address is corrected. |
 
 Then find out, with these:
@@ -237,6 +237,17 @@ For a source of many pages, fetch them one after another with `fetch_source(url,
 never in parallel, and guard the totals: the number of pages, the number of units, the share
 of units that end the way they should.
 
+### Pages a browser builds
+
+When the probe finds the text only with `--via firecrawl`, the puller fetches those pages with
+`fetch_source(url, via="firecrawl")` and bounds, checks and writes them like any other page.
+Probe the markers on the FireCrawl copy (`--via firecrawl --between START END`): it is the
+HTML a browser ended up with, and its tags may differ from what the server sent. Use it only
+for the pages that need it, say in the puller's docstring which pages and why, and give the
+same reason in your report. It needs `FIRECRAWL_API_URL` and `FIRECRAWL_API_KEY`, which a
+person sets; when they are missing the fetch fails, and nothing is fetched another way.
+FireCrawl is never used on a page the probe refuses without it.
+
 When the puller is finished, the word TODO appears nowhere in it. Delete the two lines at the
 top of `main()` that stop a scaffold from running, and the comments that say TODO. The unit
 check fails a puller or a record that still says it.
@@ -321,7 +332,9 @@ other than training, a page closed to AI readers), a 403, a challenge page, a lo
 script, or a PDF the probe refuses (a scan, an encrypted file):
 
 1. Do not work around it: no other tool, no other client name, no mirror, no copy from a
-   search result. Do not type or paste the text.
+   search result. Do not type or paste the text. FireCrawl is not a way around a refusal: it
+   is only for text built by script on a page the probe otherwise reads ("Pages a browser
+   builds"). When `--via firecrawl` does not find the text either, the source cannot be read.
 2. Delete the puller skeleton and the `puller` line in `corpus.yaml`. A puller stays in the
    repository only once it has produced its corpus.
 3. Leave the corpus as a stub. In `coverage_notes` say what the corpus will hold, what blocked

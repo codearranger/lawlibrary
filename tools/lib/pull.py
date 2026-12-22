@@ -8,6 +8,9 @@ The rails exist because a puller can pass a structural count and still produce u
                      away from the page. Every process on the machine takes
                      turns at one site. A redirect to a different page stops the puller, so
                      an error page served with status 200 is never read as the source.
+                     With via="firecrawl" a page a browser has to build is read through a
+                     FireCrawl server, behind the same rules and one more: robots.txt must
+                     not close the page to FireCrawl's own reader.
   between()          both boundary markers must be present, so a missing end marker cannot
                      silently pull in the rest of the page.
   require_handled()  links, strike-through, insertions, italics, footnote marks and tables
@@ -58,10 +61,13 @@ try:  # not on Windows: there the turns below are kept by the clock alone
 except ImportError:  # pragma: no cover
     fcntl = None
 
-from . import pdf
+from . import firecrawl, pdf
 from .library import CORPUS_FILE, LIBRARY_DIR, NOTES_HEADING, TEXT_HEADING, load_yaml, owner_of
 
 DEFAULT_USER_AGENT = "lawlibrary-puller/0.2"
+
+# The ways fetch_source can read a page: a plain request, or through FireCrawl.
+VIAS = ("direct", "firecrawl")
 
 # The least time between two requests to one site, whoever on this machine makes them.
 MIN_GAP = 1.0
@@ -120,6 +126,7 @@ class Source:
     last_modified: str | None = None  # ISO 8601, UTC
     final_url: str | None = None  # where the request ended up, when the server redirected it
     data: bytes | None = None  # the file itself, when it is a PDF
+    via: str | None = None  # "firecrawl" when FireCrawl read the page; None for a plain request
 
 
 def is_pdf(raw: bytes) -> bool:
@@ -208,6 +215,7 @@ def fetch_source(
     allow_redirect: bool = False,
     robots: bool = True,
     quiet: bool = False,
+    via: str = "direct",
 ) -> Source:
     """GET a URL. Retries with backoff on network and server errors, and raises FetchError when
     they all fail. A 4xx answer is final and is not retried (408, 425 and 429 are).
@@ -226,17 +234,33 @@ def fetch_source(
     answer a request they do not like with a redirect to an error page that returns 200, and a
     moved page means the puller's recorded source URL is out of date. Either way the puller
     should stop.
+
+    ``via="firecrawl"`` reads the page through the FireCrawl server that FIRECRAWL_API_URL and
+    FIRECRAWL_API_KEY name, for a page whose law a browser has to build: see ``lib/firecrawl``.
+    It is for HTML only, keeps every rule above, and also stops when robots.txt closes the page
+    to FireCrawl's reader, or when the site answers FireCrawl with 401, 403 or 429. The source
+    then records ``via``. A cached copy read through FireCrawl answers a plain request for the
+    same URL as well, and a cached plain copy does not answer a request via FireCrawl.
     """
+    if via not in VIAS:
+        raise ValueError(f"via must be one of {', '.join(VIAS)}, not {via!r}")
     cached = _cache_file(url)
     if cached is not None and cached.exists():
-        return read_cached(cached)
+        kept = read_cached(cached)
+        if via == "direct" or kept.via == via:
+            return kept
     host = urllib.parse.urlsplit(url).netloc.lower()
     if robots:
-        why = refusal(url)
+        why = refusal(url, via=via)
         if why:
             raise LayoutError(why)
         delay = max(delay, float(_robots(url).crawl_delay(user_agent()) or 0))
     delay = max(delay, MIN_GAP)
+    if via == "firecrawl":
+        source = _through_firecrawl(url, host, delay=delay, retries=retries, allow_redirect=allow_redirect, quiet=quiet)
+        if cached is not None:
+            write_cached(cached, source)
+        return source
     last: Exception | None = None
     status: int | None = None
     for attempt in range(retries):
@@ -281,6 +305,46 @@ def fetch_source(
     raise FetchError(f"could not fetch {url}: {last}", status)
 
 
+def _through_firecrawl(url: str, host: str, *, delay: float, retries: int, allow_redirect: bool, quiet: bool) -> Source:
+    """One page read through FireCrawl, with the checks fetch_source makes of a plain request."""
+    last: Exception | None = None
+    status: int | None = None
+    for attempt in range(retries):
+        try:
+            with _turn(host, delay):  # FireCrawl's request to the site takes this machine's turn
+                page = firecrawl.scrape(url, user_agent=user_agent())
+        except firecrawl.FirecrawlError as exc:
+            last, status = exc, exc.status
+            if not quiet:
+                print(f"  fetch via FireCrawl failed ({attempt + 1}/{retries}) {url}: {exc}", file=sys.stderr)
+            if attempt + 1 < retries:
+                time.sleep(2 ** attempt)
+            continue
+        status = page.status
+        if status in (401, 403, 429):
+            raise LayoutError(
+                f"{host} answered FireCrawl with {status} for {url}: the site turns this reader away. "
+                "Nothing is fetched another way: leave the corpus a stub and let a person decide"
+            )
+        if status is not None and status >= 400:
+            last = FetchError(f"{host} answered FireCrawl with {status}", status)
+            if status < 500:
+                break
+            if attempt + 1 < retries:
+                time.sleep(2 ** attempt)
+            continue
+        if page.content_type and "pdf" in page.content_type.lower():
+            raise LayoutError(f"{url} is a PDF. FireCrawl reads pages a browser builds; fetch a PDF with a plain request")
+        moved = page.final_url if page.final_url and not same_page(url, page.final_url) else None
+        if moved and not allow_redirect:
+            raise LayoutError(
+                f"{url} redirects to {moved} when FireCrawl reads it. If the page moved, update the puller's URL. If this "
+                "is an error page, the site is refusing this reader: leave a stub and let a person decide."
+            )
+        return Source(url=url, text=page.html, final_url=moved, via="firecrawl")
+    raise FetchError(f"could not fetch {url} via FireCrawl: {last}", status)
+
+
 def fetch(url: str, **kwargs) -> str:
     return fetch_source(url, **kwargs).text
 
@@ -290,6 +354,7 @@ class _Rules(urllib.robotparser.RobotFileParser):
     which the standard library skips."""
 
     signals: dict[str, str] = {}
+    text: str = ""
 
 
 def _content_signals(text: str, client: str) -> dict[str, str]:
@@ -392,6 +457,7 @@ def _robots(url: str) -> _Rules:
             text = ""
         parser.parse(text.splitlines())
         parser.signals = _content_signals(text, user_agent())
+        parser.text = text
         delay = parser.crawl_delay(user_agent())
         if delay:
             print(f"  {parts.netloc} asks for {delay} s between requests (robots.txt Crawl-delay)")
@@ -399,23 +465,31 @@ def _robots(url: str) -> _Rules:
     return _ROBOTS[site]
 
 
-def reader_rules(url: str) -> dict:
+def reader_rules(url: str, *, via: str = "direct") -> dict:
     """What the site's robots.txt says to this client about a URL.
 
     ``allowed``: robots.txt lets this client fetch it. ``crawl_delay``: the seconds it asks
     for between requests, or None. ``signals``: its Content-Signal values for this client.
-    ``closed_to``: the AI readers in AI_READERS that it turns away from the URL.
+    ``closed_to``: the AI readers in AI_READERS that it turns away from the URL. With
+    ``via="firecrawl"``, FireCrawl's reader is asked about as well: a disallow for it counts
+    in ``closed_to``, and its Content-Signal values join ``signals``.
     """
     rules = _robots(url)
+    readers = AI_READERS + ((firecrawl.READER,) if via == "firecrawl" else ())
+    signals = dict(rules.signals)
+    if via == "firecrawl":
+        for use, answer in _content_signals(rules.text, firecrawl.READER).items():
+            if answer == "no" or use not in signals:
+                signals[use] = answer
     return {
         "allowed": rules.can_fetch(user_agent(), url),
         "crawl_delay": rules.crawl_delay(user_agent()),
-        "signals": dict(rules.signals),
-        "closed_to": [name for name in AI_READERS if not rules.can_fetch(name, url)],
+        "signals": signals,
+        "closed_to": [name for name in readers if not rules.can_fetch(name, url)],
     }
 
 
-def refusal(url: str) -> str | None:
+def refusal(url: str, *, via: str = "direct") -> str | None:
     """Why a puller may not fetch this URL, or None when it may.
 
     Three things stop a puller, and none of them is worked around: leave the corpus a stub
@@ -426,9 +500,10 @@ def refusal(url: str) -> str | None:
        USES_NOT_MADE. The library copies the text into a public repository, where no later
        reader sees the publisher's condition.
     3. robots.txt closes the page to an AI reader by name. The library is read by AI agents.
+       Via FireCrawl, its own reader counts as one of them.
     """
     host = urllib.parse.urlsplit(url).netloc.lower()
-    said = reader_rules(url)
+    said = reader_rules(url, via=via)
     if not said["allowed"]:
         return f"robots.txt on {host} does not allow this client to fetch {url}"
     reserved = sorted(f"{use}={answer}" for use, answer in said["signals"].items() if answer == "no" and use not in USES_NOT_MADE)

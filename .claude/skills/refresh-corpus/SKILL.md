@@ -14,7 +14,7 @@ description: >
   changed provisions with a quote for each, and proves the result with
   tools/check_unit.py. Project-scoped maintainer skill; not shipped in
   the plugin.
-version: 0.4.2
+version: 0.4.3
 ---
 
 # Refresh a Corpus
@@ -52,6 +52,10 @@ git diff --stat library/
 ```
 
 The puller either writes the corpus or prints `REFUSING TO WRITE:` and leaves it untouched.
+
+A puller that fetches with `via="firecrawl"` reads its pages through the FireCrawl server that
+`FIRECRAWL_API_URL` and `FIRECRAWL_API_KEY` name. When they are not set, its fetch fails:
+stop and report it, and fetch nothing another way.
 
 ## 3. If the puller wrote: read the diff
 
