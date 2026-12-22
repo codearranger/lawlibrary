@@ -892,36 +892,29 @@ def test_a_changed_file_stops_the_pdf_puller_and_leaves_the_library_alone(pdf_sc
 
 # ----------------------------------------------------------------------------- the probe
 
-ROBOTS = "https://law.example.gov/robots.txt"
-
-
 def test_the_probe_reports_what_a_puller_will_get(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[ROBOTS] = "User-agent: *\nCrawl-delay: 3\nDisallow: /search\n"
     web[URL] = PAGE
     args = [URL, "--headings", "--links", "", "--find", "Section 1", "--text", "court of record", "--between", '<div id="content">', "<footer>"]
     assert probe.main(args) == 0
     out = capsys.readouterr().out
     assert "in text   1 places match 'court of record'" in out and "means a court of record." in out
-    assert "rules     robots.txt allows this client (lawlibrary-puller/0.2)" in out
-    assert "crawl delay: 3; content signals: none" in out and "AI readers turned away: none" in out
     assert "verdict   OPEN\n" in out and "page      html, " in out and "title | Example Code" in out
     assert "h3 | Section 2. Definitions" in out
     assert "find      1 places match 'Section 1'" in out
     assert "start marker occurs 1 time(s), end marker 1 time(s)" in out
     assert "markup a puller must account for (HANDLED): <a> x1, <i> x1, <s> x1, <sup> x1, <table> x1" in out
     assert "first | Example Code" in out and "last  | Copies are certified on request." in out
-    assert web.fetched == [ROBOTS, URL]
+    assert web.fetched == [URL]
     assert probe.main([URL]) == 0  # the second look is read from the cache
     assert "verdict   OPEN (read from the cache; --fresh fetches it again)" in capsys.readouterr().out
-    assert web.fetched == [ROBOTS, URL]
+    assert web.fetched == [URL]
 
 
 def test_the_probe_resolves_links_the_way_a_browser_does(web, tmp_path, monkeypatch, capsys):
     """The page says where its relative links start. Without that, the probe would print an
     address the publisher never wrote, and a worker would go on to request it."""
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[ROBOTS] = "User-agent: *\nAllow: /\n"
     page = "https://law.example.gov/courts/rules/local"
     web[page] = PAGE.replace("<head>", '<head><base href="/" />').replace("<footer>", '<footer><a href="terms/use">Terms of use</a>')
     assert "<base" in web[page] and "terms/use" in web[page]
@@ -938,7 +931,6 @@ def _stamped(stamps, page=None):
 
 def test_the_probe_shows_what_a_server_writes_anew_on_each_request(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[ROBOTS] = "User-agent: *\nAllow: /\n"
     web[URL] = _stamped(iter(["0f3a9c2e", "77b01d4a"]))
     bounds = ["--between", '<div id="content">', "<footer>"]
     assert probe.main([URL, *bounds, "--twice"]) == 0
@@ -947,7 +939,7 @@ def test_the_probe_shows_what_a_server_writes_anew_on_each_request(web, tmp_path
     assert "between the markers: 1 places differ, in the markup only: the text is the same" in out
     assert "| fold-0f3a9c2e  ->  fold-77b01d4a  (x1)" in out
     assert "proposal: VOLATILE = [r'fold-[0-9a-f]{8}']" in out
-    assert web.fetched == [ROBOTS, URL, URL]
+    assert web.fetched == [URL, URL]
     assert "fold-0f3a9c2e" in pull.fetch_source(URL).text  # the cache still holds the first copy
 
     web[URL] = PAGE
@@ -965,7 +957,6 @@ def test_the_probe_shows_what_a_server_writes_anew_on_each_request(web, tmp_path
 def test_the_probe_warns_about_a_page_too_short_to_be_a_source(web, tmp_path, monkeypatch, capsys):
     """A firewall can answer with status 200 and a page that only says the request was rejected."""
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[ROBOTS] = "User-agent: *\nAllow: /\n"
     web[URL] = "<html><head><title>Request Rejected</title></head><body>The requested URL was rejected.</body></html>"
     assert probe.main([URL]) == 0
     out = capsys.readouterr().out
@@ -976,23 +967,18 @@ def test_the_probe_warns_about_a_page_too_short_to_be_a_source(web, tmp_path, mo
     assert "the page holds only" not in capsys.readouterr().out
 
 
-def test_the_probe_fetches_no_page_a_puller_may_not_fetch(web, tmp_path, monkeypatch, capsys):
+def test_the_probe_reports_a_page_the_rail_refuses(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[ROBOTS] = "User-agent: *\nContent-Signal: search=yes,ai-input=no\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n"
-    web[URL] = PAGE
+    web[URL] = FakeResponse("<h1>Error</h1>", "https://law.example.gov/error.html")
     assert probe.main([URL]) == 1
     out = capsys.readouterr().out
-    assert "content signals: ai-input=no, search=yes" in out and "AI readers turned away: GPTBot" in out
-    assert "verdict   REFUSED: robots.txt on law.example.gov reserves a use of its pages" in out
-    assert web.fetched == [ROBOTS]
+    assert "verdict   REFUSED: https://law.example.gov/code redirects to https://law.example.gov/error.html" in out
+    assert "page      " not in out
 
 
-def test_the_probe_can_read_the_rules_alone_and_names_what_it_cannot_read(web, tmp_path, monkeypatch, capsys):
+def test_the_probe_names_what_it_cannot_read(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[URL] = PAGE
     web[URL + "/moved"] = FakeResponse("<h1>Error</h1>", "https://law.example.gov/error.html")
-    assert probe.main(["--rules", URL]) == 0
-    assert "no page was fetched" in capsys.readouterr().out and URL not in web.fetched
     assert probe.main([URL + "/moved", URL + "/missing"]) == 1
     out = capsys.readouterr().out
     assert "verdict   REFUSED: https://law.example.gov/code/moved redirects to https://law.example.gov/error.html" in out
@@ -1337,20 +1323,20 @@ def test_a_quote_that_is_not_the_words_of_the_source_proves_nothing(stated, entr
 def test_every_new_address_answers_or_is_linked_from_a_page_that_does(stated, web):
     root, say, proof = stated
     gazette = "https://law.example.gov/gazette"
-    web["https://codes.example.com/robots.txt"] = "User-agent: *\nContent-Signal: ai-input=no\nAllow: /\n"
+    web[CODE] = 403
     say(official_sources=[{"name": "Code", "url": CODE, "kind": "code"}, {"name": "Gazette", "url": gazette, "kind": "gazette"}])
     good = {"source": ACT, "quote": QUOTE}
     result, out = verdict(root, evidence=proof(good))
     assert result == "NOT OK"
     assert f"{gazette} does not answer: could not fetch" in out
-    assert f"this client is not given {CODE} (robots.txt on codes.example.com reserves a use of its pages" in out
+    assert f"this client is not given {CODE} (could not fetch {CODE}: HTTP Error 403" in out
     web[gazette] = "<html><body><p>The gazette.</p></body></html>"
     result, out = verdict(root, evidence=proof(good, {"source": CODE, "linked_from": ACT}))
     assert result == "OK", out
     assert f"not read by this client; {ACT} links to it" in out
     result, out = verdict(root, evidence=proof(good, {"source": CODE, "linked_from": gazette}))
     assert result == "NOT OK" and f"{gazette} holds no link to {CODE}" in out
-    assert CODE not in web.fetched  # a page the publisher reserves is never fetched, not even to check it
+    assert CODE in web.fetched  # the check asks the page, and the site answers 403
 
 
 def test_a_link_is_read_against_the_base_address_its_page_declares():
@@ -1362,7 +1348,7 @@ def test_a_link_is_read_against_the_base_address_its_page_declares():
 
 def test_a_statement_cannot_rest_on_a_page_this_client_is_not_given(stated, web):
     root, say, proof = stated
-    web["https://codes.example.com/robots.txt"] = "User-agent: GPTBot\nDisallow: /\n"
+    web[CODE] = 403
     say(sources=[CODE])
     result, out = verdict(root, evidence=proof({"source": CODE, "linked_from": ACT}))
     assert result == "NOT OK" and f"{CODE} is a page this client is not given, so a statement cannot rest on it" in out

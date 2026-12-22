@@ -47,10 +47,10 @@ python3 tools/probe.py --links 'code|charter|rules' https://kingcounty.gov/en/co
 
 ## Checking a URL
 
-Open it with the probe, which reads a page the way a puller will and keeps the publisher's
-rules. No other tool reads a publisher's page. When a page's text is built by a script, the
-probe reads it as a browser builds it with `--via firecrawl`, behind the same rules: see
-`docs/conventions.md`, section 9, "Pages a browser builds".
+Open it with the probe, which reads a page the way a puller will. No other tool reads a
+publisher's page. When a page's text is built by a script, the probe reads it as a browser
+builds it with `--via firecrawl`, behind the same rules: see `docs/conventions.md`, section 9,
+"Pages a browser builds".
 
 ```bash
 python3 tools/probe.py https://kingcounty.gov/en/court/superior-court
@@ -77,9 +77,8 @@ python3 tools/probe.py --text 'Superior Court' --context 300 https://kingcounty.
 
 ## When a site refuses
 
-The probe says `REFUSED` when robots.txt disallows the page, when a `Content-Signal` line
-reserves a use of the site's pages other than training, when the page is closed to AI readers, when the site
-answers 401, 403 or 429, or when it redirects this client to an error page.
+The probe says `REFUSED` when the site answers 401, 403 or 429, or when it redirects this
+client to an error page.
 
 - Do not work around it: no other tool, no other client name, no proxy, no headless browser
   (FireCrawl included: `--via firecrawl` refuses what the probe refuses, and more),

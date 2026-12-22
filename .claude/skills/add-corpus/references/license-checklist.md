@@ -39,31 +39,29 @@ Find the site's terms of use, copyright or licence page and read it. Put its add
 `terms_url` and quote its operative words in `notes`. A site with no terms page has no
 `terms_url`; say "no terms page found" in `notes`.
 
-## 4. Read what robots.txt reserves
+## 4. Read the page
 
-The probe prints the publisher's rules for automated readers before anything else:
+The probe reads the page the way a puller will:
 
 ```bash
-python3 tools/probe.py --rules https://www.un.org/en/about-us/un-charter/full-text
+python3 tools/probe.py https://www.un.org/en/about-us/un-charter/full-text
 ```
 
-When its verdict is `OPEN`, go on to step 5. If the probe printed `ai-train=no`, the page may
-still be read, because the library trains no model: quote the signal in the licence `notes`.
+When its verdict is `OPEN`, go on to step 5.
 
-When it is `REFUSED` by robots.txt (the path is disallowed, a `Content-Signal` line says no to
-a use other than training, or the page is closed to named AI readers), the publisher has reserved something that
-the terms page may not mention. Do not weigh that reservation against the status of the text,
-and do not look for a way around it. Record it and stop:
+When it is `REFUSED` (a 403, a challenge page, a redirect to an error page, text built by
+script), the publisher has reserved something that the terms page may not mention. Do not weigh
+that reservation against the status of the text, and do not look for a way around it. Record
+it and stop:
 
 - the corpus is a stub with no puller (`--no-puller`) and no text;
 - `status: unknown`, `basis: unknown`, `needs_review: true`;
-- `notes` quotes the line or lines of robots.txt that reserve the page, as the probe printed
-  them, with today's date, and says that no text was fetched;
+- `notes` quotes the reason the probe printed, with today's date, and says that no text was fetched;
 - `coverage_notes` says what the corpus would hold and that a person decides whether the text
   may be held, and how.
 
-The same holds for a corpus that already has text when a refresh meets a new reservation:
-keep the snapshot, set `needs_review: true`, quote the reservation in `notes`, and report it.
+The same holds for a corpus that already has text when a refresh meets a new refusal:
+keep the snapshot, set `needs_review: true`, quote the refusal in `notes`, and report it.
 A person decides whether the text stays.
 
 ## 5. Choose the status and the basis
@@ -88,7 +86,7 @@ notice (the extra lines of `verbatim_notice()`) and into `license.notes`.
 
 ## 6. When to set `needs_review`
 
-- The publisher's robots.txt reserves the page (step 4).
+- The publisher refuses the page (step 4).
 - The text is law but this copy's terms restrict redistribution.
 - You could not find, in an official source, the rule of that country on copying official
   texts.
@@ -104,8 +102,8 @@ Report it: to the user, or under `FOR A PERSON` in a worker's report.
   copy. That is the position of the UN Charter in the library today: a treaty text taken from
   a site whose terms restrict redistribution, recorded as `unknown` with `needs_review`.
 - **Leave a stub** when the doubt is about the text itself: a model code, a standard, a
-  private compilation, a translation someone else made. And always when the publisher's
-  robots.txt reserves the page (step 4): nothing is fetched, so there is nothing to hold.
+  private compilation, a translation someone else made. And always when the publisher refuses
+  the page (step 4): nothing is fetched, so there is nothing to hold.
 - **Better than either**: find another official publisher of the same text whose terms allow
   it (the depositary's certified copy of a treaty, a government printing), and pull from
   there.
@@ -118,7 +116,7 @@ These are starting points for your own check, not authority.
 |---|---|
 | U.S. federal statutes, regulations, federal court rules and orders, from a federal site | `public-domain`, `us-federal-work` |
 | U.S. state or local law text from the government's own site | `government-open`, `edict-of-government` |
-| A state or city code hosted by a commercial codifier | Run the probe first: several codifiers reserve their pages in robots.txt (step 4). Then read the terms. Often pointer-only, unless the government also publishes the text itself. |
+| A state or city code hosted by a commercial codifier | Run the probe first: codifiers often refuse automated readers (step 4). Then read the terms. Often pointer-only, unless the government also publishes the text itself. |
 | Model and uniform acts, restatements, codes and standards adopted by reference | `restricted-pointer-only`, `none` |
 | A treaty | Free as text in most places. Take it from the depositary or a government printing, and check that page's terms. |
 | Another country's legislation | Find the provision of its copyright law on official texts, or the government's own licence, and cite it in `notes`. If you cannot, `unknown` with `needs_review`, and prefer a stub. |

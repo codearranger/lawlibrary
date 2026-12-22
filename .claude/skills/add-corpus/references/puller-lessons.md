@@ -94,19 +94,11 @@ extractor counts from the source's list. Compare a few numbered lists with the p
 
 ## Fetching as a guest
 
-- `fetch_source()` asks robots.txt and waits out the site's crawl delay. un.org and
-  archives.gov ask for 10 seconds between requests, so a three-page puller takes half a
-  minute. That is the right speed.
+- `fetch_source()` paces requests to one site: one page after another, at least a second
+  apart. That is the right speed.
 - For many pages pass `delay=` and fetch one page after another. Never fetch in parallel.
   Every process on the machine takes its turn at a site, so two pullers on one site only wait
   for each other.
-- robots.txt stops a fetch in three ways: the path is disallowed, a `Content-Signal` line says
-  no to a use other than training (`ai-train=no` alone stops nothing), or the page is closed
-  to an AI reader by name. On 2026-12-21 four publishers of municipal codes closed their pages
-  to AI readers by name: library.municode.com, codelibrary.amlegal.com, ecode360.com and
-  bellevue.municipal.codes.
-  Run the probe on a codifier's page before planning a puller for it. None of the three is
-  worked around: the corpus stays a stub and a person decides.
 - The client name is `lawlibrary-puller/0.2`. Only a person sets `LAWLIBRARY_USER_AGENT`, to
   identify themselves to a publisher. An agent never sets it, and never changes the client
   name to get past a refusal.

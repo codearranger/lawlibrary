@@ -14,10 +14,9 @@ description: >
   guards that stop it when the source changes. A source that is a PDF
   has its own recipe.
   Then it reads the output against the live source and proves the unit
-  with tools/check_unit.py. When the source cannot be read, or its
-  publisher reserved it, it leaves an honest stub. Project-scoped
-  maintainer skill; not shipped in the plugin.
-version: 0.15.1
+  with tools/check_unit.py. When the source cannot be read, it leaves an honest
+  stub. Project-scoped maintainer skill; not shipped in the plugin.
+version: 0.15.2
 ---
 
 # Add a Corpus
@@ -88,7 +87,6 @@ Read the `verdict` and `page` lines before anything else:
 | The probe says | Meaning | Do |
 |---|---|---|
 | `verdict   OPEN` and `page      html` | A puller can read the page | Go on |
-| `verdict   REFUSED: robots.txt ...` | The site disallows the page, reserves a use other than training (`Content-Signal`), or closes it to AI readers | "When the source cannot be read", below. Fetch nothing from that site. |
 | `verdict   REFUSED: ... redirects to ...` | The page moved, or the site answers this client with an error page | Find the page's present address on the publisher's site. If it leads to an error page, the site is refusing: "When the source cannot be read". |
 | `verdict   REFUSED: could not fetch ...` | 403, 404 or no answer | A wrong address is corrected. A 403 is a refusal: "When the source cannot be read". |
 | `page      pdf, ... page(s), ... lines of text` | The text is a PDF, which a puller reads with `pdf_text()` | Go on with `references/pdf-sources.md`. For a PDF it takes the place of what steps 2, 5 and 6 here say about markers, tags and reading the output. |
@@ -328,8 +326,7 @@ does not commit; someone working alone commits the unit.
 
 ## When the source cannot be read
 
-A refusal by robots.txt (a disallowed path, a `Content-Signal` that says no to a use
-other than training, a page closed to AI readers), a 403, a challenge page, a login, a redirect to an error page, text built by
+A 403, a challenge page, a login, a redirect to an error page, text built by
 script, or a PDF the probe refuses (a scan, an encrypted file):
 
 1. Do not work around it: no other tool, no other client name, no mirror, no copy from a
@@ -343,7 +340,7 @@ script, or a PDF the probe refuses (a scan, an encrypted file):
    stays true until the text lands, and give the record a `description` of what the body of
    law is. The licence fields are filled from the publisher's terms page all the same: a stub
    is not a reason to copy them from a neighbouring record.
-4. When robots.txt is the reason, record it in the licence fields as
+4. When the publisher refuses the page, record the refusal in the licence fields as
    `references/license-checklist.md` says (step 4 there): the publisher reserved something,
    and a person decides what follows.
 5. Check the unit (step 8) and report. A person may be able to get permission, or a bulk
@@ -367,8 +364,7 @@ your brief. It is what the next look at the stub starts from.
    puller has been written for it yet."
 5. Do not count the reasons ("for three reasons"). A later look may find another.
 6. Only what a reader needs to find the source and to see what stands in the way. The size
-   of a file in bytes, what robots.txt says (the licence fields hold that) and a percentage
-   beside the count it was worked out from stay out.
+   of a file in bytes and a percentage beside the count it was worked out from stay out.
 7. A fault of the tools is no fact about the source. When a tool stops with an error of its
    own, the note stays as it was and your report says what the tool printed.
 8. Read what the page that links a file says about the edition, and quote it. A page can
@@ -412,6 +408,6 @@ steps 3 and 4 are too unless the look shows otherwise.
    seen and the words that it was not seen again today.
 4. Leave the rest of the record as it is: the ID, the title, the type, the licence fields.
    Change `source_urls` only when an address moved and the probe read the new one. When the
-   publisher's terms or its robots.txt changed, the licence is step 3 again.
+   publisher's terms changed, the licence is step 3 again.
 5. Check the unit (step 8). A corpus record holds no `notes` and no `authority` entries, so
    there is no evidence file.

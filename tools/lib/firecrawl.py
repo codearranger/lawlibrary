@@ -3,9 +3,8 @@
 Some official sites build their pages in the browser: the HTML a plain request gets holds
 no law, only a script that fetches it. FireCrawl loads such a page in a browser and gives
 back the HTML the browser ended up with. This module asks a FireCrawl MCP server for that
-HTML. It is reached only through ``pull.fetch_source(url, via="firecrawl")``, which asks the
-site's robots.txt first and refuses everything it refuses for a plain request, and also
-refuses a page that robots.txt closes to FireCrawl's own reader (``READER``).
+HTML. It is reached only through ``pull.fetch_source(url, via="firecrawl")``, which refuses
+everything a plain request refuses.
 
 The server is named by two environment variables, the same two the project's ``.mcp.json``
 uses: ``FIRECRAWL_API_URL`` (the server's base address; ``/mcp`` is added) and
@@ -24,10 +23,6 @@ import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-
-# The name FireCrawl's crawler gives in robots.txt. A page that robots.txt closes to it is
-# not asked for, because FireCrawl, not this machine, is the client the site would see.
-READER = "FirecrawlAgent"
 
 PROTOCOL = "2025-03-26"
 

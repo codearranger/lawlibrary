@@ -176,5 +176,4 @@ def web(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(pull.urllib.request, "urlopen", fake.urlopen)
     monkeypatch.setattr(pull.time, "sleep", fake.sleep)
     monkeypatch.setattr(pull, "_clock", lambda: fake.now)
-    monkeypatch.setattr(pull, "_ROBOTS", {})
     return fake

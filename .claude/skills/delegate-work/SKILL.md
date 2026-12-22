@@ -15,7 +15,7 @@ description: >
   version once at the end. The worker's own rules are in
   references/worker-contract.md. Project-scoped maintainer skill; not
   shipped in the plugin.
-version: 0.6.2
+version: 0.6.3
 ---
 
 # Delegate Library Work
@@ -81,7 +81,7 @@ Settle what a worker should not have to decide, and give it as `FACTS`:
 - the addresses you already opened, each with what the probe said:
 
   ```bash
-  python3 tools/probe.py --rules https://kingcounty.gov/en/court/superior-court
+  python3 tools/probe.py https://kingcounty.gov/en/court/superior-court
   ```
 
 - anything the probe refused. A worker told at the start that a publisher is closed leaves a
