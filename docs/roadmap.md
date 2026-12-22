@@ -29,17 +29,18 @@ International, United States, Washington, King County, Seattle: every kind of la
 court for one place. It is the proof that the model works and the template for every other
 place.
 
-- The rule sets that are stubs today: the Federal Rules of Civil Procedure, Evidence,
-  Appellate Procedure and Criminal Procedure; the Rules of the Supreme Court and the Ninth
-  Circuit Rules; the Washington State Court Rules. Of the five sets of local rules of the
-  W.D. Wash., one is held, the Local Supplemental Admiralty Rules. The local rules of the
-  King County Superior Court, the King County District Court and the Seattle Municipal Court
-  are held.
+- The rule sets that are stubs today: the Rules of the Supreme Court, the Ninth Circuit Rules
+  and the Washington State Court Rules. The Federal Rules of Civil Procedure, Evidence,
+  Appellate Procedure and Criminal Procedure are held, from the appendix of the United States
+  Code; the forms of the appellate rules that the Code prints as pictures are not. Of the five
+  sets of local rules of the W.D. Wash., one is held, the Local Supplemental Admiralty Rules.
+  The local rules of the King County Superior Court, the King County District Court and the
+  Seattle Municipal Court are held.
 - Statutes and regulations: the United States Code and the Code of Federal Regulations, the
   Revised Code of Washington and the Washington Administrative Code, the King County Code.
-  Held so far: chapter 5 of Title 28 of the United States Code, and Titles 2 and 3 of the
-  RCW. The other chapters of Title 28 that the court records cite are not held, because on
-  2026-12-20 no page of govinfo.gov that was read linked their pages. The Legislature's
+  The `partial` corpora say which parts are held. All of Title 28 of the United States Code is
+  held. The House of Representatives offers every title of the Code in the same form, so
+  a puller for another title starts from the reader that exists. The Legislature's
   disclaimer says the Statute Law Committee claims copyright in the RCW. The enacted text
   is held on the government edicts doctrine (Georgia v. Public.Resource.Org); any valid
   copyright in additional material does not extend to it.
@@ -84,19 +85,13 @@ whole publisher.
      1 and 2: 4 of 86 pages read differently, a table of contents and an index, and about
      one line in eight ending in a letter and a hyphen.
   3. A way for a puller to say what the page shows for a glyph the file calls by a wrong
-     character. The W.D. Wash. magistrate judge rules need this step alone. The pamphlets of
-     the Federal Rules of Evidence, of Civil Procedure and of Criminal Procedure need steps
-     1 to 3 at the least, with 37 of 44, 132 of 142 and 86 of 95 pages read differently.
+     character. The W.D. Wash. magistrate judge rules need this step alone.
   4. Tables and pages set in columns.
   5. Scans, and files that give no characters for their glyphs, which need character
-     recognition and a second reading to check it against. The pamphlet of the Federal Rules
-     of Appellate Procedure is such a file, and the bodies of its forms are pictures.
+     recognition and a second reading to check it against.
 
   The Ninth Circuit's handbook and the W.D. Wash. civil, criminal and patent rules read
-  differently on nearly every page, and why has not been looked into. Which edition of the
-  federal rules to hold is open as well: on 2026-12-20 the publisher's pages said the
-  evidence and the appellate rules were amended effective December 1, 2026, and the
-  pamphlets they linked were still the ones dated December 1, 2025. And where a word ends is
+  differently on nearly every page, and why has not been looked into. And where a word ends is
   settled today only by two libraries agreeing: a file on which they do not agree is
   refused, and measuring the gap the page leaves between glyphs would decide such a file.
 - **Structured legislation.** USLM XML for the United States Code, the eCFR API for federal
@@ -137,7 +132,6 @@ whole publisher.
 | The library holds no case law | Each jurisdiction's `case_law_sources` points to where decisions are published. Whether to hold decisions is an open question. |
 | The Washington State Court Rules are a stub | The publisher's list page answered the generic client with a redirect to an error page (2026-12-19 and 2026-12-20). On 2026-12-20 the site did give the client one file of the rules, the one-page PDF of RAP 4.1 that a court record cites, and the PDF reader can take it. Without a list, which files make up the rules is not known, and no address is guessed. A person decides whether to identify the client to the publisher. |
 | A statement's quote is checked when its unit lands, and is not kept | The evidence file lives outside the repository. Keeping each quote in the record would let a refresh check every statement again without an agent. That is a schema change. |
-| Four court records cite the United States Code at addresses that redirect | The records of the three federal courts and of the Washington Supreme Court cite sections of the Code through the link service of govinfo.gov, at twelve addresses written before the probe existed. The one read again on 2026-12-20, for 28 U.S.C. 128, answered with a redirect to the section's page in the 2024 edition. The rail stops at a redirect, so the probe and the unit check can read the page the redirect names and not the address the record gives. The records need an address the rail reads: the page of an edition, or the section in the library once the Code is held. |
 | A charter that only a reserved site publishes is described from the place's own page | Where a charter or code cannot be read, a note may quote the place's own official page about its own institutions, names the speaker, and says the instrument was not read (`docs/conventions.md`, section 8). Pierce County's lawmaking note is the first. Reading the instrument itself closes the gap. |
 | Pierce County's record has no `kind`, OCD ID or FIPS code | No source this client could read gave them on 2026-12-20. A readable official listing, or a person, supplies them. |
 | Publishers that reserve their pages in robots.txt | A `Content-Signal` that says no to a use, or a door closed to AI readers, stops the puller, and five sites that publish city or county codes carried one on 2026-12-20. Each such corpus stays a stub with `needs_review` until a person decides, for example by asking the publisher or the city for a copy that may be held. |

@@ -17,7 +17,7 @@ description: >
   with tools/check_unit.py. When the source cannot be read, or its
   publisher reserved it, it leaves an honest stub. Project-scoped
   maintainer skill; not shipped in the plugin.
-version: 0.15.0
+version: 0.15.1
 ---
 
 # Add a Corpus
@@ -186,7 +186,8 @@ and read that puller in full first:
 | Many pages reached from an index, one document per set | `pullers/us/wa/king-county/courts/superior-court/local_rules.py` |
 | A PDF, or pages that link to PDFs | The same puller: its `PDF_HANDLED` table, `change_paragraphs()` and the `Change` class. Follow `references/pdf-sources.md`. |
 | A part of the Code of Federal Regulations, from GPO's XML on govinfo.gov | `pullers/us/cfr_title_28.py`, which reads the file with `tools/lib/cfr.py` |
-| A chapter of the United States Code, from govinfo.gov | `pullers/us/usc_title_42.py` (subchapters and parts) or `pullers/us/usc_title_28.py` |
+| A whole title of the United States Code, or a set of rules in its appendix, from the archives at uscode.house.gov | `pullers/us/usc_title_28.py` (one document per chapter), `pullers/us/frcp.py` (one per title of the rules) or `pullers/us/fre.py` (one document), which read the file with `tools/lib/usc.py` |
+| A chapter of the United States Code, from govinfo.gov | `pullers/us/usc_title_42.py` (subchapters and parts) |
 
 The constants at the top of the skeleton are the puller's contract. A skeleton made with
 `--pdf` has no markers and no `VOLATILE` list: `references/pdf-sources.md` gives its
