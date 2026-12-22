@@ -129,7 +129,10 @@
         {
           "name": "Division Three",
           "territory": [
-            "us/wa/spokane-county"
+            "us/wa/spokane-county",
+            "us/wa/walla-walla-county",
+            "us/wa/whitman-county",
+            "us/wa/yakima-county"
           ]
         }
       ],

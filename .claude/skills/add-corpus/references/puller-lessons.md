@@ -101,9 +101,10 @@ extractor counts from the source's list. Compare a few numbered lists with the p
   Every process on the machine takes its turn at a site, so two pullers on one site only wait
   for each other.
 - robots.txt stops a fetch in three ways: the path is disallowed, a `Content-Signal` line says
-  no to a use (`ai-train=no` is the common one), or the page is closed to an AI reader by
-  name. On 2026-12-20 four publishers of municipal codes carried such a signal:
-  library.municode.com, codelibrary.amlegal.com, ecode360.com and bellevue.municipal.codes.
+  no to a use other than training (`ai-train=no` alone stops nothing), or the page is closed
+  to an AI reader by name. On 2026-12-21 four publishers of municipal codes closed their pages
+  to AI readers by name: library.municode.com, codelibrary.amlegal.com, ecode360.com and
+  bellevue.municipal.codes.
   Run the probe on a codifier's page before planning a puller for it. None of the three is
   worked around: the corpus stays a stub and a person decides.
 - The client name is `lawlibrary-puller/0.2`. Only a person sets `LAWLIBRARY_USER_AGENT`, to

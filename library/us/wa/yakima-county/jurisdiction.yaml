@@ -1,0 +1,59 @@
+id: us/wa/yakima-county
+name: Yakima County
+description: >-
+  Law of Yakima County, Washington. A city or town that lies in the county is a separate
+  jurisdiction under us/wa and names this county in within. The county's courts, when filed,
+  sit under courts/.
+level: county
+parent: us/wa
+ocd_id: ocd-division/country:us/state:wa/county:yakima
+fips_code: "53077"
+legal_system: common-law
+languages: [en]
+notes:
+  - topic: overview
+    text: >-
+      RCW 36.04.390 says that "Yakima county shall consist of the territory bounded as
+      follows, to wit:", and then gives the boundary.
+    sources:
+      - https://app.leg.wa.gov/RCW/default.aspx?cite=36.04.390
+    verified: 2026-12-21
+  - topic: lawmaking
+    text: >-
+      The county's own page for its Board of County Commissioners says that "the Board's duties
+      include adopting and enacting ordinances and resolutions", and calls the board "the
+      County's legislative authority". These are the county's own words. The county code is
+      published on a site that refuses this library's client (see official_sources), so it was
+      not read.
+    sources:
+      - https://www.yakimacounty.us/766/County-Commissioners-Office
+    verified: 2026-12-21
+  - topic: hierarchy
+    text: >-
+      The state constitution says that any county may frame a "Home Rule" charter "subject to
+      the Constitution and laws of this state". It also says that any county may make and
+      enforce within its limits "all such local police, sanitary and other regulations as are
+      not in conflict with general laws".
+    sources:
+      - us/wa/corpora/constitution/constitution#article-xi-section-4
+      - us/wa/corpora/constitution/constitution#article-xi-section-11
+    verified: 2026-12-21
+official_sources:
+  - name: County Code (Yakima County page)
+    url: https://www.yakimacounty.us/794/County-Code
+    kind: portal
+    notes: >-
+      The county's own page for its code. It links the ordinances by year and the online code,
+      which the probe refuses (see the next entry). Read by the probe on 2026-12-21.
+  - name: Yakima County Code (online)
+    url: http://www.codepublishing.com/WA/yakimacounty/
+    kind: code
+    notes: >-
+      Refused by the probe on 2026-12-21 (HTTP 403), so not read. Linked from the county page
+      above, at this address. Recorded so that a person can follow it. No statement cites it.
+  - name: Board of Yakima County Commissioners
+    url: https://www.yakimacounty.us/766/County-Commissioners-Office
+    kind: other
+    notes: >-
+      The board's own page. Read by the probe on 2026-12-21. The lawmaking note quotes it and
+      names it as the county's words.

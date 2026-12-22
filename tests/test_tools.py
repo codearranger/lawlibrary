@@ -978,11 +978,11 @@ def test_the_probe_warns_about_a_page_too_short_to_be_a_source(web, tmp_path, mo
 
 def test_the_probe_fetches_no_page_a_puller_may_not_fetch(web, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path / "cache"))
-    web[ROBOTS] = "User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n"
+    web[ROBOTS] = "User-agent: *\nContent-Signal: search=yes,ai-input=no\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n"
     web[URL] = PAGE
     assert probe.main([URL]) == 1
     out = capsys.readouterr().out
-    assert "content signals: ai-train=no, search=yes" in out and "AI readers turned away: GPTBot" in out
+    assert "content signals: ai-input=no, search=yes" in out and "AI readers turned away: GPTBot" in out
     assert "verdict   REFUSED: robots.txt on law.example.gov reserves a use of its pages" in out
     assert web.fetched == [ROBOTS]
 
@@ -1337,7 +1337,7 @@ def test_a_quote_that_is_not_the_words_of_the_source_proves_nothing(stated, entr
 def test_every_new_address_answers_or_is_linked_from_a_page_that_does(stated, web):
     root, say, proof = stated
     gazette = "https://law.example.gov/gazette"
-    web["https://codes.example.com/robots.txt"] = "User-agent: *\nContent-Signal: ai-train=no\nAllow: /\n"
+    web["https://codes.example.com/robots.txt"] = "User-agent: *\nContent-Signal: ai-input=no\nAllow: /\n"
     say(official_sources=[{"name": "Code", "url": CODE, "kind": "code"}, {"name": "Gazette", "url": gazette, "kind": "gazette"}])
     good = {"source": ACT, "quote": QUOTE}
     result, out = verdict(root, evidence=proof(good))
