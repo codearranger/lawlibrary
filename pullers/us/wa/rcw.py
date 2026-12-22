@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Pull Titles 2 and 3 of the Revised Code of Washington into library/us/wa/corpora/rcw/.
+"""Pull Titles 2 to 6 of the Revised Code of Washington into library/us/wa/corpora/rcw/.
 
-Source: https://app.leg.wa.gov/RCW/default.aspx?cite=2 and ...?cite=3, the Legislature's pages
-for Title 2 (Courts of record) and Title 3 (Justice courts). A title page lists its chapters.
+Source: https://app.leg.wa.gov/RCW/default.aspx?cite=2 to ...?cite=6, the Legislature's pages
+for the titles on courts, civil procedure, evidence and the enforcement of judgments. A title
+page lists its chapters.
 Each chapter's own page links its "HTML" view of the whole chapter (``&full=true``), which holds
 every section with its history in brackets and its notes. The addresses of those pages are taken
 from the links of the pages fetched, never built.
 
-Output: one document per title, ``title-2.md`` and ``title-3.md``. ``## Chapter 2.06. COURT OF
+Output: one document per title, ``title-2.md`` to ``title-6.md``. ``## Chapter 2.06. COURT OF
 APPEALS`` is a division, and ``### RCW 2.06.020. Divisions—Locations—...`` is a citable unit, one
 per section. A section the source shows as repealed or recodified is kept as the source prints it
-(none of the 543 sections of these two titles was so shown on 2026-12-20: the pages list sections in
+(none of the 543 sections of Titles 2 and 3 was so shown on 2026-12-20: the pages list sections in
 force). When the source prints a section twice, as two versions with different effective dates, each
 version is a unit, headed ``### RCW 2.10.155 (version 1 of 2). ...`` so that the anchors differ.
 
@@ -26,7 +27,7 @@ Links are not kept: a cross-reference or a session-law citation keeps its words 
 address. The "PDF" button that heads every section is page furniture, not law: the verbatim
 check compares the document with the page's text without those buttons.
 
-Coverage: Titles 2 and 3 only. Not covered: every other title of the RCW, the Washington
+Coverage: Titles 2 to 6 only. Not covered: every other title of the RCW, the Washington
 Administrative Code, the dispositions tables, the title digest, the notes that stand under a title
 page's list of chapters, and the lists of sections at the head of each chapter page (the headings
 of the document carry them).
@@ -58,7 +59,7 @@ from lib.pull import (  # noqa: E402
 )
 
 BASE = "https://app.leg.wa.gov/RCW/default.aspx?cite="
-TITLES = [2, 3]
+TITLES = [2, 3, 4, 5, 6]
 CORPUS_DIR = _ROOT / "library" / "us" / "wa" / "corpora" / "rcw"
 CITATION = "RCW"
 DOC_TYPE = "code"
@@ -76,13 +77,15 @@ END_MARKER = '<div class="block-dark-green">'
 HANDLED = {
     "a": "Links are not kept: a cross-reference, a session-law citation and the PDF button keep their words and "
          "lose their address.",
+    "table": "A table sets a form or a notice the section prescribes. It is kept as paragraphs, one per row, with the "
+             "cells separated by a vertical bar. The brace that the caption of some forms draws is left out.",
 }
 
 VOLATILE: list[str] = []
 
 UNIT_HEADING = r"^RCW \d+[A-Z]?\.\d+[A-Z]?\.\d+[A-Z]?( \(version \d+ of \d+\))?(\. .+)?$"
-MIN_UNITS = {2: 380, 3: 120}  # floors below what the pages held on 2026-12-20
-MIN_CHAPTERS = {2: 25, 3: 12}
+MIN_UNITS = {2: 380, 3: 120, 4: 400, 5: 90, 6: 165}  # floors below what the pages held when each was added
+MIN_CHAPTERS = {2: 25, 3: 12, 4: 28, 5: 16, 6: 14}
 MIN_COVERAGE = 0.9
 
 CURRENCY_NOTE_TAIL = (
@@ -94,6 +97,10 @@ _OPENING = re.compile(
 )
 _NUMBER = re.compile(r"^[0-9]+[A-Z]?\.[0-9]+[A-Z]?(\.[0-9]+[A-Z]?)?$")
 _PDF_BUTTON = re.compile(r'(?s)<a class="btn btn-outline hidden-print"[^>]*>PDF</a>')
+# The captions of some forms draw a tall brace out of four glyphs of the Symbol face (its top, its
+# middle, its bottom and the piece between). They are a drawing, not text. The fingerprint still
+# covers them, and any other character of that kind stops the validator.
+_BRACE = re.compile(r'<span style="font-family:symbol;">[\uf0fc\uf0ef\uf0fd\uf0fe]</span>')
 _PARTS = re.compile(
     r'(?=<div style="margin-top:(?:15pt;margin-bottom:0pt|0\.25in;margin-bottom:0\.25in);">)'
 )
@@ -145,7 +152,7 @@ class Chapter:
                 raise LayoutError(f"Chapter {self.number}: text between the sections' list and the first section "
                                   f"does not open with a Notes label: {notes[0][:60]!r}")
             out += [notes_heading(), *notes]
-        pieces = _OPENING.split(self.sections_html)
+        pieces = _OPENING.split(_BRACE.sub("", self.sections_html))
         if html_to_paragraphs(pieces[0]):
             raise LayoutError(f"Chapter {self.number}: text before the first section")
         names = pieces[1::2]
@@ -236,7 +243,7 @@ def main() -> int:
         total_chapters += len(pulled)
         sources = [title_page, *[c.source for c in pulled]]
         # The "PDF" button that heads each section is page furniture. The fingerprint still covers the page.
-        verify = " ".join(_PDF_BUTTON.sub("", f) for c in pulled for f in c.fragments)
+        verify = " ".join(_BRACE.sub("", _PDF_BUTTON.sub("", f)) for c in pulled for f in c.fragments)
         drafts.append(build_document(
             CORPUS_DIR,
             f"title-{n}",
@@ -258,11 +265,13 @@ def main() -> int:
             ),
             currency_note=title_currency,
             min_coverage=MIN_COVERAGE,
+            # A section's caption is our heading, and the longest run to more than 40 words.
+            max_gap=max(40, *[len(line.split()) + 5 for line in lines if line.startswith("### ")]),
             volatile=VOLATILE,
         ))
 
     currency = (f"{CURRENCY_NOTE_TAIL} The latest session law that a section's history line cites in these "
-                f"two titles is from {latest}.")
+                f"titles is from {latest}.")
     write_corpus(
         CORPUS_DIR,
         drafts,
@@ -271,12 +280,12 @@ def main() -> int:
         source_updated=None,
         currency_note=currency,
         coverage_notes=(
-            "Holds Title 2 and Title 3 only, one document per title, from the "
+            "Holds Titles 2 to 6 only, one document per title, from the "
             "Legislature's whole-chapter pages at app.leg.wa.gov. Every other title of the Revised Code of "
             "Washington is not held, so a search here that finds nothing proves nothing about the rest of the code. "
             "Not reproduced: the notes under each title page's list of chapters, the title digests and the "
             "dispositions tables. A section's closing history line and the Legislature's notes are kept under notes "
-            "headings, and links are not kept. A section that the source prints twice, as two versions with "
+            "headings, and links are not kept. The brace drawn in the caption of some forms of Title 6 is left out. A section that the source prints twice, as two versions with "
             "different effective dates, is two units, each headed with its version."
         ),
         unit_heading=UNIT_HEADING,

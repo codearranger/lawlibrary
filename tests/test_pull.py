@@ -1,10 +1,12 @@
 """The puller rails: bounding, markup accounting, extraction, the verbatim check, writing."""
 
+import io
 import json
 import os
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -903,6 +905,42 @@ def test_two_copies_of_a_page_show_what_its_server_generates():
     # A paragraph that is in one copy only is a difference of another kind.
     values, other = pull.copies_differ(FRAGMENT, FRAGMENT.replace("<p>In this code:</p>", "<p>In this code:</p>\n<p>New.</p>"))
     assert values == {} and len(other) == 1
+
+
+def _archive(*files) -> bytes:
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in files:
+            archive.writestr(name, content)
+    return packed.getvalue()
+
+
+def test_an_archive_of_one_file_is_read_as_that_file(web, tmp_path, monkeypatch):
+    monkeypatch.setenv("LAWLIBRARY_HTTP_CACHE", str(tmp_path))
+    url = "https://law.example.gov/download/title-1.zip"
+    web[url] = FakeResponse(_archive(("title/", ""), ("title/1.htm", PAGE)), url, ETag='"zip"')
+    source = fetch_source(url)
+    assert (source.text, source.data, source.etag) == (PAGE, None, '"zip"')
+    assert fetch_source(url) == source  # the cache keeps the text, so a check can cut it short like a page
+
+
+def test_an_archive_that_is_not_one_text_is_refused(web, monkeypatch):
+    url = "https://law.example.gov/download/title-1.zip"
+    whole = _archive(("1.htm", PAGE * 50))
+    for content, why in (
+        (_archive(("1.htm", PAGE), ("2.htm", PAGE)), "an archive of 2 files"),
+        (_archive(("1.pdf", b"%PDF-1.7 ...")), "is not a page of text"),
+        (_archive(("1.zip", _archive(("1.htm", PAGE)))), "is not a page of text"),
+        (whole[: len(whole) // 2], "cannot be read"),
+        (whole[:60] + bytes([whole[60] ^ 255]) + whole[61:], "cannot be read"),
+    ):
+        web[url] = FakeResponse(content, url)
+        with pytest.raises(LayoutError, match=why):
+            fetch_source(url)
+    monkeypatch.setattr(pull, "MAX_UNPACKED", 10)
+    web[url] = FakeResponse(whole, url)
+    with pytest.raises(LayoutError, match="more than is read"):
+        fetch_source(url)
 
 
 def test_a_second_copy_is_kept_apart_from_the_cache(web, tmp_path, monkeypatch):

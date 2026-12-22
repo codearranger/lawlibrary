@@ -219,20 +219,21 @@
       "title": "Federal Rules of Appellate Procedure",
       "type": "court-rule",
       "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
-      "status": "stub",
-      "text_status": null,
+      "status": "partial",
+      "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": null,
+      "source_updated": "2026-12-01",
+      "retrieved": "2026-12-22",
       "source_urls": [
+        "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28a@119-162not155.zip",
         "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-appellate-procedure"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 1,
+      "units": 64,
+      "bytes": 625269,
       "path": "library/us/corpora/frap",
       "record": "library/us/corpora/frap/corpus.yaml",
       "catalog": "index/catalog/us.json"
@@ -244,20 +245,21 @@
       "title": "Federal Rules of Civil Procedure",
       "type": "court-rule",
       "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
-      "status": "stub",
-      "text_status": null,
+      "status": "complete",
+      "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": null,
+      "source_updated": "2026-12-01",
+      "retrieved": "2026-12-22",
       "source_urls": [
+        "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28a@119-162not155.zip",
         "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 13,
+      "units": 114,
+      "bytes": 1960328,
       "path": "library/us/corpora/frcp",
       "record": "library/us/corpora/frcp/corpus.yaml",
       "catalog": "index/catalog/us.json"
@@ -269,20 +271,21 @@
       "title": "Federal Rules of Criminal Procedure",
       "type": "court-rule",
       "authority": "Supreme Court of the United States, under 28 U.S.C. 2072",
-      "status": "stub",
-      "text_status": null,
+      "status": "complete",
+      "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": null,
+      "source_updated": "2026-12-01",
+      "retrieved": "2026-12-22",
       "source_urls": [
+        "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc18a@119-162not155.zip",
         "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-criminal-procedure"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 9,
+      "units": 77,
+      "bytes": 1416234,
       "path": "library/us/corpora/frcrp",
       "record": "library/us/corpora/frcrp/corpus.yaml",
       "catalog": "index/catalog/us.json"
@@ -294,20 +297,21 @@
       "title": "Federal Rules of Evidence",
       "type": "court-rule",
       "authority": "Supreme Court of the United States, under 28 U.S.C. 2072, and Congress",
-      "status": "stub",
-      "text_status": null,
+      "status": "complete",
+      "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": null,
+      "source_updated": "2026-12-01",
+      "retrieved": "2026-12-22",
       "source_urls": [
+        "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28a@119-162not155.zip",
         "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-evidence"
       ],
-      "documents": 0,
-      "units": 0,
-      "bytes": 0,
+      "documents": 1,
+      "units": 69,
+      "bytes": 765220,
       "path": "library/us/corpora/fre",
       "record": "library/us/corpora/fre/corpus.yaml",
       "catalog": "index/catalog/us.json"
@@ -318,21 +322,21 @@
       "court": null,
       "title": "United States Code, Title 28: Judiciary and Judicial Procedure",
       "type": "code",
-      "authority": "U.S. Government Publishing Office (govinfo.gov)",
-      "status": "partial",
+      "authority": "Congress of the United States; codified by the Office of the Law Revision Counsel, U.S. House of Representatives",
+      "status": "complete",
       "text_status": "consolidated",
       "license": {
         "status": "public-domain",
         "needs_review": false
       },
-      "source_updated": null,
-      "retrieved": "2026-12-20",
+      "source_updated": "2026-12-10",
+      "retrieved": "2026-12-22",
       "source_urls": [
-        "https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm"
+        "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28@119-162not155.zip"
       ],
-      "documents": 1,
-      "units": 65,
-      "bytes": 344771,
+      "documents": 79,
+      "units": 806,
+      "bytes": 4275766,
       "path": "library/us/corpora/usc-title-28",
       "record": "library/us/corpora/usc-title-28/corpus.yaml",
       "catalog": "index/catalog/us.json"
@@ -526,14 +530,17 @@
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-22",
       "source_urls": [
         "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
-        "https://app.leg.wa.gov/RCW/default.aspx?cite=3"
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=3",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=4",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=5",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=6"
       ],
-      "documents": 2,
-      "units": 543,
-      "bytes": 729636,
+      "documents": 5,
+      "units": 1336,
+      "bytes": 1774690,
       "path": "library/us/wa/corpora/rcw",
       "record": "library/us/wa/corpora/rcw/corpus.yaml",
       "catalog": "index/catalog/us/wa.json"

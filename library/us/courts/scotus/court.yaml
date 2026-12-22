@@ -34,7 +34,7 @@ authority:
     jurisdiction in the cases it names and appellate jurisdiction in the others.
 - supports: [rules]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/2071?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-131#section-2071
   note: >-
     28 U.S.C. 2071(a): the Supreme Court and all courts established by Act of Congress may
     prescribe rules for the conduct of their business.
@@ -46,7 +46,7 @@ notes:
     of certiorari where a federal question of the kinds listed in 28 U.S.C. 1257(a) is drawn in
     question.
   sources:
-  - https://www.govinfo.gov/link/uscode/28/1254?type=usc&year=mostrecent&link-type=html
-  - https://www.govinfo.gov/link/uscode/28/1257?type=usc&year=mostrecent&link-type=html
-  verified: '2026-12-19'
+  - us/corpora/usc-title-28/chapter-81#section-1254
+  - us/corpora/usc-title-28/chapter-81#section-1257
+  verified: '2026-12-22'
 verified: '2026-12-19'

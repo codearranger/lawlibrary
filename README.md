@@ -70,11 +70,11 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/corpora/cfr-title-47` | Code of Federal Regulations, Title 47: Telecommunication | partial | 26 |
 | `us/corpora/cfr-title-49` | Code of Federal Regulations, Title 49: Transportation | partial | 202 |
 | `us/corpora/constitution` | Constitution of the United States | complete | 54 |
-| `us/corpora/frap` | Federal Rules of Appellate Procedure | stub | 0 |
-| `us/corpora/frcp` | Federal Rules of Civil Procedure | stub | 0 |
-| `us/corpora/frcrp` | Federal Rules of Criminal Procedure | stub | 0 |
-| `us/corpora/fre` | Federal Rules of Evidence | stub | 0 |
-| `us/corpora/usc-title-28` | United States Code, Title 28: Judiciary and Judicial Procedure | partial | 65 |
+| `us/corpora/frap` | Federal Rules of Appellate Procedure | partial | 64 |
+| `us/corpora/frcp` | Federal Rules of Civil Procedure | complete | 114 |
+| `us/corpora/frcrp` | Federal Rules of Criminal Procedure | complete | 77 |
+| `us/corpora/fre` | Federal Rules of Evidence | complete | 69 |
+| `us/corpora/usc-title-28` | United States Code, Title 28: Judiciary and Judicial Procedure | complete | 806 |
 | `us/corpora/usc-title-42` | United States Code, Title 42: The Public Health and Welfare | partial | 52 |
 | `us/corpora/usc-title-47` | United States Code, Title 47: Telecommunications | partial | 2 |
 | `us/courts/ca9/corpora/circuit-rules` | Ninth Circuit Rules | stub | 0 |
@@ -82,7 +82,7 @@ The seed is one complete chain, from international law down to a county and its 
 | `us/courts/wawd/corpora/local-rules` | Local Rules of the United States District Court for the Western District of Washington | partial | 26 |
 | `us/wa/corpora/constitution` | Constitution of the State of Washington | complete | 277 |
 | `us/wa/corpora/court-rules` | Washington State Court Rules | stub | 0 |
-| `us/wa/corpora/rcw` | Revised Code of Washington | partial | 543 |
+| `us/wa/corpora/rcw` | Revised Code of Washington | partial | 1336 |
 | `us/wa/king-county/corpora/charter` | King County Charter | complete | 118 |
 | `us/wa/king-county/courts/district-court/corpora/local-rules` | King County District Court Local Rules | complete | 63 |
 | `us/wa/king-county/courts/superior-court/corpora/local-rules` | King County Superior Court Local Rules | complete | 173 |

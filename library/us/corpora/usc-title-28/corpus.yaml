@@ -2,27 +2,105 @@ id: us/corpora/usc-title-28
 title: 'United States Code, Title 28: Judiciary and Judicial Procedure'
 jurisdiction: us
 type: code
-authority: U.S. Government Publishing Office (govinfo.gov)
-description: Title 28 of the United States Code, Judiciary and Judicial Procedure, as printed in the 2024 Edition on govinfo.gov.
+authority: Congress of the United States; codified by the Office of the Law Revision Counsel, U.S. House of Representatives
+description: Title 28 of the United States Code, Judiciary and Judicial Procedure, as the Office of the Law Revision Counsel publishes it at uscode.house.gov.
 source_urls:
-- https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm
+- https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28@119-162not155.zip
 license:
   status: public-domain
   basis: us-federal-work
-  terms_url: https://www.govinfo.gov/about/policies
-  notes: 'GPO''s policies page says: "The intent of the section is to place in the public domain all work of the United States Government" and "public documents can generally be reprinted without legal restriction." The page also warns that Government publications may contain copyrighted material used with permission of its owner.'
+  notes: The United States Code is prepared and published by an office of the United States House of Representatives, and is a work of the United States Government.
 text_status: consolidated
-source_updated: null
-currency_note: Each page's comments say "currentthrough:20250106" and its heading says "United States Code, 2024 Edition". The page states no other date. The server's Last-Modified header only records when the page was generated.
-retrieved: '2026-12-20'
+source_updated: '2026-12-10'
+currency_note: The file says it takes in the laws "Public Law 119-162not155, December 10th, 2026", and every item in it carries the mark "currentthrough:20261210_119-162not155".
+retrieved: '2026-12-22'
 puller: pullers/us/usc_title_28.py
-status: partial
-coverage_notes: 'Holds Chapter 5 (District Courts, Sections 81 to 144) of Title 28 and no other part of it. The source is the United States Code, 2024 Edition, which the U.S. Government Publishing Office publishes on govinfo.gov as one HTML page per chapter; the page of Chapter 5 is https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm. Chapters 3, 81, 83, 85 and 131 are not held: on 2026-12-20 no page that was read links the pages of those chapters, so their addresses were not found. The text of each section is as printed. Under the notes headings are the chapter notes, the notes printed under each section, the section source credit and the footnotes. The chapter table of contents, which lists the sections, is left out. The pages carry the comment "currentthrough:20250106".'
-unit_heading: ^Section \d+[A-Z]*(\. .+)?$
+status: complete
+coverage_notes: 'Holds every chapter of Title 28, one document per chapter. The source is the archive of one HTML file that the Office of the Law Revision Counsel of the House of Representatives offers for the title at https://uscode.house.gov/download.html. What the source prints with the title or with one of its parts stands in the document of the chapter that follows it: the notes of the title with Chapter 1, those of Part III with Chapter 41. The text of each section is as printed. Under the notes headings are the notes of the title, the parts and the chapters, the notes printed under each section, the section source credit and the footnotes. A repealed or omitted section keeps the line the source prints for it, and a run of such sections stands under one heading. Chapter 123 holds two sections numbered 1932; the heading of the second says so. The rules that govern cases under sections 2254 and 2255 stand in the notes of those sections, in Chapter 153. The tables of contents are left out. The Federal Rules of Appellate Procedure, of Civil Procedure and of Evidence, which the Code prints as an appendix to this title, are corpora of their own. The publisher''s website, read on 2026-12-22, says "The United States Code Online is current through Public Law 119-162 (December 12, 2026), except for Public Law 119-155"; the file gives the day as December 10th.'
+unit_heading: ^(Section \d+[A-Za-z]*( \(second\))?|Sections \d+[a-z]?( to |, )\d+)(\. .+)?$
 markup:
-  a: 'Links in the chapter body are the anchors of footnote marks (an address that begins with #). Only their text is kept.'
-  i: Italics set case names, titles and similar words in the notes, and in operative text on one occasion. They are kept as plain text.
-  sup: Superscripts carry the footnote marks in the operative text and in the footnotes. The mark stays as a digit in the text, and the footnote itself is kept under a notes heading.
+  a: 'Links are the anchors of footnote marks (an address that begins with #). Only their text is kept.'
+  i: Italics set captions inside a provision, case names, titles and similar words. They are kept as plain text.
+  sup: Superscripts carry the footnote marks in the text and in the footnotes. The mark stays as a digit in the text, and the footnote itself is kept under a notes heading. A mark on a heading is left out of the heading.
   table: A table is kept as paragraphs, one per row, with the cells separated by a vertical bar.
+  img: The source sets some matter as pictures, which hold no text. They are not reproduced.
 documents:
+- chapter-1.md
+- chapter-3.md
 - chapter-5.md
+- chapter-6.md
+- chapter-7.md
+- chapter-9.md
+- chapter-11.md
+- chapter-13.md
+- chapter-15.md
+- chapter-16.md
+- chapter-17.md
+- chapter-19.md
+- chapter-21.md
+- chapter-23.md
+- chapter-31.md
+- chapter-33.md
+- chapter-35.md
+- chapter-37.md
+- chapter-39.md
+- chapter-40.md
+- chapter-40a.md
+- chapter-41.md
+- chapter-42.md
+- chapter-43.md
+- chapter-44.md
+- chapter-45.md
+- chapter-47.md
+- chapter-49.md
+- chapter-50.md
+- chapter-51.md
+- chapter-53.md
+- chapter-55.md
+- chapter-57.md
+- chapter-58.md
+- chapter-81.md
+- chapter-83.md
+- chapter-85.md
+- chapter-87.md
+- chapter-89.md
+- chapter-90.md
+- chapter-91.md
+- chapter-93.md
+- chapter-95.md
+- chapter-97.md
+- chapter-99.md
+- chapter-111.md
+- chapter-113.md
+- chapter-114.md
+- chapter-115.md
+- chapter-117.md
+- chapter-119.md
+- chapter-121.md
+- chapter-123.md
+- chapter-125.md
+- chapter-127.md
+- chapter-129.md
+- chapter-131.md
+- chapter-133.md
+- chapter-151.md
+- chapter-153.md
+- chapter-154.md
+- chapter-155.md
+- chapter-157.md
+- chapter-158.md
+- chapter-159.md
+- chapter-161.md
+- chapter-163.md
+- chapter-165.md
+- chapter-167.md
+- chapter-169.md
+- chapter-171.md
+- chapter-173.md
+- chapter-175.md
+- chapter-176.md
+- chapter-178.md
+- chapter-179.md
+- chapter-180.md
+- chapter-181.md
+- chapter-190.md

@@ -9,7 +9,7 @@ text_status: consolidated
 language: en
 source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=3
 source_pages: 16
-retrieved: '2026-12-20'
+retrieved: '2026-12-22'
 source_updated: null
 currency_note: The pages state no revision date and send no Last-Modified header. The latest session law that a section's history line cites in this title is from 2024.
 source_sha256: 0271ef7f41a4c5d927c4ae0278a1b4505b16ef25262582c63a8c613d6ffa7813
@@ -24,7 +24,7 @@ units: 141
 - Source: https://app.leg.wa.gov/RCW/default.aspx?cite=3 (the title page; each chapter has its own page)
 - Chapters: 15
 - Sections: 141
-- Retrieved: 2026-12-20
+- Retrieved: 2026-12-22
 
 > Verbatim text from the Washington State Legislature's Revised Code of Washington pages (app.leg.wa.gov). Headings are added for navigation;
 > the text under each heading is reproduced as published. NOT LEGAL ADVICE:

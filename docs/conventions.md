@@ -535,6 +535,11 @@ another day. With the variable unset every page is fetched each time.
 
 **Formats.** The helpers read HTML and PDF.
 
+A ZIP archive that holds one text file is read as that file: `fetch_source()` gives its text in
+`Source.text`, as for a page. An archive that holds more than one file, a PDF, another archive
+or an encrypted file is refused. The House of Representatives publishes each title of the
+United States Code this way, and `tools/lib/usc.py` reads those files.
+
 A PDF is fetched like a page: `fetch_source()` keeps the file in `Source.data`, and its text
 is read only with `pdf_text()`. The reader gives lines, each with where it starts and ends,
 the gap above it, its type size, whether it is bold or italic, and how wide its first word

@@ -10,7 +10,8 @@ The rails exist because a puller can pass a structural count and still produce u
                      an error page served with status 200 is never read as the source.
                      With via="firecrawl" a page a browser has to build is read through a
                      FireCrawl server, behind the same rules and one more: robots.txt must
-                     not close the page to FireCrawl's own reader.
+                     not close the page to FireCrawl's own reader. A ZIP archive that holds
+                     one text file is read as that file.
   between()          both boundary markers must be present, so a missing end marker cannot
                      silently pull in the rest of the page.
   require_handled()  links, strike-through, insertions, italics, footnote marks and tables
@@ -35,6 +36,7 @@ import contextlib
 import difflib
 import hashlib
 import html
+import io
 import itertools
 import json
 import os
@@ -47,6 +49,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
+import zipfile
+import zlib
 from dataclasses import asdict, dataclass
 from datetime import date, timezone
 from email.utils import parsedate_to_datetime
@@ -132,6 +136,40 @@ class Source:
 def is_pdf(raw: bytes) -> bool:
     """True when a file begins the way a PDF does."""
     return raw[:1024].lstrip(b"\xef\xbb\xbf \t\r\n\x00").startswith(b"%PDF-")
+
+
+# The most a file inside an archive may hold. The largest title of the United States Code is
+# well under it, and a file made to fill the memory is not.
+MAX_UNPACKED = 200_000_000
+
+
+def is_zip(raw: bytes) -> bool:
+    """True when a file begins the way a ZIP archive with something in it does."""
+    return raw.startswith(b"PK\x03\x04")
+
+
+def unzip_one(raw: bytes, url: str) -> bytes:
+    """The one file inside a ZIP archive, as some publishers offer the whole of a text.
+
+    Nothing is written to disk. An archive that holds more than one file, a damaged or an
+    encrypted one, and one whose file is larger than MAX_UNPACKED are refused (LayoutError): a
+    puller has to know which text it read, and that it read all of it.
+    """
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            files = [entry for entry in archive.infolist() if not entry.is_dir()]
+            if len(files) != 1:
+                raise LayoutError(f"{url} is an archive of {len(files)} files. Only an archive that holds one file is read")
+            if files[0].file_size > MAX_UNPACKED:
+                raise LayoutError(f"{url} is an archive whose file holds {files[0].file_size:,} bytes, more than is read")
+            inside = archive.read(files[0])  # checks the file against its checksum
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, zlib.error) as exc:
+        if isinstance(exc, LayoutError):
+            raise
+        raise LayoutError(f"{url} is an archive that cannot be read: {exc}") from None
+    if is_pdf(inside) or is_zip(inside) or b"\x00" in inside[:1024]:
+        raise LayoutError(f"{url} is an archive whose file {files[0].filename!r} is not a page of text")
+    return inside
 
 
 def write_cached(path: Path, source: Source) -> None:
@@ -241,6 +279,9 @@ def fetch_source(
     to FireCrawl's reader, or when the site answers FireCrawl with 401, 403 or 429. The source
     then records ``via``. A cached copy read through FireCrawl answers a plain request for the
     same URL as well, and a cached plain copy does not answer a request via FireCrawl.
+
+    Some publishers offer the whole of a text as a ZIP archive with one file in it. The source
+    then holds the text of that file, read as a page would be: see ``unzip_one``.
     """
     if via not in VIAS:
         raise ValueError(f"via must be one of {', '.join(VIAS)}, not {via!r}")
@@ -281,6 +322,8 @@ def fetch_source(
             if is_pdf(raw):
                 source = Source(url=url, text="", etag=etag, last_modified=modified, final_url=moved, data=raw)
             else:
+                if is_zip(raw):
+                    raw = unzip_one(raw, url)
                 try:
                     text = raw.decode(enc)
                 except UnicodeDecodeError:

@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Pull chapters of United States Code, Title 28: Judiciary and Judicial Procedure into library/us/corpora/usc-title-28/.
+"""Pull United States Code, Title 28: Judiciary and Judicial Procedure into library/us/corpora/usc-title-28/.
 
-Source: the United States Code, 2024 Edition, as the U.S. Government Publishing Office
-(govinfo.gov) publishes it in HTML, one page per chapter:
-  https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/USCODE-2024-title28-partI-chap5.htm
+Source: the archive of one HTML file that the Office of the Law Revision Counsel of the House
+of Representatives offers for the title (https://uscode.house.gov/download.html):
+  https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28@119-162not155.zip
+The address names the release of the Code. For a refresh, take the address of the new release
+from the download page.
 
 Output (library/us/corpora/usc-title-28/): one document per chapter, ``chapter-5.md``. A chapter
-is a ``## Chapter 5. DISTRICT COURTS`` division; a section is a ``### Section 81. Alabama``
-unit. The notes the source prints with a chapter or a section (historical and revision notes,
-editorial notes, amendments, statutory notes), the section's source credit and the footnotes
-sit under the notes headings, apart from the operative text. A repealed section keeps its
-bracketed line as its text.
+is a ``## Chapter 5. DISTRICT COURTS`` division; a section is a ``### Section 81. Alabama`` unit.
+What the source prints with the title or with a part stands in the document of the chapter that
+follows it. A repealed or omitted section keeps its bracketed line as its text. Chapter 123 has
+two sections 1932: the heading of the second is ``### Section 1932 (second). ...``.
 
-Coverage: only the chapters in CHAPTERS, which are the chapter pages whose address was found.
-The chapter's own table of contents (the "Sec." list before the first note) is left out; the
-section headings stand in for it. No other chapter of Title 28 is held.
+Coverage: every chapter, with every note the source prints. The tables of contents are left out.
 """
 
 from __future__ import annotations
@@ -26,192 +25,193 @@ from pathlib import Path
 _ROOT = next(p for p in Path(__file__).resolve().parents if (p / "tools" / "lib").is_dir())
 sys.path.insert(0, str(_ROOT / "tools"))
 
+from lib import usc  # noqa: E402
 from lib.pull import (  # noqa: E402
     LayoutError,
     between,
     build_document,
     expect_edges,
     fetch_source,
-    html_to_paragraphs,
-    notes_heading,
-    plain_text,
     require_handled,
     run,
-    strip_tags,
     verbatim_notice,
     write_corpus,
 )
 
-BASE = "https://www.govinfo.gov/content/pkg/USCODE-2024-title28/html/"
-# (document name, page address). One entry per chapter whose address was found in a page the
-# probe read.
-CHAPTERS = [
-    ("chapter-5", BASE + "USCODE-2024-title28-partI-chap5.htm"),
-]
-URL = CHAPTERS[0][1]
+URL = "https://uscode.house.gov/download/releasepoints/us/pl/119/162not155/htm_usc28@119-162not155.zip"
 CORPUS_DIR = _ROOT / "library" / "us" / "corpora" / "usc-title-28"
 TITLE = "United States Code, Title 28: Judiciary and Judicial Procedure"
 CITATION = "28 U.S.C."
 DOC_TYPE = "code"
 LANGUAGE = "en"
-PUBLISHER = "the U.S. Government Publishing Office (govinfo.gov), United States Code, 2024 Edition"
+PUBLISHER = "the Office of the Law Revision Counsel, United States House of Representatives (uscode.house.gov)"
 
-# The law text of a chapter page starts right after its table of contents and ends at the end
-# of the page body.
-START_MARKER = "<!-- field-end:analysis -->"
-END_MARKER = "</body>"
-
-HANDLED: dict[str, str] = {
-    "a": "Links in the chapter body are the anchors of footnote marks (an address that begins with #). "
-         "Only their text is kept.",
-    "i": "Italics set case names, titles and similar words in the notes, and in operative text on "
-         "one occasion. They are kept as plain text.",
-    "sup": "Superscripts carry the footnote marks in the operative text and in the footnotes. The mark "
-           "stays as a digit in the text, and the footnote itself is kept under a notes heading.",
-    "table": "A table is kept as paragraphs, one per row, with the cells separated by a vertical bar.",
+# Each chapter: the least number of units it holds (a run of repealed sections under one heading
+# is one unit), and how its text ends.
+CHAPTERS = {
+    "1": (6, 'Archives of the United States" in first sentence.'),
+    "3": (9, "a note under section 591 of this title."),
+    "5": (65, "see sections 138 and 139 of this title."),
+    "6": (9, 'of enactment of this Act [Apr. 20, 2005]."'),
+    "7": (10, "Amendment note under section 371 of this title."),
+    "9": (1, "a note under section 171 of this title."),
+    "11": (8, 'section 258(a) of title 28, United States Code."'),
+    "13": (7, 'of a court" for "circuit or district judge".'),
+    "15": (5, "Amendment note under section 331 of this title."),
+    "16": (14, "I, §11042(a), Nov. 2, 2002, 116 Stat. 1855.)"),
+    "17": (7, '1 So in original. Probably should be "receive—".'),
+    "19": (5, "Amendment note under section 171 of this title."),
+    "21": (13, "Amendment note under section 171 of this title."),
+    "23": (12, "a note under section 631 of this title."),
+    "31": (38, 'the date of the enactment of this Act."'),
+    "33": (14, "1 So in original."),
+    "35": (10, "Date note under section 3001 of this title."),
+    "37": (13, "[§§575, 576. Renumbered §§568, 569]"),
+    "39": (11, "Amendment note under section 101 of Title 11."),
+    "40": (9, "a note under section 591 of this title."),
+    "40A": (2, '2 So in original. Probably should be "112".'),
+    "41": (13, 'be effective for fiscal year 2001 and hereafter."'),
+    "42": (10, "1978, 92 Stat. 2665, effective Nov. 6, 1978."),
+    "43": (9, "a note under section 631 of this title."),
+    "44": (8, "relating to district courts that may authorize arbitration."),
+    "45": (7, "1998—Subsec. (c). Pub. L. 105–233 added subsec. (c)."),
+    "47": (5, "Amendment note under section 171 of this title."),
+    "49": (6, "Minor changes in phraseology were made."),
+    "50": (0, "note preceding section 101 of Title 11, Bankruptcy."),
+    "51": (8, "a note under section 171 of this title."),
+    "53": (1, "Amendment note under section 171 of this title."),
+    "55": (3, "[§873. Renumbered §872]"),
+    "57": (13, "610 of this title and reviser's note thereunder."),
+    "58": (8, "3551 of Title 18, Crimes and Criminal Procedure."),
+    "81": (9, 'the enactment of this Act [Dec. 28, 2012]."'),
+    "83": (6, 'title] shall take effect on October 1, 1997."'),
+    "85": (40, 'the enactment of this Act [Nov. 2, 2002]."'),
+    "87": (24, "a note under section 1296 of this title."),
+    "89": (16, "Amendment note under section 1332 of this title."),
+    "90": (0, "98 Stat. 343, 346, eff. July 10, 1984."),
+    "91": (19, 'the enactment of this Act [July 18, 1984]."'),
+    "93": (1, "Amendment note under section 171 of this title."),
+    "95": (5, "(Added Pub. L. 96–417, title II, §201, Oct. 10, 1980, 94 Stat. 1730.)"),
+    "97": (12, "a note under section 1602 of this title."),
+    "99": (1, "Amendment note under section 171 of this title."),
+    "111": (9, "Amendment note under section 1337 of Title 19."),
+    "113": (7, "a note under section 1369 of this title."),
+    "114": (5, "Amendment note under section 1332 of this title."),
+    "115": (19, "A prior section 1746 was renumbered section 1745 of this title."),
+    "117": (5, "a note under section 1369 of this title."),
+    "119": (8, "Amendment note under section 602 of this title."),
+    "121": (18, 'be effective on and after January 1, 1992."'),
+    "123": (24, "1 Another section 1932 is set out preceding this section."),
+    "125": (5, 'of enactment of this Act [Aug. 20, 1958]."'),
+    "127": (7, "chapter 43 (§631 et seq.) of this title."),
+    "129": (5, "(Added Pub. L. 110–406, §8(a), Oct. 13, 2008, 122 Stat. 4293.)"),
+    "131": (7, "Amendment note under section 171 of this title."),
+    "133": (13, "Amendment note under section 1257 of this title."),
+    "151": (2, "Changes were made in phraseology."),
+    "153": (16, "III, §314(j), Nov. 6, 1978, 92 Stat. 2677."),
+    "154": (6, "a note under section 2261 of this title."),
+    "155": (3, 'before the date of enactment [Aug. 12, 1976]."'),
+    "157": (4, "Amendment note under section 2321 of this title."),
+    "158": (13, "Amendment note under section 171 of this title."),
+    "159": (1, 'inserted "or prosecuting" between "instituting" and "any proceeding".'),
+    "161": (17, "(Added Pub. L. 89–505, §1, July 18, 1966, 80 Stat. 305.)"),
+    "163": (7, 'words "of the proceedings" probably should not appear.'),
+    "165": (22, "Amendment note under section 171 of this title."),
+    "167": (1, "Amendment note under section 171 of this title."),
+    "169": (17, "Date note under section 1657 of this title."),
+    "171": (10, "2 See References in Text note below."),
+    "173": (9, "11 of Pub. L. 86–682, 74 Stat. 708."),
+    "175": (1, "commitment not being reviewable on appeal or otherwise."),
+    "176": (34, "a note under section 3001 of this title."),
+    "178": (4, "a note under section 3701 of this title."),
+    "179": (8, "a note under section 1296 of this title."),
+    "180": (1, "out under section 108 of Title 17, Copyrights."),
+    "181": (5, "(Added Pub. L. 111–223, §3(a), Aug. 10, 2010, 124 Stat. 2383.)"),
+    "190": (1, "with other titles of the United States Code."),
 }
+# Chapter 190 is one section of two sentences under two headings: they are more than a tenth of its words.
+SHORT = {"190": 0.85}
+
+HANDLED: dict[str, str] = dict(usc.MARKUP)
 
 VOLATILE: list[str] = []
 
-UNIT_HEADING = r"^Section \d+[A-Z]*(\. .+)?$"
-MIN_UNITS = 65
+UNIT_HEADING = r"^(Section \d+[A-Za-z]*( \(second\))?|Sections \d+[a-z]?( to |, )\d+)(\. .+)?$"
 MIN_COVERAGE = 0.9
-FIRST_WORDS = "Historical and Revision Notes"
-LAST_WORDS = "see sections 138 and 139 of this title."
 
-CURRENCY_NOTE = (
-    "Each page's comments say \"currentthrough:20250106\" and its heading says \"United States Code, "
-    "2024 Edition\". The page states no other date. The server's Last-Modified header only records "
-    "when the page was generated."
-)
-
-SECTION_HEAD = re.compile(r'(?is)<h3 class="section-head">(.*?)</h3>')
-FIELD = re.compile(r"<!-- field-start:([\w-]+) -->")
-CHAPTER_HEAD = re.compile(r'(?s)<h3 class="chapter-head"><strong>CHAPTER (\d+)&mdash;(.+?)</strong></h3>')
-SECTION_NUM = re.compile(r"^(?:§|\[§)\s?(\d+[A-Z]*)\.\s*(.*)$", re.S)
-OPEN_BRACKET = re.compile(r"^\[§")
-
-
-def paragraphs(html: str) -> list[str]:
-    """Paragraphs of a piece of the page. A sub-heading inside a section's text is a paragraph."""
-    html = re.sub(r'(?is)<h3 class="analysis-subhead">(.*?)</h3>', r"<p>\1</p>", html)
-    return html_to_paragraphs(html)
-
-
-def parse_pieces(content: str, lines: list[str], *, notes_only: bool) -> None:
-    """Add the paragraphs of the fields in ``content``: the statute field is operative, any other
-    field is a note. The notes heading is written once, at the first note."""
-    in_notes = False
-    pieces = FIELD.split(content)
-    # pieces: text before the first field, then (name, text) pairs.
-    heads = [("", pieces[0])] + list(zip(pieces[1::2], pieces[2::2]))
-    for name, text in heads:
-        paras = paragraphs(text)
-        if not paras:
-            continue
-        if name == "statute" and not notes_only:
-            if in_notes:
-                raise LayoutError("operative text after notes")
-            lines.extend(paras)
-        elif name in ("", "head", "repealedhead", "analysis", "structuralhead", "statute"):
-            raise LayoutError(f"text in field {name!r} that the puller does not expect: {paras[0][:60]!r}")
-        else:
-            if not in_notes:
-                lines.append(notes_heading())
-                in_notes = True
-            lines.extend(paras)
-
-
-def parse(fragment: str, chapter_heading: str) -> tuple[list[str], int]:
-    lines = [f"## {chapter_heading}"]
-    heads = list(SECTION_HEAD.finditer(fragment))
-    if not heads:
-        raise LayoutError("no section headings in the chapter")
-    # Notes of the chapter itself, before the first section.
-    parse_pieces(fragment[: heads[0].start()], lines, notes_only=True)
-    seen: set[str] = set()
-    for n, m in enumerate(heads):
-        end = heads[n + 1].start() if n + 1 < len(heads) else len(fragment)
-        raw = strip_tags(m.group(1))
-        mm = SECTION_NUM.match(" ".join(raw.split()))
-        if not mm:
-            raise LayoutError(f"a section heading of an unknown shape: {raw[:80]!r}")
-        num, catch = mm.group(1), mm.group(2)
-        if num in seen:
-            raise LayoutError(f"section {num} twice")
-        seen.add(num)
-        body = fragment[m.end() : end]
-        if OPEN_BRACKET.match(raw):
-            # A repealed section: the bracketed line is all the source prints as its text.
-            lines.append(f"### Section {num}")
-            lines.append(" ".join(raw.split()))
-        else:
-            if not catch:
-                raise LayoutError(f"section {num} has no catchline")
-            lines.append(f"### Section {num}. {catch}")
-        parse_pieces(body, lines, notes_only=False)
-    return lines, len(heads)
+CHAPTER = re.compile(r"\[?CHAPTER (\d+[A-Z]?)-")
 
 
 def main() -> int:
+    source = fetch_source(URL)
+    release = usc.release(source.text)
+    note = usc.currency_note(release)
+    day = re.match(r"(\d{4})(\d\d)(\d\d)_", release["current"])
+    if not day:
+        raise LayoutError(f"the mark {release['current']!r} does not begin with a day")
+    updated = "-".join(day.groups())
+
+    # The items of each chapter. What stands before a chapter (the title, a part) goes with it.
+    groups: dict[str, list[usc.Item]] = {}
+    before: list[usc.Item] = []
+    for item in usc.items(between(source.text, usc.START_MARKER, usc.END_MARKER)):
+        if len(item.path) < 3:
+            before.append(item)
+            continue
+        m = CHAPTER.match(item.path[2])
+        if not m:
+            raise LayoutError(f"no chapter in {item.path[2]!r}")
+        groups.setdefault(m.group(1), []).extend([*before, item])
+        before = []
+    if before or list(groups) != list(CHAPTERS):
+        raise LayoutError(f"the file holds other chapters than expected: {sorted(set(groups) ^ set(CHAPTERS))}")
+
     drafts = []
     markup: dict[str, str] = {}
-    sources = []
-    updated = set()
-    for stem, url in CHAPTERS:
-        source = fetch_source(url, delay=2)
-        sources.append(source)
-        m = CHAPTER_HEAD.search(source.text)
-        if not m:
-            raise LayoutError("chapter heading not found")
-        number = m.group(1)
-        if f"chap{number}.htm" not in url:
-            raise LayoutError(f"the page is chapter {number}, not the one the address names")
-        chapter_heading = f"Chapter {number}. {strip_tags(m.group(2))}"
-        updated.update(re.findall(r"currentthrough:(\d{8})", source.text))
-        fragment = between(source.text, START_MARKER, END_MARKER)
+    for number, (min_units, last) in CHAPTERS.items():
+        group = groups[number]
+        fragment = "".join(item.html for item in group)
         markup.update(require_handled(fragment, HANDLED))
-        lines, units = parse(fragment, chapter_heading)
-        if units < MIN_UNITS:
-            raise LayoutError(f"parsed {units} units, expected at least {MIN_UNITS}")
-        expect_edges(lines, first=FIRST_WORDS, last=LAST_WORDS)
+        lines, units = usc.document_lines(group)
+        if units < min_units:
+            raise LayoutError(f"chapter {number}: parsed {units} units, expected at least {min_units}")
+        expect_edges(lines, last=last)
+        heading = next(line[3:] for line in lines if line.startswith(f"## Chapter {number}"))
         drafts.append(build_document(
             CORPUS_DIR,
-            stem,
-            title=f"{TITLE}, {chapter_heading}",
+            f"chapter-{number.lower()}",
+            title=f"{TITLE}, {heading}",
             citation=CITATION,
             doc_type=DOC_TYPE,
             text_status="consolidated",
             language=LANGUAGE,
             sources=[source],
             fragments=[fragment],
-            # A page-break comment (<!-- PDFPage:54 -->) can sit inside a word of the source ("coun" + "ties").
-            # A reader of the page sees the word whole, so the comparison text is the fragment's text
-            # with its comments taken out. It is read from the source, never from the document.
-            verify_text=plain_text(re.sub(r"(?s)<!--.*?-->", "", fragment)),
+            # A comment can stand inside a word of the source, so the comparison text is the text
+            # of the items without their comments. It is read from the source, never from the lines.
+            verify_text=usc.check_text(group),
+            left_out=usc.left_out(group),
             lines=lines,
-            header=[f"Source: {url}", f"Units: {units}"],
+            header=[f"Source: {URL}", f"Units: {units}"],
             notice=verbatim_notice(
                 PUBLISHER,
                 "Under the notes headings are the notes the publisher prints with the chapter and with each",
                 "section (historical and revision notes, editorial notes, amendments, statutory notes), the",
                 "section's source credit and the footnotes. The chapter's table of contents is left out.",
             ),
-            source_updated=None,
-            currency_note=CURRENCY_NOTE,
-            min_coverage=MIN_COVERAGE,
+            source_updated=updated,
+            currency_note=note,
+            min_coverage=SHORT.get(number, MIN_COVERAGE),
             volatile=VOLATILE,
             record_validators=False,
         ))
-    if len(updated) != 1:
-        raise LayoutError(f"the pages state {len(updated)} different 'current through' dates")
     write_corpus(
         CORPUS_DIR,
         drafts,
-        status="partial",
+        status="complete",
         text_status="consolidated",
-        source_updated=None,
-        currency_note=CURRENCY_NOTE,
+        source_updated=updated,
+        currency_note=note,
         unit_heading=UNIT_HEADING,
         markup=markup,
     )

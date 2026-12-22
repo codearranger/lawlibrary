@@ -23,7 +23,7 @@
         },
         {
           "ref": "us/corpora/frap",
-          "status": "stub"
+          "status": "partial"
         }
       ],
       "corpora": [
@@ -83,15 +83,15 @@
         },
         {
           "ref": "us/corpora/frcp",
-          "status": "stub"
+          "status": "complete"
         },
         {
           "ref": "us/corpora/frcrp",
-          "status": "stub"
+          "status": "complete"
         },
         {
           "ref": "us/corpora/fre",
-          "status": "stub"
+          "status": "complete"
         }
       ],
       "corpora": [
