@@ -3,10 +3,13 @@ title: Revised Code of Washington
 jurisdiction: us/wa
 type: code
 authority: Washington State Legislature
-description: The Revised Code of Washington, the codification of the permanent laws of the state, one document per title. This corpus holds Titles 2 and 3.
+description: The Revised Code of Washington, the codification of the permanent laws of the state, one document per title. This corpus holds Titles 2 to 6.
 source_urls:
 - https://app.leg.wa.gov/RCW/default.aspx?cite=2
 - https://app.leg.wa.gov/RCW/default.aspx?cite=3
+- https://app.leg.wa.gov/RCW/default.aspx?cite=4
+- https://app.leg.wa.gov/RCW/default.aspx?cite=5
+- https://app.leg.wa.gov/RCW/default.aspx?cite=6
 license:
   status: government-open
   basis: edict-of-government
@@ -14,14 +17,18 @@ license:
   notes: 'The Legislature publishes the code for the public at app.leg.wa.gov, and no terms of use for the code itself were found. Its disclaimer page says: "Any user intending to obtain the Revised Code of Washington or the Washington Administrative Code for the purpose of selling the same is advised to contact the Washington State Statute Law Committee, which claims copyright for both codes, at (360) 786-6777." The enacted statutory text is outside copyright under the government edicts doctrine. In Georgia v. Public.Resource.Org, Inc., 590 U.S. ___ (2020), the Court said that "no one can own the law" (slip op., at 7) and that "Courts have thus long understood the government edicts doctrine to apply to legislative materials" (slip op., at 8); the slip opinion was read on 2026-12-20 at https://www.supremecourt.gov/opinions/19pdf/18-1150_new_d18e.pdf. Any valid copyright in additional material does not extend to the enacted statutory text. On 2026-12-20 a person reviewed this position.'
 text_status: consolidated
 source_updated: null
-currency_note: The pages state no revision date and send no Last-Modified header. The latest session law that a section's history line cites in these two titles is from 2026.
-retrieved: '2026-12-20'
+currency_note: The pages state no revision date and send no Last-Modified header. The latest session law that a section's history line cites in these titles is from 2026.
+retrieved: '2026-12-22'
 puller: pullers/us/wa/rcw.py
 status: partial
-coverage_notes: 'Holds Title 2 and Title 3 only, one document per title, from the Legislature''s whole-chapter pages at app.leg.wa.gov. Every other title of the Revised Code of Washington is not held, so a search here that finds nothing proves nothing about the rest of the code. Not reproduced: the notes under each title page''s list of chapters, the title digests and the dispositions tables. A section''s closing history line and the Legislature''s notes are kept under notes headings, and links are not kept. A section that the source prints twice, as two versions with different effective dates, is two units, each headed with its version.'
+coverage_notes: 'Holds Titles 2 to 6 only, one document per title, from the Legislature''s whole-chapter pages at app.leg.wa.gov. Every other title of the Revised Code of Washington is not held, so a search here that finds nothing proves nothing about the rest of the code. Not reproduced: the notes under each title page''s list of chapters, the title digests and the dispositions tables. A section''s closing history line and the Legislature''s notes are kept under notes headings, and links are not kept. The brace drawn in the caption of some forms of Title 6 is left out. A section that the source prints twice, as two versions with different effective dates, is two units, each headed with its version.'
 unit_heading: ^RCW \d+[A-Z]?\.\d+[A-Z]?\.\d+[A-Z]?( \(version \d+ of \d+\))?(\. .+)?$
 markup:
   a: 'Links are not kept: a cross-reference, a session-law citation and the PDF button keep their words and lose their address.'
+  table: A table sets a form or a notice the section prescribes. It is kept as paragraphs, one per row, with the cells separated by a vertical bar. The brace that the caption of some forms draws is left out.
 documents:
 - title-2.md
 - title-3.md
+- title-4.md
+- title-5.md
+- title-6.md

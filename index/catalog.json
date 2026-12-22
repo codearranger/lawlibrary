@@ -530,14 +530,17 @@
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-22",
       "source_urls": [
         "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
-        "https://app.leg.wa.gov/RCW/default.aspx?cite=3"
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=3",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=4",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=5",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=6"
       ],
-      "documents": 2,
-      "units": 543,
-      "bytes": 729636,
+      "documents": 5,
+      "units": 1336,
+      "bytes": 1774690,
       "path": "library/us/wa/corpora/rcw",
       "record": "library/us/wa/corpora/rcw/corpus.yaml",
       "catalog": "index/catalog/us/wa.json"

@@ -76,10 +76,13 @@
         "needs_review": false
       },
       "source_updated": null,
-      "retrieved": "2026-12-20",
+      "retrieved": "2026-12-22",
       "source_urls": [
         "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
-        "https://app.leg.wa.gov/RCW/default.aspx?cite=3"
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=3",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=4",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=5",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=6"
       ],
       "path": "library/us/wa/corpora/rcw",
       "record": "library/us/wa/corpora/rcw/corpus.yaml",
@@ -93,7 +96,7 @@
           "language": "en",
           "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=2",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-22",
           "divisions": 28,
           "units": 402,
           "bytes": 550020
@@ -107,10 +110,52 @@
           "language": "en",
           "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=3",
           "source_updated": null,
-          "retrieved": "2026-12-20",
+          "retrieved": "2026-12-22",
           "divisions": 15,
           "units": 141,
           "bytes": 179616
+        },
+        {
+          "id": "us/wa/corpora/rcw/title-4",
+          "title": "Revised Code of Washington, Title 4: CIVIL PROCEDURE",
+          "citation": "RCW Title 4",
+          "path": "library/us/wa/corpora/rcw/title-4.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=4",
+          "source_updated": null,
+          "retrieved": "2026-12-22",
+          "divisions": 30,
+          "units": 452,
+          "bytes": 570788
+        },
+        {
+          "id": "us/wa/corpora/rcw/title-5",
+          "title": "Revised Code of Washington, Title 5: EVIDENCE",
+          "citation": "RCW Title 5",
+          "path": "library/us/wa/corpora/rcw/title-5.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=5",
+          "source_updated": null,
+          "retrieved": "2026-12-22",
+          "divisions": 17,
+          "units": 98,
+          "bytes": 117774
+        },
+        {
+          "id": "us/wa/corpora/rcw/title-6",
+          "title": "Revised Code of Washington, Title 6: ENFORCEMENT OF JUDGMENTS",
+          "citation": "RCW Title 6",
+          "path": "library/us/wa/corpora/rcw/title-6.md",
+          "text_status": "consolidated",
+          "language": "en",
+          "source_url": "https://app.leg.wa.gov/RCW/default.aspx?cite=6",
+          "source_updated": null,
+          "retrieved": "2026-12-22",
+          "divisions": 15,
+          "units": 243,
+          "bytes": 356492
         }
       ]
     }
