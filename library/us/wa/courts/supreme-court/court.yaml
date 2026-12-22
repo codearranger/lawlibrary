@@ -42,7 +42,7 @@ authority:
     proceedings, with the exceptions it states.
 - supports: [appeals_to]
   sources:
-  - https://www.govinfo.gov/link/uscode/28/1257?type=usc&year=mostrecent&link-type=html
+  - us/corpora/usc-title-28/chapter-81#section-1257
 - supports: [rules]
   sources:
   - https://app.leg.wa.gov/RCW/default.aspx?cite=2.04.190
