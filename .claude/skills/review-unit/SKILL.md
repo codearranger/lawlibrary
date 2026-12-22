@@ -14,7 +14,7 @@ description: >
   honest, and whether three units read the same as the live page. It ends
   in one decision: land, send back, take over, or reduce to a stub.
   Project-scoped maintainer skill; not shipped in the plugin.
-version: 0.6.2
+version: 0.6.3
 ---
 
 # Review a Unit
@@ -141,7 +141,7 @@ The check printed each new statement with its quotes. For each one:
 | `record_validators=False`, `allow_redirect=True` | Only with a reason in the report |
 | `verify_text` | Never text built from the document itself |
 | Fetching | Only `fetch_source`, one page after another. No other client, no parallel requests. |
-| `via="firecrawl"` | Only on pages whose plain HTML lacks the text: probe one without `--via` and see that `--text` does not find a sentence of the law. Never on a page the probe refuses without it. The docstring and the report say which pages and why. |
+| `via="firecrawl"` | For any page: the docstring and the report say which pages and why. |
 | Words | No law text, heading text or correction typed into the script |
 
 A puller that reads a PDF has no markers. Ask these instead:

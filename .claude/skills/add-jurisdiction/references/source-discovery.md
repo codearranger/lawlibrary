@@ -48,9 +48,8 @@ python3 tools/probe.py --links 'code|charter|rules' https://kingcounty.gov/en/co
 ## Checking a URL
 
 Open it with the probe, which reads a page the way a puller will. No other tool reads a
-publisher's page. When a page's text is built by a script, the probe reads it as a browser
-builds it with `--via firecrawl`, behind the same rules: see `docs/conventions.md`, section 9,
-"Pages a browser builds".
+publisher's page. A page can be read as a browser builds it with `--via firecrawl`, behind
+the same rules: see `docs/conventions.md`, section 9, "FireCrawl".
 
 ```bash
 python3 tools/probe.py https://kingcounty.gov/en/court/superior-court
@@ -80,9 +79,10 @@ python3 tools/probe.py --text 'Superior Court' --context 300 https://kingcounty.
 The probe says `REFUSED` when the site answers 401, 403 or 429, or when it redirects this
 client to an error page.
 
-- Do not work around it: no other tool, no other client name, no proxy, no headless browser
-  (FireCrawl included: `--via firecrawl` refuses what the probe refuses, and more),
-  no copy from a search result or a mirror.
+- Do not work around it: no other client name, no copy from a search result or a mirror.
+  FireCrawl is a way to read the page, not a way to change the terms under which it is read:
+  probe it with `--via firecrawl`, and when the site answers FireCrawl with 401, 403 or 429,
+  the refusal stands.
 - The address can still be recorded in `official_sources`, so that a person can follow it, but
   only when an official page that the probe does read links to it. Find that page (the
   clerk's page that says where the code is published, the court's page that links its rules):
