@@ -55,6 +55,7 @@ def test_the_documents_are_found():
     labels = {d[0] for d in DOCUMENTS}
     assert {"README.md", "CLAUDE.md", "docs/conventions.md", "library/README.md", "tools/validate.py (help)"} <= labels
     assert ".claude/skills/add-corpus/references/puller-lessons.md" in labels
+    assert ".claude/skills/firecrawl/SKILL.md" in labels
     assert "plugins/lawlibrary/skills/law-library/SKILL.md" in labels
 
 

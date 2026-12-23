@@ -244,6 +244,7 @@ Agents working in this repository pick these up from `.claude/skills/`:
 | `refresh-corpus` | Pulls a corpus again and separates real amendments from parser drift |
 | `delegate-work` | Splits growth into units that several agents, also cheaper models, make at the same time, each in its own worktree |
 | `review-unit` | Reviews one unit before it lands: reruns the unit check and judges what no check can |
+| `firecrawl` | Reads publisher pages through Firecrawl's guarded probe and puller |
 
 Try "expand the library", "add Seattle", "add the Seattle Municipal Court", "add the Revised
 Code of Washington" or "refresh stale corpora".
