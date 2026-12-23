@@ -95,6 +95,7 @@ working on this repository and do not ship in the plugin.
 | `refresh-corpus` | Pull a corpus again and separate real amendments from parser drift |
 | `delegate-work` | Hand units to other agents, also cheaper models, in parallel: units, tiers, worktrees, briefs, landing |
 | `review-unit` | Review one unit someone else made before it lands: rerun the check, judge what no check can |
+| `firecrawl` | Read publisher pages through the guarded probe and puller |
 
 ## When changing things
 

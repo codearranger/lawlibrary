@@ -4,7 +4,8 @@ The library grows one unit at a time: a jurisdiction, a court or a corpus. Each 
 complete and checked before the next begins.
 
 Agents: use the maintainer skills in `.claude/skills/`. `expand-library` is the entry point,
-and it routes to `add-jurisdiction`, `add-court`, `add-corpus` and `refresh-corpus`. The
+and it routes to `add-jurisdiction`, `add-court`, `add-corpus` and `refresh-corpus`. Use
+`firecrawl` when reading publisher pages through the guarded Firecrawl integration. The
 checklists below are the short form of those skills. To have several agents make units at the
 same time, the agent that coordinates follows `delegate-work` and reviews each unit with
 `review-unit` before it lands.

@@ -15,7 +15,7 @@ description: >
   in its own voice stands on a quote from its source, and each unit ends
   with tools/check_unit.py. Project-scoped maintainer skill; not shipped
   in the plugin.
-version: 0.3.5
+version: 0.3.6
 ---
 
 # Expand the Library
@@ -88,6 +88,7 @@ on it.
 | An existing corpus that may be out of date, or records to re-check | `refresh-corpus` |
 | Several units that do not depend on each other, or units to hand to other agents | `delegate-work` |
 | A unit someone else made, before it lands | `review-unit` |
+| Reading publisher pages with the Firecrawl integration | `firecrawl` |
 
 Before any of them, read `docs/conventions.md` once. It is the full statement of the layout,
 the naming and placement rules, and what a document looks like.
